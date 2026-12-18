@@ -88,8 +88,6 @@ kbd{font:inherit;font-weight:700}
 .touch:not(.tpad) #msgs{--mb:clamp(170px,min(30vh,44vw),236px)}
 @media (orientation:landscape){.touch #msgs,.touch:not(.tpad) #msgs{--mb:max(10px,env(safe-area-inset-bottom));transform:none;width:auto;left:calc(max(8px,env(safe-area-inset-left)) + 3*clamp(48px,12.8vw,60px) + 28px);right:calc(max(8px,env(safe-area-inset-right)) + 2*clamp(52px,14.5vw,84px) + clamp(66px,18vw,96px) + 2*clamp(4px,1.4vw,8px) + 16px)}
 .touch:not(.tpad) #msgs{left:calc(max(8px,env(safe-area-inset-left)) + clamp(108px,min(36vw,34vh),164px) + 18px)}}
-@media (max-height:560px),(max-width:640px){#cap{font-size:15px;padding:6px 12px;border-width:2px;border-radius:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#think{font-size:13px;padding:3px 10px;border-radius:8px}#think.on{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  #fixed{font-size:16px}#timer{font-size:13px}#where{font-size:12px}#patbar{width:96px;height:9px}#walkflag,#mpflag,#apflag,#sprintflag,#waveflag,#streakflag,#perkflag{font-size:12px}#tl{max-height:calc(50% - 46px);overflow:hidden}#msgs{gap:4px}}
 #cap{width:max-content;max-width:100%;background:rgba(20,16,42,.94);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
 #cap b{color:var(--acc)}
 #think{width:max-content;max-width:100%;background:rgba(20,16,42,.9);border:2px dashed var(--acc);border-radius:12px;padding:6px 14px;font-size:16px;font-style:italic;display:none}
@@ -165,6 +163,9 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 @media (max-width:640px){#title .panel{max-width:none;border-right:0}h1{text-shadow:2px 2px 0 var(--pink)}}
 @media (prefers-reduced-motion:reduce){#cap,summary::before{transition:none}}
 @media (forced-colors:active){button,select,input,dialog,#title .panel,.box,#cap{border:2px solid CanvasText}#settings input[type=checkbox]{appearance:auto;-webkit-appearance:auto}}
+#cap{flex-shrink:0}
+@media (max-height:560px),(max-width:640px){#cap{font-size:15px;padding:5px 12px;border-width:2px;border-radius:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#cap:not(.on){display:none}#think{font-size:13px;padding:2px 10px;border-radius:8px}#think.on{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+  #tl{padding:6px 10px!important;max-height:calc(50% - 46px);overflow:hidden}#fixed{font-size:15px}#timer{font-size:12px}#where{font-size:12px}#patbar{width:90px;height:8px}#walkflag,#mpflag,#apflag,#sprintflag,#waveflag,#streakflag,#perkflag{font-size:12px}#msgs{gap:4px}#bossbar{font-size:12px}}
 </style>
 </head>
 <body>
