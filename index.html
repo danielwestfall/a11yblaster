@@ -80,6 +80,7 @@ kbd{font:inherit;font-weight:700}
 #tr{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
 #msgs{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .touch #msgs{bottom:clamp(146px,23vh,192px)}
+.touch:not(.tpad) #msgs{bottom:clamp(170px,min(30vh,44vw),236px)}
 #cap{width:max-content;max-width:100%;background:rgba(20,16,42,.94);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
 #cap b{color:var(--acc)}
 #think{width:max-content;max-width:100%;background:rgba(20,16,42,.9);border:2px dashed var(--acc);border-radius:12px;padding:6px 14px;font-size:16px;font-style:italic;display:none}
@@ -89,7 +90,16 @@ kbd{font:inherit;font-weight:700}
 #touch{display:none;position:absolute;inset:auto 0 0 0;pointer-events:none;gap:8px;padding:0 max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .playing.touch #touch{display:flex;justify-content:space-between;align-items:flex-end}
 #touch button{pointer-events:auto;touch-action:none;background:rgba(36,28,74,.88);user-select:none;-webkit-user-select:none;padding:0 4px}
-.pad{display:grid;grid-template-columns:repeat(3,clamp(48px,12.8vw,60px));grid-template-rows:repeat(2,clamp(48px,12.8vw,60px));gap:clamp(4px,1.2vw,6px);flex-shrink:0}
+.move{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vw,10px);flex-shrink:0}
+.mrow{display:flex;gap:clamp(6px,1.6vw,10px)}.mrow button{min-width:clamp(56px,15vw,76px);min-height:44px}
+.pad{display:none;grid-template-columns:repeat(3,clamp(48px,12.8vw,60px));grid-template-rows:repeat(2,clamp(48px,12.8vw,60px));grid-template-areas:". f ." "l b r";gap:clamp(4px,1.2vw,6px);flex-shrink:0}
+.tpad .pad{display:grid}.tpad #tStick{display:none}
+#tFwd{grid-area:f}#tLeft{grid-area:l}#tBack{grid-area:b}#tRight{grid-area:r}
+#tStick{position:relative;width:clamp(108px,min(36vw,34vh),164px);aspect-ratio:1;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,rgba(36,28,74,.55) 0 38%,rgba(36,28,74,.86) 39% 100%);border:3px solid rgba(255,255,255,.7);user-select:none;-webkit-user-select:none}
+#tStick::before{content:"";position:absolute;inset:12%;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+#tStick span{position:absolute;color:rgba(255,255,255,.8);font-size:14px;line-height:1;pointer-events:none}
+#tKnob{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none}
+#tStick:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .pad button{font-size:20px}
 #tSprint,#tLock{font-size:clamp(12px,3.2vw,14px)}
 #tSprint[aria-pressed=true],#tAuto[aria-pressed=true]{background:var(--acc)!important;color:var(--ink)}
@@ -169,9 +179,10 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
   </div>
 
   <div id="touch" aria-label="Touch controls" role="group">
-    <div class="pad">
-      <button id="tSprint" type="button" aria-pressed="false">Sprint</button><button id="tFwd" type="button" aria-label="Move forward">&#9650;</button><button id="tLock" type="button" aria-label="Aim at nearest pop-up or barrier">Aim</button>
-      <button id="tLeft" type="button" aria-label="Turn left">&#9664;</button><button id="tBack" type="button" aria-label="Move back">&#9660;</button><button id="tRight" type="button" aria-label="Turn right">&#9654;</button>
+    <div class="move">
+      <div class="mrow"><button id="tSprint" type="button" aria-pressed="false">Sprint</button><button id="tLock" type="button" aria-label="Aim at nearest pop-up or barrier">Aim</button></div>
+      <div id="tStick" tabindex="0" role="img" aria-label="Movement thumbstick. Drag toward the top to walk forward and to the sides to turn. Drag at an angle to do both at once. Arrow keys also work."><span style="left:50%;top:5%;transform:translateX(-50%)">&#9650;</span><span style="left:50%;bottom:5%;transform:translateX(-50%)">&#9660;</span><span style="left:5%;top:50%;transform:translateY(-50%)">&#9664;</span><span style="right:5%;top:50%;transform:translateY(-50%)">&#9654;</span><div id="tKnob"></div></div>
+      <div class="pad"><button id="tFwd" type="button" aria-label="Move forward">&#9650;</button><button id="tLeft" type="button" aria-label="Turn left">&#9664;</button><button id="tBack" type="button" aria-label="Move back">&#9660;</button><button id="tRight" type="button" aria-label="Turn right">&#9654;</button></div>
     </div>
     <div class="act">
       <button id="tScan" class="sm" type="button">Scan</button>
@@ -224,7 +235,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>N</dt><dd>Music on or off</dd>
           <dt>P, Esc or H</dt><dd>Pause, settings and help</dd>
           <dt>Mouse</dt><dd>Click the city to aim with the mouse (left, right, up and down) and click to blast. Esc lets go.</dd>
-          <dt>Touch</dt><dd>Use the on-screen buttons, or drag across the city to turn and look up or down.</dd>
+          <dt>Touch</dt><dd>Drag the round thumbstick to walk and turn at the same time: push it up and to the right to walk forward while turning right. Drag across the city to look around. Settings can swap the thumbstick for arrow buttons, or make it step sideways instead of turning.</dd>
           <dt>Controller</dt><dd>Left stick or D-pad moves, right stick aims, right trigger or south button blasts, west scans, north locks onto pop-ups or barriers, left bumper toggles autopilot, Start pauses.</dd>
         </dl>
         <p class="hint">Other key layouts (left hand only, right hand only, two switches) are in Settings under Keys. To play offline at a workshop, open the game from its web address and use Install for offline play, or add it to your home screen.</p>
@@ -235,6 +246,9 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
         <form id="settings" onsubmit="return false">
           <label class="full">Location <select id="sVenue"><option value="city">Outdoor city: streets, plazas and parks</option><option value="indoor">Indoor complex: mall atrium, offices, food court and library</option></select></label>
           <label><input type="checkbox" id="sVoice"> Voice the hero's wisecracks</label>
+          <label class="full">Voice <select id="sVoiceName"><option value="">Automatic</option></select></label>
+          <label class="full">Voice speed <input type="range" id="sVoiceRate" min="0.6" max="1.6" step="0.1"> <span id="sVoiceRateVal" class="val" aria-hidden="true">1.0x</span></label>
+          <div class="full"><button type="button" id="sVoiceTest">Test voice</button></div>
           <label><input type="checkbox" id="sSonar"> Sonar beacon</label>
           <label><input type="checkbox" id="sAim"> Aim assist</label>
           <label><input type="checkbox" id="sMap"> Map</label>
@@ -243,6 +257,8 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label><input type="checkbox" id="sBig"> Bigger labels and captions</label>
           <label class="full">Colors <select id="sColors"><option value="standard">Standard</option><option value="redgreen">Red-green color blind friendly (protanopia, deuteranopia)</option><option value="blueyellow">Blue-yellow color blind friendly (tritanopia)</option><option value="mono">Grayscale: shapes and words only</option><option value="dim">Dim and soft, for light sensitivity</option></select></label>
           <label><input type="checkbox" id="sTouch"> Touch controls</label>
+          <label class="full">Touch movement <select id="sTMove"><option value="stick">Thumbstick: walk and turn at the same time</option><option value="arrows">Arrow buttons</option></select></label>
+          <label class="full">Thumbstick left and right <select id="sStickX"><option value="turn">Turns you</option><option value="strafe">Steps sideways</option></select></label>
           <label><input type="checkbox" id="sTimer"> Speed-run timer</label>
           <label><input type="checkbox" id="sCompass"> Compass tones and warnings: a tone for each direction as you turn, and a heads-up before you walk into something</label>
           <label><input type="checkbox" id="sSnap"> Turn in 45-degree steps: each tap of left or right turns to the next compass direction</label>
@@ -326,12 +342,12 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MORE=matchMedia('(prefers-contrast: more)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard'};
+const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard',tmove:'stick',stickX:'turn',voiceName:'',voiceRate:1};
 const isIndoor=()=>S.venue==='indoor';
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
-function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}for(const[id,k]of[['sTurnSens','turnSens'],['sMouseSens','mouseSens']]){const el=$(id),v=(+S[k]||1).toFixed(1)+'x';if(el)el.setAttribute('aria-valuetext',v.replace('x',' times'));const o=$(id+'Val');if(o)o.textContent=v}}
+const SET=[['sTMove','tmove'],['sStickX','stickX'],['sVoiceName','voiceName'],['sVoiceRate','voiceRate'],['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
+function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}for(const[id,k]of[['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sVoiceRate','voiceRate']]){const el=$(id),v=(+S[k]||1).toFixed(1)+'x';if(el)el.setAttribute('aria-valuetext',v.replace('x',' times'));const o=$(id+'Val');if(o)o.textContent=v}}
 function syncVenueBtns(){
   const ind=isIndoor(),ib=$('indoorBtn'),db=$('dailyBtn'),sb=$('startBtn'),ab=$('againBtn'),db2=$('dailyBtn2'),sw=$('swapVenueBtn');
   if(ib)ib.textContent=ind?'Play outdoor city':'Play indoor complex';
@@ -344,9 +360,9 @@ function syncVenueBtns(){
 function syncForm(){for(const[id,k]of SET){const e=$(id);if(!e)continue;if(e.type==='checkbox')e.checked=!!S[k];else e.value=S[k]}syncSliders();syncVenueBtns()}
 function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(IMG.popup)reArt()}
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
-  for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
+  for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('tpad',S.tmove==='arrows');document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='venue')S.district=false;saveS();applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='voiceName')pickVoice();if(m[1]==='venue')S.district=false;saveS();applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
 const N=47;
@@ -1074,9 +1090,17 @@ function musicStop(){clearInterval(mTimer);mTimer=null}
 
 /* ---------- voice & captions ---------- */
 let voice=null;
-function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/(male|daniel|alex|fred|david|guy|aaron|arthur)/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
+const voiceList=()=>('speechSynthesis'in window)?speechSynthesis.getVoices()||[]:[];
+const voiceId=v=>v.voiceURI||v.name;
+function pickVoice(){if(!('speechSynthesis'in window))return;const vs=voiceList();voice=(S.voiceName&&vs.find(v=>voiceId(v)===S.voiceName))||vs.find(v=>/^en[-_]US/i.test(v.lang)&&/(male|daniel|alex|fred|david|guy|aaron|arthur)/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null;fillVoices()}
+/* Voice picker: every voice the device offers, the reader's own language first. */
+function fillVoices(){const sel=$('sVoiceName');if(!sel)return;const vs=voiceList(),lang=((typeof navigator!=='undefined'&&navigator.language)||'en').slice(0,2).toLowerCase(),mine=v=>(v.lang||'').toLowerCase().startsWith(lang)?1:0;
+  const sorted=vs.slice().sort((a,b)=>(mine(b)-mine(a))||String(a.name).localeCompare(String(b.name)));
+  while(sel.firstChild)sel.removeChild(sel.firstChild);const add=(val,label)=>{const o=document.createElement('option');o.value=val;o.textContent=label;sel.append(o)};
+  add('',vs.length?'Automatic':'Automatic (this device lists no other voices)');for(const v of sorted)add(voiceId(v),`${v.name} (${v.lang})${v.localService===false?', needs internet':''}`);
+  sel.value=S.voiceName||'';if(sel.value!==(S.voiceName||''))sel.value=''}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,rate=1.08){if(!S.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onstart=()=>{speaking=true;duckUpd()};u.onend=u.onerror=()=>{speaking=false;duckUpd()};speaking=true;cueUntil=Math.max(cueUntil,performance.now()+800);duckUpd();u.rate=rate;u.pitch=0.75;u.volume=clamp(S.sfx+0.2,0,1);if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function speak(t,rate=1.08){if(!S.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onstart=()=>{speaking=true;duckUpd()};u.onend=u.onerror=()=>{speaking=false;duckUpd()};speaking=true;cueUntil=Math.max(cueUntil,performance.now()+800);duckUpd();u.rate=clamp(rate*(+S.voiceRate||1),0.5,2);u.pitch=0.75;u.volume=clamp(S.sfx+0.2,0,1);if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 let capTimer=null,sayTimer=null;
 let lastSayT=-9;
 function announce(t){lastSayT=playTime;duckCue(t);const el=$('say');el.textContent='';clearTimeout(sayTimer);sayTimer=setTimeout(()=>el.textContent=t,60)}
@@ -1278,7 +1302,7 @@ function blockedBy(dx,dy){const l=Math.hypot(dx,dy)||1,ax=P.x+dx/l*0.45,ay=P.y+d
 function slide(dx,dy){const sp=Math.hypot(dx,dy);for(const k of[0.12,0.24,0.36])for(const sg of[1,-1]){
   if(dx){if(free(P.x,P.y+sg*k)&&free(P.x+dx,P.y+sg*k)){const m=Math.min(sp,k)*sg;if(free(P.x,P.y+m)){P.y+=m;return true}}}
   else if(free(P.x+sg*k,P.y)&&free(P.x+sg*k,P.y+dy)){const m=Math.min(sp,k)*sg;if(free(P.x+m,P.y)){P.x+=m;return true}}}return false}
-let padPrev=[],padF=0,padS=0,padTurn=0,padLook=0,padFire=false;
+let padPrev=[],padF=0,padS=0,padTurn=0,padLook=0,padFire=false;let stickF=0,stickX=0,stickId=null;
 function pollPad(dt){
   padF=0;padS=0;padTurn=0;padLook=0;padFire=false;
   const pads=navigator.getGamepads?navigator.getGamepads():null;if(!pads)return;
@@ -1304,7 +1328,7 @@ function pollPad(dt){
 function update(dt){
   playTime+=dt;cool=Math.max(0,cool-dt);dmgT=Math.max(0,dmgT-dt*1.6);recoil=Math.max(0,recoil-dt*6);bumpT-=dt;
   for(const t of targets)if(t.flash>0)t.flash=Math.max(0,t.flash-dt);
-  let turn=(K.right?1:0)-(K.left?1:0)+padTurn,f=(K.fwd?1:0)-(K.back?1:0)+padF,st=(K.sr?1:0)-(K.sl?1:0)+padS;
+  const sx=S.stickX==='strafe';let turn=(K.right?1:0)-(K.left?1:0)+padTurn+(sx?0:stickX),f=(K.fwd?1:0)-(K.back?1:0)+padF+stickF,st=(K.sr?1:0)-(K.sl?1:0)+padS+(sx?stickX:0);
   if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn||Math.abs(padLook)>0.05)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
   if(turn||f||st){if(ap){ap=null;setAP()}if(!(lockOn&&turnTo===lockOn))turnTo=null}
   const slow=S.speed==='slow';const manualTurn=!!(turn||snapReq||snapT!=null||Math.abs(mouseTurn)>1e-4);
@@ -1321,7 +1345,7 @@ function update(dt){
   if(ap)f=apStep(dt);
   if(S.mono&&mono.hold>0){mono.hold-=dt;if(!turn&&f>0)f=0}
   if(f>0)aheadCheck();else aheadKey='';
-  if(f||st){const l=Math.hypot(f,st),sp=(slow?2.3:3.3)*((K.run||sprintLock)?1.7:1)*dt/l,c=Math.cos(P.a),s=Math.sin(P.a);const dx=(c*f-s*st)*sp,dy=(s*f+c*st)*sp;let moved=false;
+  if(f||st){const l=Math.hypot(f,st),sp=(slow?2.3:3.3)*((K.run||sprintLock)?1.7:1)*dt*Math.min(1,l)/l,c=Math.cos(P.a),s=Math.sin(P.a);const dx=(c*f-s*st)*sp,dy=(s*f+c*st)*sp;let moved=false;
     if(moved0(dx,dy))blockT=0;
     if(free(P.x+dx,P.y)){P.x+=dx;moved=true}else if(Math.abs(dx)>Math.abs(dy)&&slide(dx,0))moved=true;if(free(P.x,P.y+dy)){P.y+=dy;moved=true}else if(Math.abs(dy)>Math.abs(dx)&&slide(0,dy))moved=true;
     if(!moved||(!free(P.x+dx,P.y)&&!free(P.x,P.y+dy))){blockT+=dt;if(blockT>0.25&&playTime-blockSaid>3){blockSaid=playTime;info(blockedBy(dx,dy))}if(bumpT<=0){SFX.bump();bumpT=0.45;if(S.mono&&playTime-mono.last>2.4){mono.key=''}}}walk+=dt*9}
@@ -1605,7 +1629,7 @@ let mouseAim=false,progUnlock=false;
 function unlockMouse(){if(document.pointerLockElement){progUnlock=true;document.exitPointerLock()}}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===cv)mouseAim=true;else if(!progUnlock)mouseAim=false;progUnlock=false});
 function relockMouse(){if(!mouseAim||document.pointerLockElement)return;const fail=()=>info('Click the city to aim with the mouse again.');try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(fail)}catch(e){fail()}}
-const HELD=new Set();function clearKeys(){HELD.clear();for(const k in K)K[k]=false}
+const HELD=new Set();function clearKeys(){HELD.clear();for(const k in K)K[k]=false;stickReset()}
 /* input */
 /* key layouts live in KEYSETS; buildKM() fills KM and ACT */
 addEventListener('keydown',e=>{
@@ -1624,7 +1648,17 @@ cv.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.point
 const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();K[k]=true;if(k==='fire')audio()},off=()=>{K[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();K[k]=true}});b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')K[k]=false})}
+/* Thumbstick: one finger walks and turns at once. Up and down walk, left and right turn (or step sideways), anything in between does both. */
+function stickReset(){stickId=null;stickF=0;stickX=0;const k=$('tKnob');if(k)k.style.transform=''}
+{const s=$('tStick'),k=$('tKnob'),DZ=0.16,dz=v=>Math.abs(v)<DZ?0:(v-Math.sign(v)*DZ)/(1-DZ);
+  const mv=e=>{const r=s.getBoundingClientRect(),R=r.width*0.34||1;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}
+    k.style.transform=`translate(${dx}px,${dy}px)`;stickX=dz(dx/R);stickF=dz(-dy/R)};
+  s.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;try{s.setPointerCapture(e.pointerId)}catch(err){}audio();mv(e)});
+  s.addEventListener('pointermove',e=>{if(e.pointerId===stickId)mv(e)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])s.addEventListener(ev,e=>{if(e.pointerId===stickId)stickReset()});
+  s.addEventListener('contextmenu',e=>e.preventDefault())}
 hold('tFwd','fwd');hold('tBack','back');hold('tLeft','left');hold('tRight','right');hold('tFire','fire');hold('tUp','lookup');hold('tDown','lookdn');
+$('sVoiceTest').onclick=()=>{const was=S.voice;S.voice=true;pickVoice();speak(pick(['Ramp it up! Barriers, you have been warned.','Alt text on. Excuses off.','Accessible by design. Heck yes!']));S.voice=was};
 $('tScan').onclick=scan;$('tSprint').onclick=toggleSprint;
 $('tLock').onclick=()=>{if(popups.length)aimPop();else{const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}};
 function toggleSprint(){sprintLock=!sprintLock;$('tSprint').setAttribute('aria-pressed',sprintLock?'true':'false');info(sprintLock?'Sprint on.':'Sprint off.');hud()}$('tAuto').onclick=toggleAP;
