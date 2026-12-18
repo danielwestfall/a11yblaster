@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A11y-blaster</title>
-<meta name="claude:search" content="A11y-blaster is a lighthearted first-person blaster game set in an open city at sunset. The player roams the streets and blasts inaccessible things, such as stairs-only entrances and giant billboards of badly built web pages, which turn into accessible versions while the hero cracks jokes. It has an original pump-up anthem with karaoke lyrics, a sonar beacon, autopilot, touch controls and screen reader announcements. Similar to retro corridor shooters, but for accessibility.">
+<meta name="description" content="A11y-blaster is a lighthearted first-person accessibility blaster game set in an open city. Blast stairs-only entrances, low-contrast billboards, and pop-up ads into accessible designs with spatial sonar, autopilot, screen reader mode, and touch or controller support.">
+<meta name="claude:search" content="A11y-blaster is a lighthearted first-person blaster game set in an open city and indoor public complex. The player roams streets, malls and offices blasting inaccessible barriers and badly built web pages into accessible versions while the hero cracks jokes. Includes spatial sonar, autopilot, wayfinding arrows, tactical map, field guide, touch controls, gamepad support and screen reader announcements.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314102a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffd400' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2334e0a1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#14102a;--ink2:#241c4a;--acc:#ffd400;--mint:#34e0a1;--pink:#ff2e88;--txt:#fff}
+:root{color-scheme:dark;--ink:#14102a;--ink2:#241c4a;--acc:#ffd400;--mint:#34e0a1;--pink:#ff2e88;--badge:#c8005a;--bdr:#7e72d6;--txt:#fff}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+.c-redgreen{--acc:#ffb000;--mint:#56b4e9;--pink:#0072b2;--badge:#005a8d}
+.c-blueyellow{--acc:#ff8fb1;--mint:#4fd1c5;--pink:#00897b;--badge:#a80045}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--txt);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
@@ -19,30 +23,41 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--txt);font:17px/
 #cv:focus-visible{outline:4px solid var(--acc);outline-offset:-4px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
 button,select,input{font:inherit}
-button{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #fff;background:var(--ink2);color:#fff;cursor:pointer;font-weight:700}
+button{min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid #fff;background:var(--ink2);color:#fff;cursor:pointer;font-weight:700}
 button:hover{background:#352a6b}
 button.primary{background:var(--acc);color:var(--ink);border-color:var(--acc)}
-button.primary:hover{background:#ffe55c}
-:is(button,select,input,summary,a):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button.primary:hover{filter:brightness(1.08)}
+:is(button,select,input,summary,a):focus-visible{outline:3px solid var(--acc);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
 a{color:var(--acc)}
 h1,h2{font-family:Bungee,"Atkinson Hyperlegible",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
 h1{font-size:clamp(40px,8vw,64px);color:var(--acc);text-shadow:3px 3px 0 var(--pink)}
 h2{font-size:clamp(24px,4vw,32px);color:var(--acc)}
-#title{position:absolute;inset:0;overflow:auto;display:flex}
-#title .panel{background:rgba(20,16,42,.93);width:100%;max-width:560px;padding:max(24px,env(safe-area-inset-top)) clamp(20px,4vw,44px) 32px;border-right:4px solid var(--acc)}
+#title{position:absolute;inset:0;overflow-y:auto;display:block}
+#title .panel{background:rgba(20,16,42,.95);width:100%;max-width:560px;min-height:100%;padding:max(24px,env(safe-area-inset-top)) clamp(20px,4vw,44px) 36px;border-right:4px solid var(--acc)}
 .tag{font-size:19px;margin:0 0 18px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
-.badge{display:inline-block;background:var(--pink);color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:10px}
-details{border-top:1px solid #4a3f86;padding:10px 0}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.badge{display:inline-block;background:var(--badge);color:#fff;font-weight:700;border-radius:999px;padding:4px 14px;font-size:14px;margin-bottom:10px}
+details{border-top:1px solid var(--bdr);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--acc);flex-shrink:0;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
 dl.keys{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:6px 0}
 dl.keys dt{font-weight:700;color:var(--acc)}dl.keys dd{margin:0}
 kbd{font:inherit;font-weight:700}
-#settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;margin:6px 0}
-#settings label{display:flex;align-items:center;gap:10px;min-height:44px}
-#settings input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
-#settings select{min-height:44px;background:var(--ink2);color:#fff;border:2px solid #fff;border-radius:8px;padding:4px 8px;font-size:16px}
-#settings input[type=range]{flex:1;accent-color:var(--acc)}
+#settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:6px 0}
+#settings label{display:flex;align-items:center;gap:10px;min-height:48px}
+#settings input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 24px;width:24px;height:24px;margin:0;border:2px solid #fff;border-radius:6px;background:var(--ink2);cursor:pointer;display:grid;place-content:center}
+#settings input[type=checkbox]::before{content:"";width:12px;height:7px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(-45deg) translate(1px,-1px) scale(0)}
+#settings input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+#settings input[type=checkbox]:checked::before{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+#settings select{min-height:48px;flex:1;background:var(--ink2);color:#fff;border:2px solid #fff;border-radius:8px;padding:4px 10px;font-size:16px}
+#settings input[type=range]{appearance:none;-webkit-appearance:none;flex:1;min-height:48px;background:transparent;cursor:pointer}
+#settings input[type=range]::-webkit-slider-runnable-track{height:12px;background:var(--ink2);border:2px solid #fff;border-radius:999px}
+#settings input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--acc);border:2px solid var(--ink);margin-top:-8px}
+#settings input[type=range]::-moz-range-track{height:12px;background:var(--ink2);border:2px solid #fff;border-radius:999px}
+#settings input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
+.val{font-weight:700;color:var(--acc);min-width:3.6ch;text-align:right;font-variant-numeric:tabular-nums}
 #settings .full{grid-column:1/-1}
 .hint{color:#cfc8ee;font-size:15px}
 #hud{position:absolute;inset:0;pointer-events:none;display:none}
@@ -54,54 +69,64 @@ kbd{font:inherit;font-weight:700}
 #patbar{width:130px;height:12px;border:2px solid #fff;border-radius:8px;overflow:hidden;background:#000}
 #patfill{height:100%;width:100%;background:var(--mint)}
 #timer{font-family:Bungee,sans-serif;font-size:16px;color:#fff;font-variant-numeric:tabular-nums}
-#sprintflag,#waveflag{display:none;font-weight:700;color:var(--acc)}
+#sprintflag,#waveflag,#streakflag{display:none;font-weight:700;color:var(--acc)}
 #waveflag{color:#ff8fa3}
+#streakflag{color:var(--mint)}
 #where{font-size:14px;color:#e6e1ff;margin-top:2px}
 #apflag{display:none;font-size:14px;font-weight:700;color:var(--ink);background:var(--mint);border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
 #pauseBtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));pointer-events:auto}
-#cap{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(92%,660px);background:rgba(20,16,42,.92);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
+#msgs{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.touch #msgs{bottom:clamp(146px,23vh,192px)}
+#cap{width:max-content;max-width:100%;background:rgba(20,16,42,.94);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
 #cap b{color:var(--acc)}
-#think{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:min(70%,560px);background:rgba(20,16,42,.85);border:2px dashed var(--acc);border-radius:12px;padding:6px 14px;font-size:16px;font-style:italic;display:none}
+#think{width:max-content;max-width:100%;background:rgba(20,16,42,.9);border:2px dashed var(--acc);border-radius:12px;padding:6px 14px;font-size:16px;font-style:italic;display:none}
 #think.on{display:block}
 .big #think{font-size:21px}
-.touch #think{top:auto;bottom:250px}
 #cap.on{opacity:1}
-.touch #cap{bottom:190px}
-#touch{display:none;position:absolute;inset:auto 0 0 0;pointer-events:none;padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#touch{display:none;position:absolute;inset:auto 0 0 0;pointer-events:none;gap:8px;padding:0 max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .playing.touch #touch{display:flex;justify-content:space-between;align-items:flex-end}
-#touch button{pointer-events:auto;touch-action:none;background:rgba(36,28,74,.8);user-select:none;-webkit-user-select:none;padding:0}
-.pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,60px);gap:6px}
-.pad button{font-size:22px}
-#tSprint{font-size:13px}
-#tSprint[aria-pressed=true]{background:var(--acc)!important;color:var(--ink)}
-.act{display:grid;grid-template-columns:auto auto auto;gap:8px;align-items:end}
-#tFire{width:96px;height:96px;border-radius:50%;background:var(--acc)!important;color:var(--ink);font-size:18px;grid-row:span 2}
-.act .sm{width:84px;min-height:48px;font-size:15px}
+#touch button{pointer-events:auto;touch-action:none;background:rgba(36,28,74,.88);user-select:none;-webkit-user-select:none;padding:0 4px}
+.pad{display:grid;grid-template-columns:repeat(3,clamp(48px,12.8vw,60px));grid-template-rows:repeat(2,clamp(48px,12.8vw,60px));gap:clamp(4px,1.2vw,6px);flex-shrink:0}
+.pad button{font-size:20px}
+#tSprint,#tLock{font-size:clamp(12px,3.2vw,14px)}
+#tSprint[aria-pressed=true],#tAuto[aria-pressed=true]{background:var(--acc)!important;color:var(--ink)}
+.act{display:grid;grid-template-columns:auto auto auto;gap:clamp(4px,1.4vw,8px);align-items:end;flex-shrink:0}
+#tFire{width:clamp(66px,18vw,96px);height:clamp(66px,18vw,96px);border-radius:50%;background:var(--acc)!important;color:var(--ink);font-size:clamp(15px,4vw,18px);grid-row:span 2}
+.act .sm{width:clamp(52px,14.5vw,84px);min-height:48px;font-size:clamp(12px,3.2vw,15px);line-height:1.1}
 dialog{background:var(--ink);color:#fff;border:3px solid var(--acc);border-radius:16px;width:min(94vw,680px);max-height:90vh;overflow:auto;padding:24px clamp(18px,4vw,32px)}
 .opts{display:grid;gap:8px;margin:12px 0}
 .opts button{text-align:left;font-size:18px;padding:12px 14px}
 .opts button.ok{background:#0b5d3e;border-color:#34e0a1}
 .opts button.no{background:#7a1630;border-color:#ff8fa3}
-.opts button:disabled{opacity:1;cursor:default}
+.opts button:disabled,.opts button[aria-disabled=true],#quizGo[aria-disabled=true]{opacity:1;cursor:default}
 #quizRes{font-size:18px}
 #winBest{color:var(--acc);font-weight:700}
 dialog::backdrop{background:rgba(10,6,24,.72)}
-#lyricNow{font-family:Bungee,sans-serif;font-size:clamp(22px,4.5vw,34px);line-height:1.2;color:#fff;min-height:3.6em;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#ff2e88,#7b2ff7);border-radius:14px;padding:14px}
-#lyrics{padding-left:1.3em}
-#lyrics li[aria-current]{color:var(--acc);font-weight:700}
 .stats{font-size:19px}
 .stats b{color:var(--acc)}
+.guide{display:grid;gap:8px;margin:10px 0}
+.guide div{background:var(--ink2);border:1px solid var(--bdr);border-radius:10px;padding:8px 12px;font-size:15px}
+.guide b{color:var(--acc)}
 .hc #cap{border-width:4px;background:#000}
-.hc .box{background:#000;border:2px solid #fff}
-.hc #fixed{color:#ffff00}
+.hc .box,.hc #title .panel,.hc dialog,.hc .guide div{background:#000;border:2px solid #fff}
+.hc #fixed,.hc h1,.hc h2,.hc dl.keys dt,.hc .stats b,.hc #winBest,.hc .val,.hc .guide b{color:#ffff00}
+.hc h1{text-shadow:none}
+.hc .hint,.hc #where{color:#fff}
+.hc .badge{background:#000;color:#ffff00;border:2px solid #fff}
+.hc button.primary{background:#ffff00;color:#000;border-color:#fff}
+.big #title,.big dialog{font-size:20px}
+.big .tag{font-size:22px}
+.big .hint,.big .guide div{font-size:18px}
+.big .badge{font-size:16px}
 .big #cap{font-size:25px}
-.big #where,.big #apflag,.big #sprintflag,.big #waveflag{font-size:18px}
+.big #where,.big #apflag,.big #sprintflag,.big #waveflag,.big #streakflag{font-size:18px}
 .big #fixed{font-size:26px}
 .big #timer{font-size:20px}
-.c-mono #hud,.c-mono #touch{filter:grayscale(1)}
-.c-dim #hud,.c-dim #touch{filter:brightness(.85)}
+.c-mono #hud,.c-mono #touch,.c-mono #title,.c-mono dialog{filter:grayscale(1)}
+.c-dim #hud,.c-dim #touch,.c-dim #title,.c-dim dialog{filter:brightness(.86) saturate(.85)}
 @media (max-width:640px){#title .panel{max-width:none;border-right:0}h1{text-shadow:2px 2px 0 var(--pink)}}
-@media (prefers-reduced-motion:reduce){#cap{transition:none}}
+@media (prefers-reduced-motion:reduce){#cap,summary::before{transition:none}}
+@media (forced-colors:active){button,select,input,dialog,#title .panel,.box,#cap{border:2px solid CanvasText}#settings input[type=checkbox]{appearance:auto;-webkit-appearance:auto}}
 </style>
 </head>
 <body>
@@ -116,16 +141,16 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <div id="where">Heading north</div>
       <div id="apflag">Autopilot on</div>
       <div id="sprintflag">Sprint on</div>
+      <div id="streakflag"></div>
       <div id="waveflag"></div>
     </div>
     <button id="pauseBtn" type="button">Pause</button>
-    <div id="cap" aria-hidden="true"></div>
-    <div id="think" aria-hidden="true"></div>
+    <div id="msgs"><div id="think" aria-hidden="true"></div><div id="cap" aria-hidden="true"></div></div>
   </div>
 
   <div id="touch" aria-label="Touch controls" role="group">
     <div class="pad">
-      <button id="tSprint" type="button" aria-pressed="false">Sprint</button><button id="tFwd" type="button" aria-label="Move forward">&#9650;</button><span></span>
+      <button id="tSprint" type="button" aria-pressed="false">Sprint</button><button id="tFwd" type="button" aria-label="Move forward">&#9650;</button><button id="tLock" type="button" aria-label="Aim at nearest pop-up or barrier">Aim</button>
       <button id="tLeft" type="button" aria-label="Turn left">&#9664;</button><button id="tBack" type="button" aria-label="Move back">&#9660;</button><button id="tRight" type="button" aria-label="Turn right">&#9654;</button>
     </div>
     <div class="act">
@@ -144,11 +169,11 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <p class="tag">The city is full of barriers. You carry the Remediator, a blaster that turns every stairs-only door and every terrible web billboard into something everybody can use.</p>
       <div class="row">
         <button id="startBtn" class="primary" type="button">Start blasting</button>
+        <button id="indoorBtn" type="button">Play indoor complex</button>
         <button id="dailyBtn" type="button">Race today's city</button>
         <button id="srBtn" type="button" aria-pressed="false">Screen reader mode</button>
-        <button id="anthemBtn" type="button">Play the anthem</button>
       </div>
-      <p class="hint">Fix all the barriers to get the city certified. Pop-up ads will chase you. Blast those too. Today's city is the same layout all day, so you can race it for your best time.</p>
+      <p class="hint" id="venueHint">Roam the outdoor sunset city or step inside the public complex — a skylit shopping mall, office tower, food court, transit concourse and library full of everyday barriers to fix.</p>
       <p class="hint" id="bestLine"></p>
       <p class="hint" id="srLine">Using a screen reader? Turn on Screen reader mode. You only turn left and right, and Ally thinks out loud with directions to the next barrier.</p>
       <details>
@@ -173,12 +198,14 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>P, Esc or H</dt><dd>Pause, settings and help</dd>
           <dt>Mouse</dt><dd>Click the city to aim with the mouse (left, right, up and down) and click to blast. Esc lets go.</dd>
           <dt>Touch</dt><dd>Use the on-screen buttons, or drag across the city to turn and look up or down.</dd>
+          <dt>Controller</dt><dd>Left stick or D-pad moves, right stick aims, right trigger or south button blasts, west scans, north locks onto pop-ups or barriers, left bumper toggles autopilot, Start pauses.</dd>
         </dl>
         <p class="hint">The sonar beacon pings toward the nearest barrier: it pans left or right, gets faster as you get closer, sounds low when the barrier is behind you, rises when you need to look up, falls when you need to look down, and double-pings when your blast will hit. T and autopilot aim up and down for you too.</p>
       </details>
       <details id="setWrap" open>
         <summary>Settings</summary>
         <form id="settings" onsubmit="return false">
+          <label class="full">Location <select id="sVenue"><option value="city">Outdoor city: streets, plazas and parks</option><option value="indoor">Indoor complex: mall atrium, offices, food court and library</option></select></label>
           <label><input type="checkbox" id="sVoice"> Voice the hero's wisecracks</label>
           <label><input type="checkbox" id="sSonar"> Sonar beacon</label>
           <label><input type="checkbox" id="sAim"> Aim assist</label>
@@ -191,13 +218,13 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label><input type="checkbox" id="sTimer"> Speed-run timer</label>
           <label><input type="checkbox" id="sCompass"> Compass tones and warnings: a tone for each direction as you turn, and a heads-up before you walk into something</label>
           <label><input type="checkbox" id="sSnap"> Turn in 45-degree steps: each tap of left or right turns to the next compass direction</label>
-          <label>Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
-          <label>Mode <select id="sMode"><option value="chill">Chill: pop-ups can't hurt you</option><option value="classic">Classic: pop-ups drain patience</option><option value="hard">Hard: pop-ups bite and each barrier ends with a quiz</option></select></label>
+          <label class="full">Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
+          <label class="full">Mode <select id="sMode"><option value="chill">Chill: pop-ups can't hurt you</option><option value="classic">Classic: pop-ups drain patience</option><option value="hard">Hard: pop-ups bite and each barrier ends with a quiz</option></select></label>
           <label class="full">Aim <select id="sAimMode"><option value="free">Free: you aim up and down</option><option value="auto">Auto: up and down aims itself</option><option value="flat">Left and right only (best with a screen reader)</option></select></label>
           <label><input type="checkbox" id="sMono"> Inner monologue: spoken directions</label>
           <label>Speed <select id="sSpeed"><option value="normal">Normal</option><option value="slow">Relaxed</option></select></label>
-          <label class="full">Music <input type="range" id="sMusic" min="0" max="1" step="0.05"></label>
-          <label class="full">Sound effects <input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
+          <label class="full">Music <input type="range" id="sMusic" min="0" max="1" step="0.05"> <span id="sMusicVal" class="val" aria-hidden="true">60%</span></label>
+          <label class="full">Sound effects <input type="range" id="sSfx" min="0" max="1" step="0.05"> <span id="sSfxVal" class="val" aria-hidden="true">80%</span></label>
           <p class="hint full">If you use a screen reader, Screen reader mode sets left and right aim only, turns on the inner monologue and turns the game's own voice off, since every wisecrack and event is already announced. Broken and fixed barriers also differ by shape: a cross or a check on each one, squares or dots on the map, and the word Fixed on labels.</p>
         </form>
       </details>
@@ -211,6 +238,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
   <h2 id="pauseH">Paused</h2>
   <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="quitBtn" type="button">Quit to title</button></div>
   <p id="pauseStat" class="stats"></p>
+  <details id="pauseGuideWrap"><summary>Field guide: barriers fixed so far</summary><div id="pauseGuide" class="guide"></div></details>
   <details><summary>Controls</summary><div id="ctlSlot"></div></details>
   <details open><summary>Settings</summary><div id="setSlot"></div></details>
 </dialog>
@@ -220,7 +248,8 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
   <p class="stats" id="winStat"></p>
   <p id="winBest" role="status"></p>
   <p>Every barrier is fixed. Everybody's in. Heck yes.</p>
-  <div class="row"><button id="roamBtn" class="primary" type="button">Keep roaming</button><button id="againBtn" type="button">Play a new city</button><button id="dailyBtn2" type="button">Race today's city</button></div>
+  <div class="row"><button id="roamBtn" class="primary" type="button">Keep roaming</button><button id="againBtn" type="button">Play a new city</button><button id="swapVenueBtn" type="button">Play indoor complex</button><button id="dailyBtn2" type="button">Race today's city</button><button id="copyBtn" type="button">Copy summary</button></div>
+  <details id="winGuideWrap"><summary>Field guide: what you fixed and why it matters</summary><div id="winGuide" class="guide"></div></details>
 </dialog>
 
 <dialog id="quizDlg" aria-labelledby="quizH" aria-describedby="quizQ">
@@ -230,15 +259,6 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
   <p id="quizRes" tabindex="-1"></p>
   <div class="row"><button id="quizGo" class="primary" type="button" aria-describedby="quizRes" hidden>Continue</button></div>
   <p class="hint">The answers unlock a moment after the question opens, so a stray blast can't pick one. Then press 1, 2 or 3 to answer. Esc skips for now.</p>
-</dialog>
-
-<dialog id="anthemDlg" aria-labelledby="anthemH">
-  <h2 id="anthemH">Everybody In!</h2>
-  <p class="hint">The official A11y-blaster anthem. Original song, no profanity, maximum pump.</p>
-  <div id="lyricNow" aria-hidden="true">Press play</div>
-  <div class="row"><button id="songPlay" class="primary" type="button">Play</button><button id="songClose" type="button">Close</button></div>
-  <h3>Lyrics</h3>
-  <ol id="lyrics"></ol>
 </dialog>
 
 <script>
@@ -252,32 +272,58 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 /* ---------- settings ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MORE=matchMedia('(prefers-contrast: more)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:false,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',compass:false,snap:false};
+const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',compass:false,snap:false};
+const isIndoor=()=>S.venue==='indoor';
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sCompass','compass'],['sSnap','snap']];
-function syncForm(){for(const[id,k]of SET){const e=$(id);if(e.type==='checkbox')e.checked=!!S[k];else e.value=S[k]}}
+const SET=[['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sCompass','compass'],['sSnap','snap']];
+function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}}
+function syncVenueBtns(){
+  const ind=isIndoor(),ib=$('indoorBtn'),db=$('dailyBtn'),sb=$('startBtn'),ab=$('againBtn'),db2=$('dailyBtn2'),sw=$('swapVenueBtn');
+  if(ib)ib.textContent=ind?'Play outdoor city':'Play indoor complex';
+  if(db)db.textContent=ind?"Race today's complex":"Race today's city";
+  if(sb&&!(left()<targets.length&&left()>0&&shots+closed>0))sb.textContent=ind?'Start indoor complex':'Start blasting';
+  if(ab)ab.textContent=ind?'New indoor complex':'Play a new city';
+  if(db2)db2.textContent=ind?"Race today's complex":"Race today's city";
+  if(sw)sw.textContent=ind?'Play outdoor city':'Play indoor complex';
+}
+function syncForm(){for(const[id,k]of SET){const e=$(id);if(!e)continue;if(e.type==='checkbox')e.checked=!!S[k];else e.value=S[k]}syncSliders();syncVenueBtns()}
 function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(IMG.popup)reArt()}
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
-  for(const c of['mono','dim'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}setVols()}
+  for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();saveS();applyS();if(m[1]==='cats'){newCity();info(S.cats==='web'?'New city with web barriers and web questions only.':S.cats==='phys'?'New city with built environment barriers and questions only.':'New city with both kinds of barriers and questions.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();saveS();applyS();if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
 const N=47;
-const map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N);
+const map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N),zoneGrid=new Uint8Array(N*N);
 const vRoad=new Int8Array(N),hRoad=new Int8Array(N),bxOf=new Int8Array(N),byOf=new Int8Array(N);
-let SPAWN={x:24.5,y:26.5,a:-PI/2},FOUNT={x:24.5,y:24.5},PARK=null,ZONES={},citySeed=-1;
+let SPAWN={x:24.5,y:26.5,a:-PI/2},FOUNT={x:24.5,y:24.5},PARK=null,EXTRA_ZONES=[],ZONES={},citySeed=-1;
 const VN=['Ramp Road','Caption Avenue','Contrast Street','Braille Boulevard','Focus Lane','Heading Highway','Aria Avenue','Keyboard Court','Reflow Row','Target Size Trail'];
 const HN=['Alt Text Way','Landmark Drive','Skip Link Street','Tab Order Terrace','Zoom Parkway','Label Lane','Caption Crescent','Live Region Road','Plain Language Place','Focus Ring Road'];
+const VN_IN=['Main Mall Concourse','Office Tower Hall','Transit Gallery','Food Court Walk','Library Arcade','Elevator Lobby','Atrium Promenade','Conference Corridor','Civic Breezeway','Directory Walk'];
+const HN_IN=['Skylight Galleria','Reception Hallway','Kiosk Row','Restroom Corridor','Auditorium Foyer','Commons Passage','Boutique Walk','Coworking Hall','Service Concourse','Mezzanine Link'];
+const vNames=()=>isIndoor()?VN_IN:VN,hNames=()=>isIndoor()?HN_IN:HN;
 const HT={1:[1.5,3],2:[2.5,4],3:[1,1.5],4:[1.5,2.5],5:[2,3.5],6:[1.5,2.5]};let BW=[1,1,1,1,1,1];
 const cell=(x,y)=>(x<0||y<0||x>=N||y>=N)?9:map[(y|0)*N+(x|0)];
 function roadLines(R){const L=[[1,2]];let p=3;for(;;){const rem=N-3-p;if(rem<=11)break;const rw=R()<0.2?3:2;let w=4+Math.floor(R()*7);if(rem-w-rw<5)w=rem-rw-5;L.push([p+w,p+w+rw-1]);p+=w+rw}L.push([N-3,N-2]);return L}
 function floodFrom(c0){const seen=new Uint8Array(N*N);if(map[c0])return seen;seen[c0]=1;const q=[c0];for(let i=0;i<q.length;i++){const c=q[i];for(const d of[1,-1,N,-N]){const n=c+d;if(!seen[n]&&!map[n]){seen[n]=1;q.push(n)}}}return seen}
-function bldg(R){let r=R()*BW.reduce((a,b)=>a+b,0),t=1;for(let i=0;i<BW.length;i++){r-=BW[i];if(r<=0){t=i+1;break}}let h;if(R()<0.08){t=2;h=4}else{const[a,b]=HT[t];h=Math.round((a+R()*(b-a))*2)/2}return[t,h]}
+function indoorWingType(x,y,R){
+  // Divide indoor complex into 4 architectural wings around center: Mall Boutiques, Office Glass Suites, Food Court/Transit, Library/Civic
+  const east=x>N*0.5,south=y>N*0.5;
+  if(!east&&!south)return R()<0.72?1:3; // NW: Shopping Mall Boutiques & Pop-up Cafes
+  if(east&&!south)return R()<0.72?2:5;  // NE: Glass Corporate Offices & Elevator Banks
+  if(!east&&south)return R()<0.68?3:5;  // SW: Food Court Counters & Transit Concourse
+  return R()<0.68?6:4;                  // SE: Community Library Stacks & Civic Corridors
+}
+function bldg(R,x0=0,y0=0){
+  if(isIndoor())return[indoorWingType(x0,y0,R),1.5];
+  let r=R()*BW.reduce((a,b)=>a+b,0),t=1;for(let i=0;i<BW.length;i++){r-=BW[i];if(r<=0){t=i+1;break}}let h;if(R()<0.08){t=2;h=4}else{const[a,b]=HT[t];h=Math.round((a+R()*(b-a))*2)/2}return[t,h]}
 function genCity(sd){
-  citySeed=sd;const R=rng(sd*7919+13);{const L=rng(sd*31+7);BW=[1,2,3,4,5,6].map(()=>0.25+L()*1.5)}map.fill(0);hmap.fill(0);nook.fill(0);mapImg=null;
+  const ind=isIndoor();
+  citySeed=sd;const R=rng(sd*7919+(ind?97:13));{const L=rng(sd*31+7);BW=[1,2,3,4,5,6].map(()=>0.25+L()*1.5)}map.fill(0);hmap.fill(0);nook.fill(0);zoneGrid.fill(0);mapImg=null;EXTRA_ZONES=[];
   const VL=roadLines(R),HL=roadLines(R);
   vRoad.fill(-1);hRoad.fill(-1);bxOf.fill(-1);byOf.fill(-1);
   VL.forEach(([a,b],i)=>{for(let x=a;x<=b;x++)vRoad[x]=i});HL.forEach(([a,b],i)=>{for(let y=a;y<=b;y++)hRoad[y]=i});
@@ -286,59 +332,70 @@ function genCity(sd){
   for(let i=0;i<HL.length-1;i++){BY.push([HL[i][1]+1,HL[i+1][0]-1]);for(let y=HL[i][1]+1;y<HL[i+1][0];y++)byOf[y]=i}
   for(let i=0;i<N;i++){map[i]=9;map[(N-1)*N+i]=9;map[i*N]=9;map[i*N+N-1]=9}
   const lot=(x0,y0,x1,y1,dp)=>{const w=x1-x0+1,h=y1-y0+1;
-    if(dp<3&&(w>=5||h>=5)&&R()<(dp===0?0.95:0.7)){const vert=w>h?true:w<h?false:R()<0.5,len=vert?w:h,al=(len>=6&&R()<0.55)?1:0,cut=2+Math.floor(R()*(len-3-al));
+    if(dp<3&&(w>=5||h>=5)&&R()<(dp===0?0.95:0.7)){const vert=w>h?true:w<h?false:R()<0.5,len=vert?w:h,al=(len>=6&&R()<0.58)?1:0,cut=2+Math.floor(R()*(len-3-al));
       if(vert){lot(x0,y0,x0+cut-1,y1,dp+1);for(let x=x0+cut;x<x0+cut+al;x++)for(let y=y0;y<=y1;y++)nook[y*N+x]=1;lot(x0+cut+al,y0,x1,y1,dp+1)}
       else{lot(x0,y0,x1,y0+cut-1,dp+1);for(let y=y0+cut;y<y0+cut+al;y++)for(let x=x0;x<=x1;x++)nook[y*N+x]=1;lot(x0,y0+cut+al,x1,y1,dp+1)}
       return}
-    const open=dp>0&&R()<0.1,[t,hh]=bldg(R);
+    const open=dp>0&&R()<(ind?0.16:0.1),[t,hh]=bldg(R,(x0+x1)/2,(y0+y1)/2);
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=y*N+x;if(open){nook[c]=2;continue}map[c]=t;hmap[c]=hh}};
   const blocks=[];BY.forEach(([y0,y1],j)=>BX.forEach(([x0,x1],i)=>{blocks.push({i,j,x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1});lot(x0,y0,x1,y1,0)}));
-  const clear=b=>{for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++){const c=y*N+x;map[c]=0;hmap[c]=0;nook[c]=0}};
+  const clear=(b,zv=0)=>{for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++){const c=y*N+x;map[c]=0;hmap[c]=0;nook[c]=0;zoneGrid[c]=zv}};
   const dc=b=>Math.hypot((b.x0+b.x1)/2-N/2,(b.y0+b.y1)/2-N/2);
   const big=blocks.filter(b=>Math.min(b.w,b.h)>=5);const cand=(big.length?big:blocks).slice().sort((a,b)=>dc(a)-dc(b)).slice(0,4);const plaza=cand[Math.floor(R()*cand.length)];
-  clear(plaza);ZONES={[plaza.i+','+plaza.j]:'Inclusion Plaza'};
+  clear(plaza,1);ZONES={[plaza.i+','+plaza.j]:ind?'Grand Atrium Mall':'Inclusion Plaza'};
   FOUNT={x:Math.floor((plaza.x0+plaza.x1+1)/2)+0.5,y:Math.floor((plaza.y0+plaza.y1+1)/2)+0.5};
   {const sd4=Math.floor(R()*4),D=[[0,2],[0,-2],[2,0],[-2,0]][sd4];SPAWN={x:FOUNT.x+D[0],y:FOUNT.y+D[1],a:Math.atan2(-D[1],-D[0])}}
   const rest=blocks.filter(b=>b!==plaza&&Math.min(b.w,b.h)>=4);
-  const park=rest.splice(Math.floor(R()*rest.length),1)[0];if(park){clear(park);ZONES[park.i+','+park.j]='Universal Design Park';PARK=park}else PARK=null;
-  const far=rest.filter(b=>Math.abs(b.i-plaza.i)+Math.abs(b.j-plaza.j)>1);const sq=(far.length?far:rest)[Math.floor(R()*(far.length||rest.length))];
-  if(sq){clear(sq);ZONES[sq.i+','+sq.j]='Civic Square'}
+  const park=rest.splice(Math.floor(R()*rest.length),1)[0];if(park){clear(park,2);ZONES[park.i+','+park.j]=ind?'Civic Office & Coworking Hub':'Universal Design Park';PARK=park}else PARK=null;
+  const far=rest.filter(b=>Math.abs(b.i-plaza.i)+Math.abs(b.j-plaza.j)>1);
+  const sqPool=far.length?far:rest,sq=sqPool.splice(Math.floor(R()*sqPool.length),1)[0];
+  if(sq){clear(sq,2);ZONES[sq.i+','+sq.j]=ind?'Food Court & Transit Concourse':'Civic Square';if(ind)EXTRA_ZONES.push(sq)}
+  if(ind){const libPool=rest.filter(b=>b!==sq);const lib=libPool[Math.floor(R()*libPool.length)];if(lib){clear(lib,2);ZONES[lib.i+','+lib.j]='Community Library & Auditorium';EXTRA_ZONES.push(lib)}}
   const s0=(SPAWN.y|0)*N+(SPAWN.x|0);
-  {const seen=floodFrom(s0);for(let c=0;c<N*N;c++)if(!map[c]&&!seen[c]){map[c]=1;hmap[c]=2;nook[c]=0}}
+  {const seen=floodFrom(s0);for(let c=0;c<N*N;c++)if(!map[c]&&!seen[c]){map[c]=1;hmap[c]=ind?1.5:2;nook[c]=0}}
   let open=0;for(let c=0;c<N*N;c++)if(!map[c])open++;
   const segs=[];
   for(let i=1;i<VL.length-1;i++)BY.forEach(([y0,y1],j)=>segs.push({x0:VL[i][0],x1:VL[i][1],y0,y1,near:(i===plaza.i||i===plaza.i+1)&&j===plaza.j}));
   for(let j=1;j<HL.length-1;j++)BX.forEach(([x0,x1],i)=>segs.push({x0,x1,y0:HL[j][0],y1:HL[j][1],near:(j===plaza.j||j===plaza.j+1)&&i===plaza.i}));
-  for(const g of segs){if(g.near||R()>=0.17)continue;const[t,hh]=bldg(R),cs=[];
+  for(const g of segs){if(g.near||R()>=0.17)continue;const[t,hh]=bldg(R,(g.x0+g.x1)/2,(g.y0+g.y1)/2),cs=[];
     for(let y=g.y0;y<=g.y1;y++)for(let x=g.x0;x<=g.x1;x++){const c=y*N+x;cs.push(c);map[c]=t;hmap[c]=hh}
     const seen=floodFrom(s0);let n=0;for(let c=0;c<N*N;c++)if(seen[c])n++;
     if(n===open-cs.length)open=n;else for(const c of cs){map[c]=0;hmap[c]=0}}
 }
 function placeName(x,y){
-  const cx=clamp(x|0,0,N-1),cy=clamp(y|0,0,N-1),v=vRoad[cx],h=hRoad[cy];
-  if(v>=0&&h>=0)return'the corner of '+VN[v%VN.length]+' and '+HN[h%HN.length];
-  if(v>=0)return VN[v%VN.length];if(h>=0)return HN[h%HN.length];
-  const z=ZONES[bxOf[cx]+','+byOf[cy]];if(z)return z;return nook[cy*N+cx]===2?'a little courtyard':'a back alley';
+  const cx=clamp(x|0,0,N-1),cy=clamp(y|0,0,N-1),v=vRoad[cx],h=hRoad[cy],vn=vNames(),hn=hNames(),ind=isIndoor();
+  if(v>=0&&h>=0)return(ind?'the junction of ':'the corner of ')+vn[v%vn.length]+' and '+hn[h%hn.length];
+  if(v>=0)return vn[v%vn.length];if(h>=0)return hn[h%hn.length];
+  const z=ZONES[bxOf[cx]+','+byOf[cy]];if(z)return z;
+  return nook[cy*N+cx]===2?(ind?'an open office lounge':'a little courtyard'):(ind?'an interior hallway':'a back alley');
 }
 
 /* ---------- barrier types ---------- */
 const TYPES=[
-{k:'stairs',cat:'phys',name:'Stairs-only entrance',fixed:'ramp entrance',h:1.4,q:["Stairs only? Step aside, champ.","You're about to get ramped.","Elevation denied. Permanently."]},
-{k:'curb',cat:'phys',name:'Curb with no ramp',fixed:'curb ramp with a tactile strip',h:1.0,q:["Curb your inaccessibility.","Mind the gap? I'm closing it.","Six inches of nope. Not anymore."]},
-{k:'revolve',cat:'phys',name:'Revolving-door-only entrance',fixed:'automatic sliding door',h:1.6,q:["Round and round you go. Out you go.","Spin cycle's over, pal.","You rotate. I remediate."]},
-{k:'tinysign',cat:'phys',name:'Sign in tiny print',fixed:'big, high-contrast sign',h:1.6,q:["I've read bigger print on a grain of rice.","Squint at THIS.","Font size four? Bold choice. Wrong choice."]},
-{k:'pole',cat:'phys',name:'Pole in the middle of the sidewalk',fixed:'clear sidewalk path',h:1.6,q:["Who planted a pole in the path? A sidewalk saboteur?","Pole position: revoked.","Thirty-six inches of clearance, buddy. Look it up."]},
-{k:'button',cat:'phys',name:'Crosswalk button out of reach',fixed:'accessible crosswalk signal',h:1.8,q:["Mounted for giraffes? Remounting for humans.","Reach for the sky? How about no.","Push button, receive blast."]},
-{k:'elevator',cat:'phys',name:'Out-of-order elevator',fixed:'working elevator',h:1.6,q:["Out of order? Out of excuses.","Going down. Way down.","Broken since the Bronze Age, huh?"]},
-{k:'scooters',cat:'phys',name:'Scooter pile on the sidewalk',fixed:'scooters parked in the rack',h:1.0,q:["A scooter landslide. Classy.","Park it or lose it.","Sidewalks are for walking, rolling and blasting."]},
-{k:'knob',cat:'phys',name:'Heavy door with a round knob',fixed:'door with a lever and a push-button opener',h:1.6,q:["A round knob? Get a grip. Actually, don't.","Twist my wrist? Twist your fate.","Heavier than my patience. Opening you up."]},
-{k:'cracks',cat:'phys',name:'Heaved, cracked sidewalk',fixed:'smooth, level sidewalk',h:0.8,q:["A sidewalk with its own mountain range. Cute.","Trip hazard? Meet blast hazard.","Over half an inch of lip? Leveling you out."]},
-{k:'parking',cat:'phys',name:'Parking lot with no accessible space',fixed:'van-accessible space with an access aisle',h:1.4,q:["No accessible spot? I'll make some space.","Compact cars only? Compact THIS.","Access aisle not found. Blaster found."]},
-{k:'drink',cat:'phys',name:'Drinking fountain set too high',fixed:'two-height drinking fountain',h:1.5,q:["Thirsty for compliance?","Only for the tall and the brave? Not today.","Spout height out of bounds. You're all washed up."]},
-{k:'counter',cat:'phys',name:'Service counter that is too high',fixed:'counter with a lowered section',h:1.5,q:["Counter-productive.","Customer service for giants only? Nope.","Thirty-six inches, max. Lowering the bar. And you."]},
-{k:'detour',cat:'phys',name:'Sidewalk closed with no detour',fixed:'marked, accessible detour',h:1.3,q:["Sidewalk closed? Mind if I open it?","Use other sidewalk? Which one, genius?","Dead end. For you."]},
-{k:'protrude',cat:'phys',name:'Sign sticking out at head height',fixed:'sign mounted out of the path',h:2.0,q:["Head-height signage? Headed for the scrap heap.","A cane can't find you. My blaster can.","Four inches of overhang, max. You're way over."]},
-{k:'bollards',cat:'phys',name:'Bollards packed too close together',fixed:'bollards with a wide gap',h:1.0,q:["Too tight to roll through? Too bad for you.","Bollards? More like blockards.","Thirty-six inches of clearance. Making room."]},
+{k:'stairs',env:'out',cat:'phys',name:'Stairs-only entrance',fixed:'ramp entrance',h:1.4,q:["Stairs only? Step aside, champ.","You're about to get ramped.","Elevation denied. Permanently."]},
+{k:'curb',env:'out',cat:'phys',name:'Curb with no ramp',fixed:'curb ramp with a tactile strip',h:1.0,q:["Curb your inaccessibility.","Mind the gap? I'm closing it.","Six inches of nope. Not anymore."]},
+{k:'revolve',env:'both',cat:'phys',name:'Revolving-door-only entrance',fixed:'automatic sliding door',h:1.6,q:["Round and round you go. Out you go.","Spin cycle's over, pal.","You rotate. I remediate."]},
+{k:'tinysign',env:'both',cat:'phys',name:'Sign in tiny print',fixed:'big, high-contrast sign',h:1.6,q:["I've read bigger print on a grain of rice.","Squint at THIS.","Font size four? Bold choice. Wrong choice."]},
+{k:'pole',env:'out',cat:'phys',name:'Pole in the middle of the sidewalk',fixed:'clear sidewalk path',h:1.6,q:["Who planted a pole in the path? A sidewalk saboteur?","Pole position: revoked.","Thirty-six inches of clearance, buddy. Look it up."]},
+{k:'button',env:'out',cat:'phys',name:'Crosswalk button out of reach',fixed:'accessible crosswalk signal',h:1.8,q:["Mounted for giraffes? Remounting for humans.","Reach for the sky? How about no.","Push button, receive blast."]},
+{k:'elevator',env:'both',cat:'phys',name:'Out-of-order elevator',fixed:'working elevator',h:1.6,q:["Out of order? Out of excuses.","Going down. Way down.","Broken since the Bronze Age, huh?"]},
+{k:'scooters',env:'out',cat:'phys',name:'Scooter pile on the sidewalk',fixed:'scooters parked in the rack',h:1.0,q:["A scooter landslide. Classy.","Park it or lose it.","Sidewalks are for walking, rolling and blasting."]},
+{k:'knob',env:'both',cat:'phys',name:'Heavy door with a round knob',fixed:'door with a lever and a push-button opener',h:1.6,q:["A round knob? Get a grip. Actually, don't.","Twist my wrist? Twist your fate.","Heavier than my patience. Opening you up."]},
+{k:'cracks',env:'out',cat:'phys',name:'Heaved, cracked sidewalk',fixed:'smooth, level sidewalk',h:0.8,q:["A sidewalk with its own mountain range. Cute.","Trip hazard? Meet blast hazard.","Over half an inch of lip? Leveling you out."]},
+{k:'parking',env:'out',cat:'phys',name:'Parking lot with no accessible space',fixed:'van-accessible space with an access aisle',h:1.4,q:["No accessible spot? I'll make some space.","Compact cars only? Compact THIS.","Access aisle not found. Blaster found."]},
+{k:'drink',env:'both',cat:'phys',name:'Drinking fountain set too high',fixed:'two-height drinking fountain',h:1.5,q:["Thirsty for compliance?","Only for the tall and the brave? Not today.","Spout height out of bounds. You're all washed up."]},
+{k:'counter',env:'both',cat:'phys',name:'Service counter that is too high',fixed:'counter with a lowered section',h:1.5,q:["Counter-productive.","Customer service for giants only? Nope.","Thirty-six inches, max. Lowering the bar. And you."]},
+{k:'detour',env:'out',cat:'phys',name:'Sidewalk closed with no detour',fixed:'marked, accessible detour',h:1.3,q:["Sidewalk closed? Mind if I open it?","Use other sidewalk? Which one, genius?","Dead end. For you."]},
+{k:'protrude',env:'both',cat:'phys',name:'Sign sticking out at head height',fixed:'sign mounted out of the path',h:1.8,q:["Head-height signage? Headed for the scrap heap.","A cane can't find you. My blaster can.","Four inches of overhang, max. You're way over."]},
+{k:'bollards',env:'out',cat:'phys',name:'Bollards packed too close together',fixed:'bollards with a wide gap',h:1.0,q:["Too tight to roll through? Too bad for you.","Bollards? More like blockards.","Thirty-six inches of clearance. Making room."]},
+{k:'escalator',env:'in',cat:'phys',name:'Escalator-only mall floor change',fixed:'glass elevator on the accessible route',h:1.6,q:["Escalator only? Time to elevate the whole mall.","Moving stairs aren't an accessible route, champ.","Going up — for EVERYBODY."]},
+{k:'restroom',env:'in',cat:'phys',name:'Restroom with narrow stall and no braille sign',fixed:'accessible restroom with grab bars and braille sign',h:1.6,q:["No braille sign and zero turning room? Flushing that design.","Sixty inches to turn, plus grab bars. Boom.","Latch-side braille incoming!"]},
+{k:'kiosk',env:'in',cat:'phys',name:'High touchscreen-only directory kiosk',fixed:'reach-height kiosk with tactile keys and speech',h:1.6,q:["Flat glass six feet high? Who built this directory, a stork?","Adding tactile buttons and speech output in three, two, one!","You Are Here — and now everyone can read it."]},
+{k:'aisle',env:'in',cat:'phys',name:'Cluttered store racks blocking the aisle',fixed:'clear 36-inch aisle through the racks',h:1.35,q:["Sale rack obstacle course? Clearing the runway!","Thirty-six inches of clear aisle, fashionista.","Bargain bin blockade: blasted."]},
+{k:'firealarm',env:'in',cat:'phys',name:'Siren-only hallway fire alarm',fixed:'fire alarm with a bright flashing strobe and horn',h:1.6,q:["Sound-only fire alarm? Adding a strobe so everyone gets the alert!","Loud isn't enough — light it up!","Visual and audible safety, coming right up."]},
+{k:'foodtable',env:'in',cat:'phys',name:'Food-court table with fixed benches all around',fixed:'accessible dining table with wheelchair knee clearance',h:1.15,q:["Bolted benches on every side? Pull up a chair — literally!","Twenty-seven inches of knee clearance for lunch!","Everybody gets a seat at the food court."]},
+{k:'turnstile',env:'in',cat:'phys',name:'Turnstile-only office lobby gate',fixed:'wide accessible security gate beside the turnstiles',h:1.35,q:["Tripod turnstiles only? Opening the VIP accessible lane!","Thirty-two inches minimum clear gate, security pal.","Spin bars don't stop the Remediator."]},
+{k:'seating',env:'in',cat:'phys',name:'Auditorium row with bolted chairs wall-to-wall',fixed:'integrated wheelchair seating and hearing loop',h:1.35,q:["Wall-to-wall bolted seats? Making room in the front row!","Wheelchair space, companion seat, and a hearing loop. Encore!","No one sits in the hallway on my watch."]},
 {k:'contrast',cat:'web',name:'Low-contrast billboard',fixed:'high-contrast billboard',h:2.2,q:["Contrast ratio one point one? That's a whisper, not a word.","Gray on gray? Say goodbye.","You fail one point four point three, and my patience."]},
 {k:'alt',cat:'web',name:'Image with no alt text',fixed:'image with real alt text',h:2.2,q:["Describe yourself. Oh right, you can't.","Alt text? Alt-ogether missing.","IMG underscore 4032 dot JPEG. Poetic."]},
 {k:'clickhere',cat:'web',name:'Click here link',fixed:'descriptive link',h:2.2,q:["Click here? Click WHERE?","Link text so vague it needs its own link.","Here is not a destination."]},
@@ -350,6 +407,40 @@ const TYPES=[
 {k:'placeholder',cat:'web',name:'Form with placeholder-only labels',fixed:'form with real labels',h:2.2,q:["Labels that vanish when I type? So will you.","Placeholder? More like place-holder of shame.","Who are you? You don't even know."]},
 ];
 const QUIZ={"stairs": [{"q": "What's the steepest slope allowed for a ramp on an accessible route?", "a": ["1 inch of rise for every 12 inches of length", "1 inch of rise for every 4 inches of length", "Any slope, as long as there's a handrail"], "why": "ADA ramps max out at a 1:12 slope, about 8.33 percent."}, {"q": "When does a ramp need handrails on both sides?", "a": ["When it rises more than 6 inches", "Only when it's longer than 100 feet", "Never. Handrails are optional."], "why": "Under the ADA Standards, a ramp run that rises more than 6 inches needs handrails on both sides."}, {"q": "What's the most a single ramp run can rise before it needs a landing?", "a": ["30 inches", "12 inches", "60 inches"], "why": "ADA 405.6 limits each ramp run to a 30-inch rise."}, {"q": "How long must a ramp landing be?", "a": ["At least 60 inches", "At least 24 inches", "At least 36 inches"], "why": "ADA 405.7.3: landings are at least 60 inches long."}, {"q": "What's the minimum clear width of a ramp run?", "a": ["36 inches", "28 inches", "48 inches"], "why": "ADA 405.5: ramp runs are at least 36 inches wide between handrails."}, {"q": "At what height do ramp handrails go?", "a": ["34 to 38 inches above the ramp surface", "24 to 28 inches", "40 to 44 inches"], "why": "ADA 505.4 puts the top of the gripping surface 34 to 38 inches high."}, {"q": "A building only has steps at its main door. What's a good fix?", "a": ["A ramp, a lift where allowed, or a level entrance on the accessible route", "A doorbell for staff to carry people", "A sign that says to use the stairs"], "why": "People need to get in on their own, so the route needs a ramp, a lift or a level entry."}], "curb": [{"q": "What is the bumpy surface at the bottom of a curb ramp for?", "a": ["It warns people who are blind that the street is ahead", "It keeps skateboards off the ramp", "It's just decoration"], "why": "Detectable warnings, also called truncated domes, can be felt underfoot and with a cane."}, {"q": "What's the steepest running slope allowed for a curb ramp?", "a": ["1:12", "1:6", "1:2"], "why": "Curb ramps follow the same 1:12 maximum running slope as other ramps."}, {"q": "How should detectable warnings look next to the sidewalk around them?", "a": ["They contrast visually, light on dark or dark on light", "They match the sidewalk so they blend in", "They must always be bright red"], "why": "ADA 705.1 requires visual contrast with the walking surface next to them."}, {"q": "What's the minimum width of a curb ramp, not counting the flared sides?", "a": ["36 inches", "24 inches", "60 inches"], "why": "ADA 406.1 points to 405.5, which sets 36 inches."}, {"q": "What's the steepest slope allowed for the flared sides of a curb ramp?", "a": ["1:10", "1:4", "1:20"], "why": "ADA 406.3: flared sides can be no steeper than 1:10."}, {"q": "How long must the landing at the top of a curb ramp be?", "a": ["At least 36 inches", "At least 12 inches", "At least 72 inches"], "why": "ADA 406.4: the top landing is at least 36 inches long."}], "revolve": [{"q": "Can a revolving door be the only way in on an accessible route?", "a": ["No. There must be an accessible door or gate next to it.", "Yes, if it spins slowly", "Yes, if someone holds it"], "why": "Revolving doors can't be part of an accessible route, so an accessible door is needed beside them."}, {"q": "What's the minimum clear opening width for an accessible doorway?", "a": ["32 inches", "24 inches", "18 inches"], "why": "The ADA Standards call for at least 32 inches of clear width."}, {"q": "If a building has a revolving door, what should be right next to it?", "a": ["A swinging or sliding door on the same accessible route", "A buzzer to call staff", "Nothing, revolving doors are fine"], "why": "A revolving door isn't part of an accessible route, so an accessible door belongs beside it."}, {"q": "How high can a door threshold be?", "a": ["1/2 inch", "2 inches", "1 inch"], "why": "ADA 404.2.5 limits thresholds to 1/2 inch high."}, {"q": "How long should a door closer take to swing from 90 degrees open to 12 degrees from closed?", "a": ["At least 5 seconds", "1 second", "Half a second"], "why": "ADA 404.2.8.1 gives people at least 5 seconds to get through."}, {"q": "Pulling a door open head-on, how much clear floor do you need past the latch side?", "a": ["18 inches", "2 inches", "None"], "why": "ADA 404.2.4.1 asks for 18 inches past the latch on the pull side, so you can swing the door without backing into it."}], "tinysign": [{"q": "Which helps the most people read a sign?", "a": ["Large characters with strong contrast and a non-glare finish", "Thin script letters for elegance", "A glossy finish so it shines"], "why": "The ADA Standards call for non-glare finishes and characters that contrast with their background."}, {"q": "Signs that name a room, like a restroom, also need what?", "a": ["Raised characters and braille", "A QR code only", "A scent"], "why": "Permanent room signs need tactile characters and Grade 2 braille."}, {"q": "Where does a tactile room sign go?", "a": ["On the latch side of the door, with raised letters 48 to 60 inches high", "On the door itself at whatever height looks nice", "Above the door frame"], "why": "ADA 703.4 puts tactile characters 48 to 60 inches above the floor, beside the latch side."}, {"q": "What kind of lettering do signs need?", "a": ["Plain, simple letters, not italic, script or decorative", "Fancy script so it stands out", "All italic for style"], "why": "ADA 703.5.3 rules out italic, oblique, script and highly decorative fonts."}, {"q": "What finish should a sign have?", "a": ["Non-glare, with letters that contrast with the background", "Glossy so it shines", "Mirror-like metal"], "why": "ADA 703.5.1 requires a non-glare finish, and 703.5.2 requires contrast."}, {"q": "Which braille do ADA signs use?", "a": ["Contracted braille, also called Grade 2", "Grade 1 only", "Any dot pattern"], "why": "ADA 703.3.1 requires contracted (Grade 2) braille."}], "pole": [{"q": "How far may an object stick into a walkway if its edge is between 27 and 80 inches high?", "a": ["4 inches", "12 inches", "24 inches"], "why": "Long canes can't detect objects at that height, so they may stick out no more than 4 inches."}, {"q": "What's the minimum clear width for an accessible route?", "a": ["36 inches", "24 inches", "18 inches"], "why": "Accessible routes need 36 inches, with 32 inches allowed for a short stretch."}, {"q": "A sign hangs between two posts more than 12 inches apart. Where can its bottom edge be?", "a": ["27 inches or lower, or 80 inches or higher", "Anywhere above 40 inches", "Exactly 60 inches"], "why": "ADA 307.3: a cane finds it low, or it clears heads high."}, {"q": "How far may an object stick out from a post if it's 27 to 80 inches high?", "a": ["12 inches", "24 inches", "As far as it likes"], "why": "ADA 307.2 limits post-mounted objects to 12 inches of overhang in that zone."}, {"q": "Why does a cane user miss objects higher than 27 inches?", "a": ["A cane sweeps at or near the ground", "Canes are only used indoors", "They don't, canes find everything"], "why": "Long canes detect what's low, so higher things need to stay out of the path."}, {"q": "A route narrower than 60 inches needs what every so often?", "a": ["A 60 by 60 inch passing space", "A bench", "A mirror"], "why": "ADA 403.5.3 adds passing spaces at least every 200 feet."}], "button": [{"q": "What's the highest an unobstructed forward reach can be?", "a": ["48 inches", "60 inches", "72 inches"], "why": "The ADA reach range tops out at 48 inches."}, {"q": "Besides a push button, what does an accessible pedestrian signal give?", "a": ["Audible tones or speech and a vibrating arrow", "A flashing light only", "Nothing else"], "why": "Accessible pedestrian signals add sound and vibration so people who are blind or have low vision know when to cross."}, {"q": "What's the lowest an unobstructed forward reach can be?", "a": ["15 inches", "5 inches", "30 inches"], "why": "ADA 308.2.1 sets the low forward reach at 15 inches."}, {"q": "How much force can it take to work a control or button?", "a": ["5 pounds at most", "15 pounds", "20 pounds"], "why": "ADA 309.4 caps operating force at 5 pounds."}, {"q": "What's the locator tone on an accessible push button for?", "a": ["Helping blind pedestrians find the button", "Scaring birds away", "Telling drivers to stop"], "why": "The repeating tone leads people to the button from the sidewalk."}, {"q": "What does the raised arrow on an accessible push button show?", "a": ["Which crosswalk the button controls", "Which way traffic is coming", "Nothing, it's decoration"], "why": "The tactile arrow points along the crosswalk the button is for."}], "elevator": [{"q": "What do elevator floor buttons need?", "a": ["Raised characters and braille", "Touchscreens only", "Tiny labels"], "why": "Elevator car controls need tactile characters and braille."}, {"q": "What does the ADA expect for accessible features like elevators?", "a": ["Keep them working, with only brief breaks for repairs", "Fix them once a decade", "They're optional after opening day"], "why": "Accessible features must be kept in working order. Only isolated or temporary outages for repairs are allowed."}, {"q": "How high can an elevator call button be?", "a": ["48 inches to its center", "60 inches", "72 inches"], "why": "ADA 407.2.1.1 sets call buttons between 15 and 48 inches high."}, {"q": "What should an elevator do when it arrives at a floor?", "a": ["Give a sound and a light showing which way it's going", "Nothing, people should watch the doors", "Flash the lights only"], "why": "ADA 407.2.2 needs visible and audible hall signals."}, {"q": "Where do raised floor numbers go at elevator entrances?", "a": ["On both door jambs", "On the ceiling", "Only inside the car"], "why": "ADA 407.2.3.1 puts tactile floor designations on both jambs of each entrance."}, {"q": "The only elevator breaks. What should the business do?", "a": ["Fix it promptly and point people to another accessible route meanwhile", "Leave it as long as the stairs work", "Put up a sign and forget about it"], "why": "Short outages for repairs are allowed, but access must come back quickly."}], "scooters": [{"q": "Why are scooters dumped on the sidewalk a barrier?", "a": ["They block the clear path for wheelchair users and people who are blind", "They're too colorful", "They make noise"], "why": "Accessible routes need a clear, unblocked width of at least 36 inches."}, {"q": "What's a better fix for scooter parking?", "a": ["Marked parking corrals out of the walking path", "Parking them on the curb ramp", "Leaning them on bus stop poles"], "why": "Corrals keep scooters out of the pedestrian path."}, {"q": "How much of a sidewalk should stay clear around parked scooters?", "a": ["At least 36 inches, and more on busy sidewalks", "6 inches is plenty", "None, scooters come first"], "why": "36 inches is the minimum accessible route width, so parking can't eat into it."}, {"q": "Who is most at risk from a scooter lying across the sidewalk?", "a": ["Blind pedestrians, wheelchair users and older adults", "Nobody, people just step over", "Only cyclists"], "why": "A tipped scooter is a trip hazard and a wall for anyone who can't step around it."}, {"q": "Where should scooters never be parked?", "a": ["On curb ramps, crosswalks or in front of entrances", "At marked corrals", "In bike racks"], "why": "Those spots block the only accessible way through."}, {"q": "What helps a city cut sidewalk clutter from scooters?", "a": ["Marked parking corrals out of the walking path", "More scooters", "Fewer curb ramps"], "why": "Corrals give scooters a home that isn't the pedestrian path."}], "knob": [{"q": "What kind of door hardware is accessible?", "a": ["Hardware you can work with one hand and no tight grip or twisting, like a lever", "A round knob", "A latch that needs two hands"], "why": "Operable parts must work without tight grasping, pinching or twisting of the wrist."}, {"q": "What's the most force it should take to push open an interior door that isn't a fire door?", "a": ["5 pounds", "15 pounds", "30 pounds"], "why": "The ADA Standards cap interior door opening force at 5 pounds."}, {"q": "How high should door handles be?", "a": ["34 to 48 inches above the floor", "10 to 20 inches", "Over 60 inches"], "why": "ADA 404.2.7 sets operable parts of door hardware at 34 to 48 inches."}, {"q": "Door hardware should work without what?", "a": ["Tight grasping, pinching or twisting of the wrist", "Using your hands at all", "A key, ever"], "why": "ADA 309.4 and 404.2.7 rule out grip-and-twist hardware."}, {"q": "What's a good fix for a heavy exterior door?", "a": ["A power-assisted or automatic opener", "A heavier door", "A bigger knob"], "why": "An opener lets people get through without pushing hard."}, {"q": "For a head-on approach on the push side of a door, how deep should the clear floor be?", "a": ["At least 48 inches", "12 inches", "24 inches"], "why": "ADA 404.2.4.1 asks for 48 inches of depth on the push side."}], "cracks": [{"q": "When must a small change in level be beveled instead of left as a straight lip?", "a": ["When it's between a quarter inch and half an inch", "Only when it's over 6 inches", "Never"], "why": "Up to a quarter inch can be vertical, a quarter to half an inch needs a bevel, and more than that must be treated as a ramp."}, {"q": "A 2-inch heaved slab on a route needs what?", "a": ["Repair, or a ramp, since anything over half an inch counts as a ramp", "Nothing. 2 inches is fine.", "A warning sign only"], "why": "Changes in level over half an inch must be treated as ramps."}, {"q": "How tall can a change in level be with no treatment at all?", "a": ["1/4 inch", "1 inch", "2 inches"], "why": "ADA 303.2 allows up to 1/4 inch vertical."}, {"q": "What's the most a beveled change in level can rise?", "a": ["1/2 inch", "2 inches", "4 inches"], "why": "ADA 303.3: between 1/4 and 1/2 inch, bevel it at 1:2. Above that it's a ramp."}, {"q": "How big can openings in a walking surface, like a grate, be?", "a": ["Small enough that a 1/2-inch ball can't pass through", "2 inches", "Any size if it's metal"], "why": "ADA 302.3 keeps openings to 1/2 inch so wheels and canes don't catch."}, {"q": "Which way should long grate openings run?", "a": ["Across the main direction of travel", "Along the direction of travel", "Any way"], "why": "ADA 302.3: running them across keeps wheels from dropping in."}], "parking": [{"q": "How wide must the access aisle next to an accessible car space be?", "a": ["At least 60 inches", "At least 24 inches", "No aisle is needed"], "why": "The ADA Standards call for an access aisle at least 60 inches wide."}, {"q": "How many accessible parking spaces must be van-accessible?", "a": ["At least 1 of every 6", "None", "All of them"], "why": "One in every six accessible spaces, or fraction of six, must be van-accessible."}, {"q": "How many accessible spaces does a lot with 1 to 25 spaces need?", "a": ["1", "0", "5"], "why": "ADA 208.2 starts at one accessible space for lots of 1 to 25."}, {"q": "How much vertical clearance do van-accessible spaces need?", "a": ["98 inches", "72 inches", "80 inches"], "why": "ADA 502.5 requires 98 inches for the space, aisle and route to it."}, {"q": "Where should accessible spaces be?", "a": ["On the shortest accessible route to an accessible entrance", "At the far end of the lot", "Wherever is left over"], "why": "ADA 208.3.1 puts them closest to the accessible entrance."}, {"q": "How high should the bottom of an accessible parking sign be?", "a": ["At least 60 inches above the ground", "12 inches", "Painted on the ground only"], "why": "ADA 502.6 keeps the sign at least 60 inches up, so cars don't hide it."}], "drink": [{"q": "Where drinking fountains are provided, how many heights are needed?", "a": ["Two: one for wheelchair users and one for people who stand", "One, as high as possible", "One, at floor level"], "why": "The ADA Standards call for both a wheelchair-accessible fountain and a standing-height fountain."}, {"q": "What's the highest the spout can be on a wheelchair-accessible fountain?", "a": ["36 inches", "48 inches", "60 inches"], "why": "The spout outlet can be no higher than 36 inches."}, {"q": "What lets a wheelchair user pull up to a fountain head-on?", "a": ["Knee and toe space under it, with 27 inches of knee height", "A step stool", "Nothing, they should approach sideways"], "why": "ADA 602.2 asks for a forward approach with knee and toe clearance."}, {"q": "How high should the spout be on the standing-height fountain?", "a": ["38 to 43 inches", "20 to 25 inches", "50 to 55 inches"], "why": "ADA 602.7 sets standing spouts at 38 to 43 inches."}, {"q": "How high should the water stream rise?", "a": ["At least 4 inches", "1 inch", "It doesn't matter"], "why": "ADA 602.6 needs at least 4 inches so a cup or mouth can reach it."}, {"q": "Where's the spout on an accessible fountain?", "a": ["Within 5 inches of the front edge", "In the back corner", "In the middle of the basin"], "why": "ADA 602.5 keeps it near the front so people can reach it."}], "counter": [{"q": "How high can the accessible part of a sales or service counter be?", "a": ["36 inches", "48 inches", "54 inches"], "why": "At least part of the counter must be no higher than 36 inches."}, {"q": "For a side-by-side approach, how long must that lower section be?", "a": ["At least 36 inches", "At least 6 inches", "Just wide enough for a pen"], "why": "The lowered section must be at least 36 inches long."}, {"q": "For a forward approach, how long must the lower counter section be?", "a": ["At least 30 inches", "At least 12 inches", "At least 60 inches"], "why": "ADA 904.4.2 asks for 30 inches with knee and toe space."}, {"q": "How deep should the lower counter section be?", "a": ["The same depth as the rest of the counter", "Just 4 inches", "Half the depth"], "why": "ADA 904.4 says it extends the same depth as the counter top."}, {"q": "Can a store stack merchandise on the lower counter?", "a": ["No, it has to stay clear and usable", "Yes, if it's for sale", "Yes, on weekends"], "why": "ADA 36.211 requires accessible features to be kept usable."}, {"q": "How high can a checkout counter be?", "a": ["38 inches", "44 inches", "48 inches"], "why": "ADA 904.3.1 caps check-out counters at 38 inches."}], "detour": [{"q": "When construction closes a sidewalk, what's needed?", "a": ["An accessible detour that works as well as the original route", "A sign that says use other sidewalk", "Nothing. Construction is temporary."], "why": "Temporary closures still need an accessible alternate route."}, {"q": "Why should a construction barricade be detectable with a cane?", "a": ["So people who are blind find it before they walk into the work zone", "So it looks tidy", "It doesn't matter"], "why": "Barricades with a solid, low edge guide cane users around the work zone."}, {"q": "What should a temporary detour route be?", "a": ["Accessible, with a firm surface and gentle slopes", "Any gravel path", "A sign telling people to go home"], "why": "A detour has to work for everyone who used the sidewalk."}, {"q": "Where should sidewalk closure signs go?", "a": ["Ahead of the closure, at the last intersection, so people can cross early", "Right at the closed spot", "Nowhere"], "why": "Early warning means nobody gets trapped at a dead end."}, {"q": "How low should the bottom of a pedestrian barricade be so a cane finds it?", "a": ["Within about 2 inches of the ground", "2 feet up", "At head height"], "why": "Traffic control guidance keeps a detectable bottom edge near the ground."}, {"q": "Who do audible messages at a closure help most?", "a": ["Blind pedestrians", "Drivers", "Nobody"], "why": "Spoken info tells people who can't read the signs where to go."}], "protrude": [{"q": "What's the minimum headroom over a walkway?", "a": ["80 inches", "60 inches", "72 inches"], "why": "The ADA Standards require 80 inches of clear headroom."}, {"q": "Why are objects sticking out at head height a problem?", "a": ["A long cane sweeps low, so it can't detect them", "They block the view of ads", "They catch the wind"], "why": "Cane users find objects near the ground, so overhangs between 27 and 80 inches high are limited to 4 inches."}, {"q": "A wall object's bottom edge is below 27 inches. How far can it stick out?", "a": ["Any amount, since a cane can find it", "Only 1 inch", "Not at all"], "why": "ADA 307.2 limits only objects with edges between 27 and 80 inches."}, {"q": "What protects people walking under a low stairway?", "a": ["A rail or barrier with its bottom edge at 27 inches or lower", "A warning sign at 80 inches", "Nothing"], "why": "ADA 307.4 needs a barrier where headroom drops below 80 inches."}, {"q": "A wall cabinet's bottom edge is 40 inches up. How far can it stick out?", "a": ["4 inches", "12 inches", "24 inches"], "why": "ADA 307.2 allows 4 inches in the 27 to 80 inch zone."}, {"q": "Can protruding objects shrink a route below its required width?", "a": ["No", "Yes, if they're useful", "Yes, by half"], "why": "ADA 307.5: protruding objects can't reduce the clear width of a route."}], "bollards": [{"q": "How much clear width should a gap between bollards leave on an accessible route?", "a": ["At least 36 inches", "At least 12 inches", "At least 20 inches"], "why": "Accessible routes need 36 inches of clear width, with 32 inches allowed for a short stretch."}, {"q": "What else helps people get past bollards safely?", "a": ["Bollards that contrast with the pavement so they're easy to see", "Painting them the same color as the pavement", "Making them as short as possible"], "why": "Contrasting, easy-to-see bollards help people with low vision avoid them."}, {"q": "Why should bollards contrast with the pavement?", "a": ["So people with low vision can see them", "For decoration only", "They shouldn't"], "why": "Contrast makes posts visible to people with low vision."}, {"q": "Why are chains strung between bollards a problem?", "a": ["A cane can sweep under them, so people walk into them", "They're too shiny", "They aren't"], "why": "Chains hang in the gap a cane misses."}, {"q": "Where should bollards go near a curb ramp?", "a": ["Clear of the ramp and its landing", "In the middle of the ramp", "On the landing"], "why": "Posts in the ramp cut the usable width and block turning space."}], "contrast": [{"q": "What contrast ratio does normal-size text need under WCAG AA?", "a": ["4.5 to 1", "2 to 1", "1.5 to 1"], "why": "WCAG 1.4.3 Contrast (Minimum) calls for 4.5 to 1, or 3 to 1 for large text."}, {"q": "What contrast ratio does large text need under WCAG AA?", "a": ["3 to 1", "7 to 1", "1.2 to 1"], "why": "Large text, 18 point or 14 point bold, needs at least 3 to 1."}, {"q": "What contrast do icons and focus outlines need under Non-text Contrast?", "a": ["3:1", "1.5:1", "10:1"], "why": "WCAG 1.4.11 asks for 3:1 for UI parts and meaningful graphics."}, {"q": "What counts as large text in WCAG?", "a": ["18 point, or 14 point bold", "12 point", "Anything in a heading"], "why": "Large text is 18 point or 14 point bold and up."}, {"q": "Does text in a logo need to meet contrast?", "a": ["No, logos are exempt", "Yes, 7:1", "Yes, 3:1"], "why": "WCAG 1.4.3 exempts logotypes."}, {"q": "What contrast does AAA need for normal text?", "a": ["7:1", "4.5:1", "21:1"], "why": "WCAG 1.4.6 Contrast (Enhanced) asks for 7:1."}], "alt": [{"q": "What alt text should a purely decorative image get?", "a": ["An empty alt attribute, so screen readers skip it", "The file name", "The word image"], "why": "An empty alt attribute tells assistive tech to ignore decoration."}, {"q": "Good alt text for an informative image does what?", "a": ["Gives the same information or purpose the image does", "Starts with 'image of' three times", "Lists the file size"], "why": "WCAG 1.1.1 Non-text Content asks for a text alternative that serves the same purpose."}, {"q": "An image is the only thing inside a link. What should its alt say?", "a": ["Where the link goes", "'Image'", "Nothing"], "why": "The alt becomes the link's name, so it should name the destination."}, {"q": "Should alt text start with 'image of'?", "a": ["No, screen readers already say it's an image", "Yes, always", "Only for photos"], "why": "Starting with 'image of' just repeats what the screen reader says."}, {"q": "A complex chart needs what?", "a": ["Short alt text plus a longer description or data table", "Alt text that says 'chart'", "No alt at all"], "why": "The details have to be available somewhere, not just a label."}, {"q": "Which WCAG criterion covers text alternatives?", "a": ["1.1.1 Non-text Content", "2.4.4 Link Purpose", "1.4.3 Contrast"], "why": "1.1.1 is the first rule in WCAG for a reason."}], "clickhere": [{"q": "Which WCAG success criterion covers vague link text like 'click here'?", "a": ["2.4.4 Link Purpose (In Context)", "1.4.3 Contrast (Minimum)", "2.2.2 Pause, Stop, Hide"], "why": "Link text, with its context, should say where the link goes."}, {"q": "Which link text is best?", "a": ["Read the new transit plan", "Click here", "More"], "why": "Descriptive link text still makes sense in a list of links."}, {"q": "Two links both say 'Read more' and go to different pages. What fixes it?", "a": ["Make each link's text name its destination", "Make them different colors", "Add more 'Read more' links"], "why": "Same text, different targets confuses people scanning links."}, {"q": "At which level must link text make sense entirely on its own?", "a": ["AAA", "A", "AA"], "why": "WCAG 2.4.9 Link Purpose (Link Only) is AAA. 2.4.4 lets context help at A."}, {"q": "Should you use a link or a button to go to another page?", "a": ["A link", "A button", "A div"], "why": "Links navigate. Buttons do things."}, {"q": "Why do screen reader users care about link text?", "a": ["They often pull up a list of just the links", "They don't", "Links are read twice"], "why": "A list of 'click here' links tells you nothing."}], "carousel": [{"q": "Content that moves on its own for more than 5 seconds needs what?", "a": ["A way to pause, stop or hide it", "A faster speed", "Background music"], "why": "That's WCAG 2.2.2 Pause, Stop, Hide."}, {"q": "Who is helped most by a pause button on a carousel?", "a": ["People who read slowly, use screen readers, or are distracted by motion", "Nobody", "Only the marketing team"], "why": "Motion that won't stop gets in the way of reading and focus."}, {"q": "Which WCAG criterion covers pausing moving content?", "a": ["2.2.2 Pause, Stop, Hide", "1.1.1 Non-text Content", "3.1.1 Language of Page"], "why": "2.2.2 covers anything that moves, blinks or scrolls on its own."}, {"q": "How many flashes per second is the limit in WCAG?", "a": ["3", "10", "30"], "why": "WCAG 2.3.1: no more than three flashes in any one second."}, {"q": "What should a carousel do when it gets keyboard focus?", "a": ["Stop rotating", "Speed up", "Play a sound"], "why": "It shouldn't slide away while someone is reading or tabbing through it."}, {"q": "What's a friendlier default for a carousel?", "a": ["Don't autoplay; let people move it themselves", "Autoplay faster", "Hide the controls"], "why": "People read at different speeds."}], "captcha": [{"q": "What does WCAG 2.2 Accessible Authentication (Minimum) say about puzzles at sign-in?", "a": ["Don't require a cognitive test unless there's another way through", "Puzzles must be harder", "Only image puzzles are allowed"], "why": "WCAG 3.3.8 bars cognitive function tests at sign-in unless an alternative or help is offered."}, {"q": "If a CAPTCHA is used anyway, what should be offered?", "a": ["Another version that uses a different sense, like audio", "A harder visual version", "Nothing"], "why": "WCAG 1.1.1 asks for CAPTCHA alternatives in different sensory modes."}, {"q": "Does letting a password manager fill the password help with Accessible Authentication?", "a": ["Yes, autofill and paste mean nothing has to be memorized", "No, it's cheating", "Only on phones"], "why": "WCAG 3.3.8 is met when a tool can do the remembering."}, {"q": "What level is Accessible Authentication (Minimum)?", "a": ["AA", "A", "AAA"], "why": "WCAG 2.2 added 3.3.8 at AA."}, {"q": "Is blocking paste in a password field a problem?", "a": ["Yes, it forces people to type from memory", "No, it's more secure", "Only for long passwords"], "why": "Blocking paste breaks password managers and can fail 3.3.8."}, {"q": "At AA, is 'pick the photos with a bus' allowed at sign-in?", "a": ["Yes, object recognition is an exception at AA, but not at AAA", "No, never", "Yes, at every level"], "why": "3.3.8 excepts object recognition. 3.3.9 at AAA does not."}], "trap": [{"q": "Which WCAG criterion says keyboard users must be able to move focus away from any component?", "a": ["2.1.2 No Keyboard Trap", "1.2.2 Captions (Prerecorded)", "1.4.3 Contrast (Minimum)"], "why": "Keyboard users must never get stuck in part of a page."}, {"q": "When a dialog closes, where should keyboard focus go?", "a": ["Back to the control that opened it", "The top of the page", "Nowhere"], "why": "Returning focus keeps keyboard and screen reader users oriented."}, {"q": "What should Escape do in a modal dialog?", "a": ["Close it", "Nothing", "Reload the page"], "why": "Escape is the expected way out of a dialog."}, {"q": "While a modal dialog is open, where should Tab go?", "a": ["Around the dialog's controls until it closes", "Out to the page behind", "Nowhere"], "why": "Keeping focus in the dialog is fine because there's a way to close it."}, {"q": "Which criterion says focus must move in an order that keeps meaning?", "a": ["2.4.3 Focus Order", "1.4.10 Reflow", "3.3.1 Error Identification"], "why": "2.4.3 keeps keyboard order logical."}, {"q": "What tells screen readers a pop-up is a modal dialog?", "a": ["role dialog with aria-modal and an accessible name", "A red border", "A bigger font"], "why": "The role and name announce it properly."}], "captions": [{"q": "Prerecorded video with audio needs captions at which WCAG level?", "a": ["Level A", "Level AAA only", "It's never required"], "why": "WCAG 1.2.2 Captions (Prerecorded) is Level A."}, {"q": "Good captions include what besides speech?", "a": ["Important sounds, like laughter or music", "Only the speaker's name", "Emoji"], "why": "Captions should carry meaningful sounds, not just dialogue."}, {"q": "Live video with audio needs captions at which level?", "a": ["AA", "A", "AAA"], "why": "WCAG 1.2.4 Captions (Live) is AA."}, {"q": "What does an audio-only podcast need?", "a": ["A transcript", "Captions burned into nothing", "A music video"], "why": "WCAG 1.2.1 asks for a text alternative for prerecorded audio."}, {"q": "Prerecorded video needs audio description at which level?", "a": ["AA", "A only", "Never"], "why": "WCAG 1.2.5 Audio Description (Prerecorded) is AA."}, {"q": "Are auto-generated captions enough on their own?", "a": ["Not usually; check and fix them", "Yes, always", "Only for music"], "why": "Auto captions get names, terms and punctuation wrong."}], "div": [{"q": "What's the best fix for a div that acts like a button?", "a": ["Use a real button element", "Add more CSS", "Add onclick twice"], "why": "Native buttons get focus, keyboard support and the right role for free."}, {"q": "Which keys should activate a button?", "a": ["Enter and Space", "Only Tab", "Only Escape"], "why": "Native buttons respond to both Enter and Space."}, {"q": "If you truly must use a div as a button, what does it need?", "a": ["role button, tabindex 0, and Enter and Space handling", "Just a click handler", "A pointer cursor"], "why": "It has to act like a button for everyone, not just mouse users."}, {"q": "Which criterion requires a control's name, role and value to be available?", "a": ["4.1.2 Name, Role, Value", "1.3.5 Identify Input Purpose", "2.5.8 Target Size"], "why": "4.1.2 is how assistive tech knows what a control is."}, {"q": "What's the first rule of ARIA?", "a": ["Use a native HTML element when one exists", "Add ARIA to everything", "Use divs for speed"], "why": "Native elements come with keyboard support built in."}, {"q": "Which criterion says everything must work with a keyboard?", "a": ["2.1.1 Keyboard", "1.4.4 Resize Text", "2.4.2 Page Titled"], "why": "2.1.1 covers every function on the page."}], "placeholder": [{"q": "Why isn't placeholder text a good label?", "a": ["It disappears when you type and is often low contrast", "It's too big", "Screen readers can't read any text"], "why": "WCAG 3.3.2 Labels or Instructions calls for labels that stay available."}, {"q": "How should a form field be labeled?", "a": ["With a visible label tied to the field in code", "With placeholder text only", "With a tooltip on hover"], "why": "A visible, programmatically connected label helps everyone."}, {"q": "Which criterion requires labels or instructions for inputs?", "a": ["3.3.2 Labels or Instructions", "1.4.12 Text Spacing", "2.4.1 Bypass Blocks"], "why": "3.3.2 means people know what to enter."}, {"q": "What helps fill an email field faster and meets Identify Input Purpose?", "a": ["autocomplete set to email", "A longer placeholder", "A tooltip"], "why": "WCAG 1.3.5 uses autocomplete values for common fields."}, {"q": "How should a form error be shown?", "a": ["In text next to the field, tied to it in code", "Only by turning the border red", "In a pop-up that disappears"], "why": "WCAG 3.3.1 needs errors described in text."}, {"q": "Should required fields be marked only with red?", "a": ["No, add text or a symbol too", "Yes, red means required", "Only on mobile"], "why": "WCAG 1.4.1: color can't be the only signal."}]};
+Object.assign(QUIZ,{
+  escalator:[
+    {q:"Can an escalator be the only way between floors in a multi-story mall or office?",a:["No. An elevator, ramp or platform lift where allowed is needed on the accessible route.","Yes, if the escalator moves slowly","Yes, staff can stop the escalator"],why:"ADA 206.2.3 requires an accessible route between stories, and escalators can't serve as part of an accessible route."},
+    {q:"Where should signs point when an escalator isn't next to the elevator?",a:["Clear directional signs showing the way to the nearest accessible elevator","Nowhere, visitors can guess","Only on the roof"],why:"ADA 216.6 calls for directional signage to the accessible route and elevator."}
+  ],
+  restroom:[
+    {q:"How much turning space does an accessible restroom or wheelchair stall area need?",a:["At least a 60-inch diameter circle (or equivalent T-shaped turning space)","A 24-inch gap","No turning space"],why:"ADA 304.3 and 604.3 require a 60-inch turning space and clear floor space so wheelchair users can maneuver and close the door."},
+    {q:"Where does the tactile braille restroom sign belong?",a:["On the wall beside the latch side of the door, 48 to 60 inches high","High above the doorframe","On the inward-swinging door itself"],why:"ADA 703.4 places tactile and Grade 2 braille signs on the latch-side wall at 48 to 60 inches so blind visitors can read them safely."}
+  ],
+  kiosk:[
+    {q:"What makes a self-service mall or office directory kiosk accessible to blind and wheelchair users?",a:["Controls within 15 to 48 inches reach, tactile keys and speech output via jack or speaker","A taller 6-foot touchscreen with tiny icons","Turning up the screen brightness only"],why:"Accessible kiosks combine ADA 308 reach height (48 inches max) with tactilely discernible controls and audible speech output (ADA 707)."},
+    {q:"How high can operable touchscreen buttons be for an unobstructed forward reach?",a:["48 inches maximum","62 inches","70 inches"],why:"ADA 308.2.1 caps unobstructed high forward reach at 48 inches above the floor."}
+  ],
+  aisle:[
+    {q:"How wide should aisles between mall merchandise racks or office cubicles be on an accessible route?",a:["At least 36 inches continuous clear width","18 inches if people turn sideways","22 inches"],why:"ADA 403.5.1 requires at least 36 inches of clear width along accessible routes through stores and offices."},
+    {q:"Can seasonal display bins block a store's accessible aisle down to 20 inches?",a:["No. Accessible routes must be maintained clear during business hours.","Yes, during sales","Yes, if there's a sale sign"],why:"ADA Title III (28 CFR 36.211) requires stores to maintain accessible routes free of movable merchandise clutter."}
+  ],
+  firealarm:[
+    {q:"What must public building fire alarms include in hallways, offices and restrooms?",a:["Both audible horns and bright flashing visual strobes","A louder siren only","A paper notice on the bulletin board"],why:"ADA 215 and 702 require integrated visible flashing strobe alarms so Deaf and hard-of-hearing people are alerted immediately."},
+    {q:"Why is a maximum flash rate rule enforced on visual fire alarm strobes?",a:["To reduce seizure risk for people with photosensitive epilepsy","To save battery","So people don't notice it"],why:"NFPA 72 and ADA 702 cap strobe flash rates (1 to 2 Hz) to alert people safely without triggering photosensitive seizures."}
+  ],
+  foodtable:[
+    {q:"What makes a food-court table or office breakroom table accessible for wheelchair users?",a:["Open seating space with at least 27 inches knee height, 30 inches width, and a 28 to 34 inch tabletop","Fixed wrap-around benches on all sides","A bar-height 44-inch counter only"],why:"ADA 902.2 and 902.3 require a 28 to 34 inch surface height with forward knee and toe clearance (27 in. high, 30 in. wide, 19 in. deep)."},
+    {q:"Where should accessible tables be placed in a mall food court?",a:["Dispersed throughout the dining area on an accessible route","Tucked behind the trash corrals","Only outside"],why:"ADA 226.2 requires accessible dining surfaces to be dispersed across the space rather than segregated in one corner."}
+  ],
+  turnstile:[
+    {q:"If an office lobby uses tripod turnstiles, what is required for accessibility?",a:["An adjacent accessible gate or door at least 32 inches wide on the same route","Asking security to lift wheelchairs over the bar","A faster turnstile"],why:"ADA 404.2.3 states turnstiles cannot be part of an accessible route; an accessible gate or door (32 in. clear minimum) must sit right beside them."},
+    {q:"Should badge readers at an office security gate also give non-visual feedback?",a:["Yes — an audible beep alongside the green light, mounted within 48-inch reach","No, a green LED at 60 inches is enough","Only a tiny text LCD"],why:"Multi-sensory (audible + visual) feedback within the 15 to 48 inch reach range lets blind and wheelchair users badge in independently."}
+  ],
+  seating:[
+    {q:"What does an auditorium, lecture hall or conference room need for wheelchair users?",a:["Level, integrated wheelchair spaces next to shoulder-to-shoulder companion seats with clear sightlines","Empty space in the back hallway","Folding chairs blocking the exit"],why:"ADA 221 and 802 require level wheelchair spaces integrated into seating choices with adjacent companion seats and unobstructed lines of sight."},
+    {q:"When an auditorium or conference hall has audio amplification, what else does the ADA require?",a:["An assistive listening system (such as a hearing loop or receivers) with signage","Turning the speakers up to maximum distortion","Handing out megaphones"],why:"ADA 219 requires assistive listening systems in assembly areas with amplified sound, including hearing-aid compatible receivers or induction loops."}
+  ]
+});
 const Q={
   fix:["Another one compliant.","Accessible and fabulous.","Conformance achieved. Next!","That's how we build it.","Everybody in!","Fixed. You're welcome, city."],
   pop:["Close button the size of a gnat? Bold.","Subscribe to THIS.","No thanks. Forever.","Newsletter? News-blaster.","Unsubscribed."],
@@ -378,7 +469,8 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const rr=(g,x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
 function txt(g,s,x,y,size,col,w=700,fam=F,align='center'){g.font=`${w} ${size}px ${fam}`;g.fillStyle=col;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y,128)}
 function isa(g,x,y,s,col){g.save();g.strokeStyle=col;g.fillStyle=col;g.lineWidth=s*0.12;g.lineCap='round';g.beginPath();g.arc(x,y-s*0.42,s*0.11,0,TAU);g.fill();g.beginPath();g.moveTo(x,y-s*0.26);g.lineTo(x,y);g.lineTo(x+s*0.28,y);g.lineTo(x+s*0.36,y+s*0.26);g.stroke();g.beginPath();g.arc(x-s*0.04,y+s*0.12,s*0.25,-0.2,PI+0.7);g.stroke();g.restore()}
-function badge(g,x,y,r,ok){g.save();g.fillStyle=ok?PAL.good:PAL.bad;g.strokeStyle=PAL===PALS.mono&&ok?'#000':'#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();g.lineWidth=r*0.28;g.lineCap='round';g.lineJoin='round';g.beginPath();
+function hexLum(h){const n=parseInt(h.slice(1),16),c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return c[0]*0.2126+c[1]*0.7152+c[2]*0.0722}
+function badge(g,x,y,r,ok){g.save();const fill=ok?PAL.good:PAL.bad,ink=hexLum(fill)>0.22?'#14102a':'#ffffff';g.fillStyle=fill;g.strokeStyle=ink==='#14102a'?'#ffffff':ink;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();if(ink==='#14102a'){g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(x,y,r-2,0,TAU);g.stroke()}g.strokeStyle=ink;g.lineWidth=r*0.28;g.lineCap='round';g.lineJoin='round';g.beginPath();
   if(ok){g.moveTo(x-r*0.45,y);g.lineTo(x-r*0.1,y+r*0.38);g.lineTo(x+r*0.5,y-r*0.38);g.stroke()}else{g.moveTo(x,y-r*0.5);g.lineTo(x,y+r*0.1);g.stroke();g.beginPath();g.arc(x,y+r*0.45,r*0.08,0,TAU);g.stroke()}g.restore()}
 function scooter(g,x,y,a,col){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.fillRect(-28,-5,56,7);g.fillRect(22,-50,5,48);g.fillRect(14,-53,22,5);g.fillStyle='#111';g.beginPath();g.arc(-23,4,7,0,TAU);g.arc(25,4,7,0,TAU);g.fill();g.restore()}
 const ART={
@@ -431,9 +523,138 @@ elevator(g,f){g.fillStyle='#8c8fa3';rr(g,12,6,136,194,8);g.fill();g.fillStyle='#
 scooters(g,f){g.fillStyle='#9e98ab';g.fillRect(0,176,160,24);
   if(f){g.fillStyle='#34e0a1';g.fillRect(0,176,70,24);g.fillStyle='#58525f';g.fillRect(84,120,72,6);[96,118,140].forEach((x,i)=>{g.save();g.translate(x,174);g.fillStyle=['#ff2e88','#1f6feb','#ffd400'][i];g.fillRect(-4,-60,6,60);g.fillRect(-12,-62,22,5);g.fillStyle='#111';g.beginPath();g.arc(-1,0,7,0,TAU);g.fill();g.restore()})}
   else{scooter(g,40,170,0.2,'#ff2e88');scooter(g,110,168,-0.3,'#1f6feb');scooter(g,76,150,0.9,'#ffd400');scooter(g,60,130,-1.1,'#34e0a1');scooter(g,105,120,0.5,'#ff8a00')}},
+escalator(g,f){
+  g.fillStyle='#2a2542';rr(g,10,8,140,192,8);g.fill();
+  if(f){
+    g.fillStyle='#8fd8ff';rr(g,28,36,104,158,6);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(34,42,24,146);
+    g.strokeStyle='#14102a';g.lineWidth=3;g.strokeRect(28,36,104,158);g.beginPath();g.moveTo(80,36);g.lineTo(80,194);g.stroke();
+    g.fillStyle='#1f6feb';rr(g,58,78,44,44,8);g.fill();isa(g,80,101,30,'#fff');
+    g.fillStyle='#34e0a1';rr(g,22,14,102,18,5);g.fill();txt(g,'GLASS ELEVATOR',73,23,11,'#14102a',800);
+    g.fillStyle='#ffd400';rr(g,136,108,12,24,3);g.fill();
+  }else{
+    g.fillStyle='#e5254d';rr(g,36,14,108,22,5);g.fill();txt(g,'ESCALATOR ONLY',90,25,11,'#fff',800);
+    g.strokeStyle='#8d95a8';g.lineWidth=8;g.beginPath();g.moveTo(22,188);g.lineTo(132,62);g.stroke();
+    for(let i=0;i<7;i++){const x=26+i*15,y=182-i*17;g.fillStyle=i%2?'#cfd6e6':'#9aa3b8';g.fillRect(x,y,24,10);g.strokeStyle='#14102a';g.lineWidth=1.5;g.strokeRect(x,y,24,10)}
+    g.strokeStyle='#ff2e88';g.lineWidth=6;g.beginPath();g.moveTo(20,168);g.lineTo(130,42);g.stroke();
+  }
+},
+restroom(g,f){
+  g.fillStyle='#d8d2e8';rr(g,8,6,144,194,8);g.fill();g.strokeStyle='#14102a';g.lineWidth=3;rr(g,8,6,144,194,8);g.stroke();
+  if(f){
+    g.fillStyle='#fff6d9';g.fillRect(22,36,84,162);g.strokeStyle='#14102a';g.strokeRect(22,36,84,162);
+    // Grab bars & wide doorway
+    g.strokeStyle='#7a8499';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(32,118);g.lineTo(94,118);g.moveTo(94,94);g.lineTo(94,126);g.stroke();
+    // Latch-side tactile + braille sign
+    g.fillStyle='#1f6feb';rr(g,112,74,34,48,5);g.fill();isa(g,129,92,20,'#fff');
+    g.fillStyle='#fff';for(let i=0;i<6;i++){g.beginPath();g.arc(119+(i%3)*5,112+Math.floor(i/3)*4,1.3,0,TAU);g.fill()}
+    g.fillStyle='#34e0a1';rr(g,20,12,104,18,5);g.fill();txt(g,'60 IN. + BRAILLE',72,21,11,'#14102a',800);
+  }else{
+    g.fillStyle='#6c5a7a';g.fillRect(54,36,52,162);g.strokeStyle='#14102a';g.strokeRect(54,36,52,162);
+    g.fillStyle='#c9a227';g.beginPath();g.arc(96,118,5,0,TAU);g.fill();
+    txt(g,'wc',80,74,10,'#9c8cb0');
+    g.fillStyle='#e5254d';rr(g,36,13,106,20,5);g.fill();txt(g,'NARROW STALL',89,23,11,'#fff',800);
+  }
+},
+kiosk(g,f){
+  g.fillStyle='#4a5268';rr(g,52,130,56,70,6);g.fill();g.fillStyle='#14102a';rr(g,34,188,92,12,4);g.fill();
+  if(f){
+    g.fillStyle='#1f6feb';rr(g,24,62,112,92,10);g.fill();g.strokeStyle='#14102a';g.lineWidth=3;rr(g,24,62,112,92,10);g.stroke();
+    g.fillStyle='#14102a';rr(g,32,70,96,52,6);g.fill();txt(g,'MALL DIRECTORY',80,86,11,'#ffd400',800);txt(g,'Audio + Tactile Keys',80,104,10,'#34e0a1');
+    for(let i=0;i<4;i++){g.fillStyle='#ffd400';rr(g,36+i*23,128,18,14,3);g.fill()}
+    g.fillStyle='#fff';g.beginPath();g.arc(118,136,5,0,TAU);g.fill();
+  }else{
+    g.fillStyle='#3b4254';rr(g,44,96,72,94,4);g.fill();
+    g.fillStyle='#e5254d';rr(g,26,6,108,96,10);g.fill();g.fillStyle='#14102a';rr(g,34,14,92,80,6);g.fill();
+    txt(g,'TOUCH ONLY',80,42,13,'#ff8fa3',800);txt(g,'6 FT HIGH!',80,64,12,'#ffd400',800);
+  }
+},
+aisle(g,f){
+  g.fillStyle='#cfc8ee';g.fillRect(0,154,160,46);
+  const rack=(x,col)=>{g.fillStyle='#4a5268';g.fillRect(x,84,6,92);g.fillRect(x+32,84,6,92);g.fillRect(x-2,82,42,6);
+    for(let i=0;i<3;i++){g.fillStyle=col[i%col.length];rr(g,x+5+i*9,90,8,44,3);g.fill()}};
+  if(f){
+    rack(6,['#7b2ff7','#ff2e88','#1f6feb']);rack(116,['#ffd400','#1f6feb','#34e0a1']);
+    g.fillStyle='#34e0a1';rr(g,48,162,64,28,6);g.fill();txt(g,'36 IN.',80,176,14,'#14102a',800);
+  }else{
+    rack(10,['#7b2ff7','#ff2e88','#ffd400']);rack(58,['#e5254d','#1f6feb','#ff8a00']);rack(106,['#7b2ff7','#34e0a1','#ff2e88']);
+    g.fillStyle='#e5254d';rr(g,28,34,104,26,6);g.fill();txt(g,'BLOCKED AISLE',80,47,12,'#fff',800);
+  }
+},
+firealarm(g,f){
+  g.fillStyle='#e8e2f4';rr(g,24,10,112,182,10);g.fill();g.strokeStyle='#14102a';g.lineWidth=3;rr(g,24,10,112,182,10);g.stroke();
+  if(f){
+    g.fillStyle='#e5254d';rr(g,46,44,68,96,10);g.fill();g.strokeStyle='#14102a';rr(g,46,44,68,96,10);g.stroke();
+    txt(g,'FIRE',80,60,15,'#fff',800);
+    // Bright flashing xenon strobe + rays
+    g.fillStyle='#fff';rr(g,58,74,44,34,8);g.fill();g.fillStyle='#ffd400';rr(g,64,80,32,22,5);g.fill();
+    g.strokeStyle='#ffd400';g.lineWidth=4;for(const[dx,dy]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.2],[0,1.2]]){g.beginPath();g.moveTo(80+dx*28,91+dy*22);g.lineTo(80+dx*42,91+dy*32);g.stroke()}
+    g.fillStyle='#0b5d3e';rr(g,32,152,96,24,6);g.fill();txt(g,'STROBE + HORN',80,164,11,'#fff',800);
+  }else{
+    g.fillStyle='#e5254d';g.beginPath();g.arc(80,86,34,0,TAU);g.fill();g.strokeStyle='#14102a';g.stroke();
+    g.fillStyle='#991532';g.beginPath();g.arc(80,86,10,0,TAU);g.fill();
+    g.fillStyle='#e5254d';rr(g,32,146,96,26,6);g.fill();txt(g,'SIREN ONLY',80,159,13,'#fff',800);
+  }
+},
+foodtable(g,f){
+  g.fillStyle='#cfc8ee';g.fillRect(0,164,160,36);
+  // Tabletop
+  g.fillStyle='#58525f';g.fillRect(74,114,12,56);g.fillRect(54,166,52,8);
+  g.fillStyle='#c98a4b';rr(g,26,102,108,14,5);g.fill();g.strokeStyle='#14102a';g.lineWidth=2.5;rr(g,26,102,108,14,5);g.stroke();
+  if(f){
+    // Bench on left only, wide open wheelchair knee clearance on right!
+    g.fillStyle='#7b2ff7';rr(g,8,132,34,10,4);g.fill();g.fillStyle='#58525f';g.fillRect(20,142,8,28);
+    g.fillStyle='#1f6feb';rr(g,96,52,44,44,8);g.fill();isa(g,118,75,28,'#fff');
+    g.fillStyle='#34e0a1';rr(g,88,166,64,20,5);g.fill();txt(g,'OPEN KNEE',120,176,10,'#14102a',800);
+  }else{
+    // Fixed bolted benches blocking BOTH sides
+    for(const bx of [6,118]){g.fillStyle='#e5254d';rr(g,bx,130,36,12,4);g.fill();g.fillStyle='#58525f';g.fillRect(bx+14,142,8,28)}
+    g.fillStyle='#e5254d';rr(g,26,56,108,26,6);g.fill();txt(g,'FIXED BENCHES',80,69,12,'#fff',800);
+  }
+},
+turnstile(g,f){
+  g.fillStyle='#cfc8ee';g.fillRect(0,162,160,38);
+  const post=x=>{g.fillStyle='#8d95a8';rr(g,x,94,22,76,5);g.fill();g.strokeStyle='#14102a';g.lineWidth=2.5;rr(g,x,94,22,76,5);g.stroke()};
+  if(f){
+    post(12);post(126);
+    // Wide open glass swing gate with ISA emblem
+    g.fillStyle='rgba(143,216,255,.78)';rr(g,36,102,42,60,5);g.fill();g.strokeStyle='#1f6feb';g.lineWidth=3;rr(g,36,102,42,60,5);g.stroke();
+    g.fillStyle='#1f6feb';g.beginPath();g.arc(57,132,15,0,TAU);g.fill();isa(g,57,133,20,'#fff');
+    g.fillStyle='#34e0a1';rr(g,34,170,92,20,5);g.fill();txt(g,'32+ IN. GATE',80,180,11,'#14102a',800);
+  }else{
+    post(12);post(69);post(126);
+    g.strokeStyle='#e5254d';g.lineWidth=6;g.lineCap='round';
+    g.beginPath();g.moveTo(34,120);g.lineTo(68,128);g.moveTo(34,124);g.lineTo(58,148);g.moveTo(91,120);g.lineTo(125,128);g.moveTo(91,124);g.lineTo(115,148);g.stroke();
+    g.fillStyle='#e5254d';rr(g,22,48,116,26,6);g.fill();txt(g,'TURNSTILE ONLY',80,61,12,'#fff',800);
+  }
+},
+seating(g,f){
+  g.fillStyle='#3b3354';g.fillRect(0,158,160,42);
+  const chair=x=>{g.fillStyle='#9a3b6b';rr(g,x,106,26,38,6);g.fill();g.fillStyle='#7a2952';rr(g,x-2,134,30,12,4);g.fill();g.fillStyle='#14102a';g.fillRect(x+4,146,4,18);g.fillRect(x+18,146,4,18)};
+  if(f){
+    chair(14);chair(48);
+    // Integrated level wheelchair space + assistive listening hearing-loop badge
+    g.fillStyle='#34e0a1';g.fillRect(84,158,64,8);
+    g.fillStyle='#1f6feb';rr(g,94,96,44,44,8);g.fill();isa(g,116,119,28,'#fff');
+    g.fillStyle='#1f6feb';rr(g,22,36,116,28,6);g.fill();txt(g,'WHEELCHAIR + T-COIL',80,50,11,'#fff',800);
+  }else{
+    [8,40,72,104,132].forEach(chair);
+    g.fillStyle='#e5254d';rr(g,18,44,124,26,6);g.fill();txt(g,'FIXED SEATS ONLY',80,57,12,'#fff',800);
+  }
+},
 };
 function board(paint){return(g,f)=>{
-  const LH2=g.canvas.height-124;g.fillStyle='#2a2a33';g.fillRect(64,124,10,LH2);g.fillRect(86,124,10,LH2);
+  const H0=g.canvas.height/(g.__sc||1),LH2=H0-124;
+  if(isIndoor()){
+    // Sleek indoor mall/office digital kiosk pedestal
+    g.fillStyle='#14102a';rr(g,52,124,56,LH2-10,6);g.fill();
+    const pg=g.createLinearGradient(56,124,104,124);pg.addColorStop(0,'#5d647a');pg.addColorStop(0.5,'#b8c0d8');pg.addColorStop(1,'#4d5368');
+    g.fillStyle=pg;rr(g,56,124,48,LH2-10,4);g.fill();
+    g.fillStyle=f?PAL.goodL:PAL.badL;g.fillRect(77,130,6,Math.max(8,LH2-22));
+    g.fillStyle='#14102a';rr(g,32,H0-14,96,14,5);g.fill();g.fillStyle='#7e869e';rr(g,35,H0-12,90,10,4);g.fill();
+  }else{
+    g.fillStyle='#2a2a33';g.fillRect(64,124,10,LH2);g.fillRect(86,124,10,LH2);
+  }
+  g.fillStyle='#14102a';rr(g,0,0,160,128,12);g.fill();
   g.fillStyle=f?PAL.goodL:PAL.badL;rr(g,2,2,156,124,10);g.fill();
   g.fillStyle='#111';g.fillRect(9,9,142,110);g.fillStyle='#d9d9e3';g.fillRect(12,12,136,12);
   ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(19+i*8,18,2.6,0,TAU);g.fill()});
@@ -463,7 +684,22 @@ div:board((g,f)=>{g.fillStyle='#1e1e2e';g.fillRect(12,24,136,92);const M='"Couri
 placeholder:board((g,f)=>{for(let i=0;i<2;i++){const y=f?44+i*36:40+i*34;if(f)txt(g,i?'Password':'Email address',24,y-10,11,'#14102a',700,F,'left');g.strokeStyle=f?'#14102a':'#dadada';g.lineWidth=2;rr(g,22,y-2,116,20,4);g.stroke();if(!f)txt(g,i?'Password':'Email',30,y+8,12,'#d0d0d0',400,F,'left')}
   if(!f){g.fillStyle='#1f6feb';rr(g,22,96,60,16,4);g.fill();txt(g,'Go',52,104,11,'#fff')}}),
 });
+const HD={};
+async function loadHD(){
+  const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png']];
+  await Promise.all(assets.map(([k,src])=>new Promise(res=>{const im=new Image();im.onload=()=>{HD[k]=im;res()};im.onerror=()=>res();im.src=src})));
+}
 function decorArt(kind){
+  const hk=kind==='fountain'&&isIndoor()?'mallFountain':kind==='tree'&&isIndoor()?'mallPlant':kind;
+  const im=HD[hk]||HD[kind];
+  if(im&&im.naturalWidth){
+    const th=hk==='tree'?320:hk==='mallPlant'?260:hk==='fountain'||hk==='mallFountain'?260:kind==='overlay'?190:240;
+    const tw=kind==='overlay'?320:Math.max(120,Math.round(th*im.naturalWidth/im.naturalHeight));
+    const c=mk(tw,th),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    if(kind==='overlay'){const dh=Math.round(tw*im.naturalHeight/im.naturalWidth);g.drawImage(im,0,Math.round((th-dh)/2),tw,dh)}
+    else g.drawImage(im,0,0,tw,th);
+    return c;
+  }
   if(kind==='popup'){const c=mk(140,100),g=c.getContext('2d');g.fillStyle='#fff';rr(g,2,2,136,96,8);g.fill();g.strokeStyle='#ff2e88';g.lineWidth=4;rr(g,2,2,136,96,8);g.stroke();g.fillStyle='#ff2e88';g.fillRect(4,4,132,18);txt(g,'x',130,12,7,'#fff');txt(g,'SUBSCRIBE!!',70,46,19,'#ff2e88',800);txt(g,'Win a free cookie',70,72,13,'#14102a');return c}
   if(kind==='overlay'){const c=mk(140,110),g=c.getContext('2d');g.fillStyle='#1f6feb';rr(g,2,2,136,106,14);g.fill();g.strokeStyle='#ffd400';g.lineWidth=4;rr(g,2,2,136,106,14);g.stroke();isa(g,28,40,30,'#fff');txt(g,'1-CLICK',88,30,16,'#ffd400',800);txt(g,'A11Y FIX!*',88,54,16,'#fff',800);txt(g,'*it is not',70,88,12,'#cfe0ff');return c}
   if(kind==='tree'){const c=mk(120,220),g=c.getContext('2d');g.fillStyle='#6b4a2b';g.fillRect(52,120,16,100);[['#2f9e5b',60,80,52],['#45c26f',40,96,34],['#45c26f',82,92,34],['#5fd486',60,56,32]].forEach(([col,x,y,r])=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()});return c}
@@ -483,23 +719,114 @@ function cityLook(sd){const L=rng(sd*131+5),pk=a=>a[Math.floor(L()*a.length)];LO
   FAC={brick:pk(['#a63d32','#7a4a3a','#8e8e96','#b5653a','#6b3b52']),glass:pk(['#24507a','#1f6b5c','#3d3a7a','#2f5f6f','#2a4a5f']),shop:pk(['#1f8a8a','#7a3fa0','#c2572c','#2c7a3f','#b8326b']),
     awn:pk(['#e5254d','#ffb000','#2c6fe0','#16a07a','#8a3ad0']),stucco:pk(['#d9b77e','#c9a0a0','#a9c0a0','#e0d0b0','#9fb6cf']),conc:pk(['#8a8f9c','#9c8f84','#7d8a86','#a0a4ae']),apt:pk(['#c75b7a','#e08a3c','#4f8fbf','#5fa06a','#9a6fc0'])};
   if(TEX[1])makeTextures(sd);if(sky.getContext)makeSky(sd)}
-function makeTextures(sd){
-  const R=rng(sd??42);
+function makeIndoorTextures(sd){
+  const R=rng((sd??42)+313),TS=2;
+  const shopHdr=FAC.awn,wallTone=FAC.stucco;
   for(const t of [1,2,3,4,5,6,9]){
-    const h=t===9?64:256,c=mk(64,h),g=c.getContext('2d');
-    if(t===1){g.fillStyle=FAC.brick;g.fillRect(0,0,64,h);g.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=8){g.fillRect(0,y,64,1);for(let x=(y/8%2)*8;x<64;x+=16)g.fillRect(x,y,1,8)}
-      for(let fy=0;fy<h;fy+=32)for(const wx of [10,38]){g.fillStyle='#e8dcc8';g.fillRect(wx-2,fy+6,20,22);g.fillStyle=R()<0.45?'#ffe08a':'#2b3a63';g.fillRect(wx,fy+8,16,18)}}
-    if(t===2){g.fillStyle=FAC.glass;g.fillRect(0,0,64,h);for(let y=0;y<h;y+=16)for(let x=0;x<64;x+=16){const gr=g.createLinearGradient(x,y,x+16,y+16);gr.addColorStop(0,R()<0.3?'#ffe08a':'#4f9bd6');gr.addColorStop(1,'#2d6fa3');g.fillStyle=gr;g.fillRect(x+1,y+1,14,14)}}
-    if(t===3){g.fillStyle=FAC.shop;g.fillRect(0,0,64,h);g.fillStyle='rgba(255,255,255,.12)';for(let y=0;y<h;y+=6)g.fillRect(0,y,64,1);
-      for(let x=0;x<64;x+=8){g.fillStyle=(x/8)%2?'#fff':FAC.awn;g.fillRect(x,h-50,8,10)}g.fillStyle='#ffe9a8';g.fillRect(6,h-36,52,30);g.fillStyle='#14102a';g.fillRect(6,h-6,52,6)}
-    if(t===4){g.fillStyle=FAC.stucco;g.fillRect(0,0,64,h);g.fillStyle='rgba(120,80,30,.15)';for(let y=0;y<h;y+=10)g.fillRect(0,y,64,2);
-      for(let fy=0;fy<h;fy+=32)for(const wx of [16,48]){g.fillStyle=R()<0.4?'#ffd98a':'#3b2f5c';g.beginPath();g.moveTo(wx-8,fy+28);g.lineTo(wx-8,fy+14);g.arc(wx,fy+14,8,PI,0);g.lineTo(wx+8,fy+28);g.fill()}}
-    if(t===5){g.fillStyle=FAC.conc;g.fillRect(0,0,64,h);g.fillStyle='rgba(0,0,0,.12)';for(let x=0;x<64;x+=16)g.fillRect(x,0,1,h);
-      for(let fy=4;fy<h;fy+=24){g.fillStyle='#20263a';g.fillRect(0,fy,64,12);for(let x=2;x<64;x+=8){g.fillStyle=R()<0.35?'#ffe7a0':'#5a7bb0';g.fillRect(x,fy+2,6,8)}}}
+    const h=96,c=mk(64*TS,h*TS),g=c.getContext('2d');g.scale(TS,TS);
+    if(t===1){
+      // 1: Mall Boutique Storefront
+      g.fillStyle='#d8cfdf';g.fillRect(0,0,64,h);g.fillStyle='#14102a';g.fillRect(0,0,64,4);g.fillRect(0,22,64,3);
+      g.fillStyle=shopHdr;g.fillRect(3,5,58,16);g.fillStyle='#fff';for(let x=10;x<52;x+=7)g.fillRect(x,11,4.5,4);
+      g.fillStyle='#14102a';g.fillRect(4,28,56,64);
+      const wg=g.createLinearGradient(6,30,6,88);wg.addColorStop(0,'#fff8dc');wg.addColorStop(1,'#ffd98e');g.fillStyle=wg;g.fillRect(6,30,52,58);
+      // Display mannequins / clothing racks inside shop window
+      g.fillStyle='#7b2ff7';rr(g,12,52,12,24,4);g.fill();g.fillStyle='#14102a';g.beginPath();g.arc(18,45,4,0,TAU);g.fill();
+      g.fillStyle='#1f6feb';rr(g,38,48,14,28,4);g.fill();g.fillStyle='#ff2e88';rr(g,27,60,9,18,3);g.fill();
+      g.fillStyle='rgba(255,255,255,.38)';g.beginPath();g.moveTo(8,32);g.lineTo(24,32);g.lineTo(8,64);g.fill();
+      g.fillStyle='#5c4433';g.fillRect(0,88,64,8);
+    }
+    if(t===2){
+      // 2: Modern Glass Corporate Office Partition
+      g.fillStyle='#cfd6e6';g.fillRect(0,0,64,h);g.fillStyle='#2c3347';g.fillRect(0,0,64,6);g.fillRect(0,88,64,8);
+      g.fillStyle='#2c3347';g.fillRect(0,6,4,82);g.fillRect(30,6,4,82);g.fillRect(60,6,4,82);
+      for(const wx of [4,34]){
+        const og=g.createLinearGradient(wx,8,wx,86);og.addColorStop(0,'#e9f4ff');og.addColorStop(0.5,'#fff4d2');og.addColorStop(1,'#b8c9e0');
+        g.fillStyle=og;g.fillRect(wx,8,26,78);
+        // Office monitor & desk silhouette behind glass
+        g.fillStyle='#3c4866';g.fillRect(wx+5,58,16,4);g.fillRect(wx+8,47,10,8);
+        // Frosted privacy glass middle band
+        g.fillStyle='rgba(255,255,255,.68)';g.fillRect(wx,36,26,20);
+        g.fillStyle='rgba(110,145,190,.35)';g.fillRect(wx,42,26,3);g.fillRect(wx,49,26,3);
+      }
+      g.fillStyle='#14102a';rr(g,27,20,10,12,2);g.fill();g.fillStyle='#ffd400';g.fillRect(29,23,6,2.5);
+    }
+    if(t===3){
+      // 3: Food Court & Espresso Cafe Counter
+      g.fillStyle='#f2eadf';g.fillRect(0,0,64,h);
+      g.fillStyle='#14102a';g.fillRect(3,5,58,24);g.fillStyle='#1f243b';g.fillRect(5,7,54,20);
+      ['#ffd400','#34e0a1','#ff8fa3'].forEach((col,i)=>{g.fillStyle=col;g.fillRect(8+i*18,10,14,3.5);g.fillStyle='#cfd6e6';g.fillRect(8+i*18,16,12,2);g.fillRect(8+i*18,20,10,2)});
+      for(let x=0;x<64;x+=8){g.fillStyle=(x/8)%2?'#fff':FAC.shop;g.fillRect(x,30,8,8)}
+      g.fillStyle='#14102a';g.fillRect(4,39,56,28);
+      const cg=g.createLinearGradient(6,41,6,65);cg.addColorStop(0,'#fff5cc');cg.addColorStop(1,'#ffc875');g.fillStyle=cg;g.fillRect(6,41,52,24);
+      g.fillStyle='#8a5a36';g.fillRect(2,65,60,5);g.fillStyle=FAC.shop;g.fillRect(0,70,64,26);
+      g.fillStyle='rgba(20,16,42,.2)';for(let x=8;x<64;x+=16)g.fillRect(x,72,1.5,22);
+    }
+    if(t===4){
+      // 4: Civic / Office Hallway Drywall, Wainscoting & Sconce
+      g.fillStyle=wallTone;g.fillRect(0,0,64,60);g.fillStyle='#14102a';g.fillRect(0,58,64,3);
+      g.fillStyle='#6c5344';g.fillRect(0,61,64,35);g.fillStyle='#523d31';rr(g,6,66,22,22,2);g.stroke();rr(g,36,66,22,22,2);g.stroke();
+      // Framed hallway artwork & warm wall sconce
+      g.fillStyle='#14102a';rr(g,10,16,24,30,2);g.fill();g.fillStyle='#fff';g.fillRect(12,18,20,26);
+      g.fillStyle='#7b2ff7';g.fillRect(14,20,16,12);g.fillStyle='#ffb347';g.beginPath();g.arc(24,26,3.5,0,TAU);g.fill();g.fillStyle='#34e0a1';g.fillRect(14,34,16,8);
+      const sg=g.createRadialGradient(49,24,1,49,24,13);sg.addColorStop(0,'rgba(255,244,190,.85)');sg.addColorStop(1,'rgba(255,244,190,0)');g.fillStyle=sg;g.fillRect(36,11,26,26);
+      g.fillStyle='#14102a';rr(g,45,20,8,11,3);g.fill();g.fillStyle='#fff3bd';rr(g,46.5,21.5,5,8,2);g.fill();
+    }
+    if(t===5){
+      // 5: Brushed Steel Elevator Lobby & Digital Wayfinding Wall
+      const mg=g.createLinearGradient(0,0,64,0);mg.addColorStop(0,'#8d95a8');mg.addColorStop(0.5,'#c4cce0');mg.addColorStop(1,'#7d8599');
+      g.fillStyle=mg;g.fillRect(0,0,64,h);g.fillStyle='#23283b';g.fillRect(0,0,64,5);g.fillRect(31.5,0,1,h);g.fillRect(0,88,64,8);
+      g.fillStyle='#fff6cf';g.fillRect(0,5,64,3);
+      // Digital directory panel
+      g.fillStyle='#14102a';rr(g,12,18,40,56,4);g.fill();g.fillStyle='#1b2545';rr(g,15,21,34,50,3);g.fill();
+      g.fillStyle='#ffd400';g.fillRect(18,25,28,5);
+      ['#34e0a1','#5ec8f2','#ff8fa3','#ffd400'].forEach((col,i)=>{g.fillStyle=col;g.fillRect(18,35+i*8,6,4);g.fillStyle='#e6ecff';g.fillRect(27,36+i*8,18,2.5)});
+    }
+    if(t===6){
+      // 6: Community Library Oak Bookshelves
+      g.fillStyle='#5c3d28';g.fillRect(0,0,64,h);g.fillStyle='#14102a';g.fillRect(0,0,64,4);g.fillRect(0,88,64,8);
+      const cols=['#e5254d','#1f6feb','#ffd400','#34e0a1','#ff8a00','#9a6fc0','#e8dcc8'];
+      for(let sy=8;sy<82;sy+=24){
+        g.fillStyle='#2b1b12';g.fillRect(4,sy,56,19);
+        for(let bx=6;bx<57;){const bw=3+Math.floor(R()*3.5),bh=13+Math.floor(R()*5);g.fillStyle=cols[Math.floor(R()*cols.length)];g.fillRect(bx,sy+19-bh,bw,bh);g.fillStyle='rgba(20,16,42,.35)';g.fillRect(bx+bw-0.8,sy+19-bh,0.8,bh);bx+=bw+0.6}
+        g.fillStyle='#875b3b';g.fillRect(2,sy+19,60,4);
+      }
+    }
+    if(t===9){
+      // 9: Indoor Complex Perimeter Marble & Illuminated Exit Clerestory
+      g.fillStyle='#cfc9dc';g.fillRect(0,0,64,h);g.fillStyle='#241e38';g.fillRect(0,0,64,6);g.fillRect(0,88,64,8);
+      g.fillStyle='#fff6d6';g.fillRect(0,6,64,3);
+      g.fillStyle='#9b93b0';g.fillRect(0,56,64,32);g.fillStyle='#14102a';g.fillRect(0,54,64,2.5);
+      // Brushed accessibility corridor handrail
+      g.fillStyle='#534c69';g.fillRect(0,48,64,3);
+      // Glowing green EXIT sign every tile
+      g.fillStyle='#14102a';rr(g,18,16,28,14,3);g.fill();g.fillStyle='#0b6e48';rr(g,20,18,24,10,2);g.fill();
+      g.fillStyle='#fff';for(let i=0;i<4;i++)g.fillRect(23+i*5,20.5,3.2,5);
+    }
+    TEX[t]=c;
+  }
+}
+function makeTextures(sd){
+  if(isIndoor()){makeIndoorTextures(sd);return}
+  const R=rng(sd??42),TS=2;
+  for(const t of [1,2,3,4,5,6,9]){
+    const h=t===9?64:256,c=mk(64*TS,h*TS),g=c.getContext('2d');g.scale(TS,TS);
+    if(t===1){g.fillStyle=FAC.brick;g.fillRect(0,0,64,h);g.fillStyle='rgba(20,16,42,.22)';for(let y=0;y<h;y+=8){g.fillRect(0,y,64,1);for(let x=(y/8%2)*8;x<64;x+=16)g.fillRect(x,y,1,8)}
+      g.fillStyle='rgba(255,255,255,.07)';for(let y=1;y<h;y+=16)g.fillRect(0,y,64,2);
+      for(let fy=0;fy<h;fy+=32){g.fillStyle='rgba(20,16,42,.28)';g.fillRect(0,fy,64,2);for(const wx of [10,38]){const lit=R()<0.45;g.fillStyle='#14102a';g.fillRect(wx-3,fy+5,22,24);g.fillStyle='#e8dcc8';g.fillRect(wx-2,fy+6,20,22);const wg=g.createLinearGradient(wx,fy+8,wx,fy+26);wg.addColorStop(0,lit?'#fff0b3':'#384c80');wg.addColorStop(1,lit?'#ffb84d':'#1f2847');g.fillStyle=wg;g.fillRect(wx,fy+8,16,18);g.fillStyle='#14102a';g.fillRect(wx+7.5,fy+8,1,18);g.fillRect(wx,fy+16.5,16,1)}}}
+    if(t===2){g.fillStyle=FAC.glass;g.fillRect(0,0,64,h);for(let y=0;y<h;y+=16)for(let x=0;x<64;x+=16){const lit=R()<0.3,gr=g.createLinearGradient(x,y,x+16,y+16);gr.addColorStop(0,lit?'#fff0ad':'#63b4f0');gr.addColorStop(1,lit?'#f2a93b':'#255d8c');g.fillStyle='#14102a';g.fillRect(x,y,16,16);g.fillStyle=gr;g.fillRect(x+1.2,y+1.2,13.6,13.6);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(x+2,y+2);g.lineTo(x+9,y+2);g.lineTo(x+2,y+9);g.fill()}}
+    if(t===3){g.fillStyle=FAC.shop;g.fillRect(0,0,64,h);g.fillStyle='rgba(20,16,42,.18)';for(let y=0;y<h-54;y+=8)g.fillRect(0,y,64,1);
+      for(let fy=6;fy<h-68;fy+=32)for(const wx of [10,38]){const lit=R()<0.42;g.fillStyle='#14102a';g.fillRect(wx-2,fy+4,20,20);g.fillStyle='#f3ead8';g.fillRect(wx-1,fy+5,18,18);g.fillStyle=lit?'#ffe59e':'#2c3860';g.fillRect(wx+1,fy+7,14,14);g.fillStyle='#14102a';g.fillRect(wx+7.5,fy+7,1,14)}
+      g.fillStyle='#14102a';g.fillRect(6,h-65,52,11);g.fillStyle='#ffe28a';g.fillRect(8,h-63,48,7);g.fillStyle='#14102a';for(let sx=12;sx<52;sx+=7)g.fillRect(sx,h-61,4,3);
+      g.fillStyle='#14102a';g.fillRect(0,h-52,64,14);for(let x=0;x<64;x+=8){g.fillStyle=(x/8)%2?'#fff':FAC.awn;g.fillRect(x,h-51,8,11)}g.fillStyle='#14102a';g.fillRect(4,h-38,56,38);const sg=g.createLinearGradient(6,h-36,6,h-6);sg.addColorStop(0,'#fff3c4');sg.addColorStop(1,'#ffc966');g.fillStyle=sg;g.fillRect(6,h-36,52,30);g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(8,h-34);g.lineTo(22,h-34);g.lineTo(8,h-14);g.fill();g.fillStyle='#14102a';g.fillRect(6,h-6,52,6)}
+    if(t===4){g.fillStyle=FAC.stucco;g.fillRect(0,0,64,h);g.fillStyle='rgba(120,80,30,.16)';for(let y=0;y<h;y+=10)g.fillRect(0,y,64,1.5);
+      for(let fy=0;fy<h;fy+=32)for(const wx of [16,48]){const lit=R()<0.4;g.fillStyle='#14102a';g.beginPath();g.moveTo(wx-9.5,fy+29.5);g.lineTo(wx-9.5,fy+14);g.arc(wx,fy+14,9.5,PI,0);g.lineTo(wx+9.5,fy+29.5);g.fill();g.fillStyle=lit?'#ffe29a':'#3b2f5c';g.beginPath();g.moveTo(wx-8,fy+28);g.lineTo(wx-8,fy+14);g.arc(wx,fy+14,8,PI,0);g.lineTo(wx+8,fy+28);g.fill()}}
+    if(t===5){g.fillStyle=FAC.conc;g.fillRect(0,0,64,h);g.fillStyle='rgba(20,16,42,.18)';for(let x=0;x<64;x+=16)g.fillRect(x,0,1.2,h);
+      for(let fy=4;fy<h;fy+=24){g.fillStyle='#14102a';g.fillRect(0,fy-1,64,14);g.fillStyle='#20263a';g.fillRect(0,fy,64,12);for(let x=2;x<64;x+=8){g.fillStyle=R()<0.35?'#ffe7a0':'#5a7bb0';g.fillRect(x,fy+2,6,8)}}}
     if(t===6){g.fillStyle=FAC.apt;g.fillRect(0,0,64,h);g.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<h;y+=4)g.fillRect(0,y,64,1);
-      for(let fy=0;fy<h;fy+=32)for(const wx of [8,36]){g.fillStyle='#f3ead8';g.fillRect(wx-2,fy+4,24,20);g.fillStyle=R()<0.45?'#ffe08a':'#33305a';g.fillRect(wx,fy+6,20,16);g.fillStyle='#2b2440';g.fillRect(wx-4,fy+24,28,3);for(let bx=wx-3;bx<wx+24;bx+=4)g.fillRect(bx,fy+18,1,6)}}
-    if(t===9){g.fillStyle='#4a4560';g.fillRect(0,0,64,h);g.strokeStyle='#8c88a6';g.lineWidth=1;for(let i=-64;i<64;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i+40,40);g.moveTo(i+40,0);g.lineTo(i,40);g.stroke()}
-      for(let x=-16;x<64;x+=16){g.fillStyle='#ffd400';g.beginPath();g.moveTo(x,64);g.lineTo(x+8,40);g.lineTo(x+16,40);g.lineTo(x+8,64);g.fill()}g.fillStyle='#14102a';g.fillRect(0,40,64,2)}
+      for(let fy=0;fy<h;fy+=32)for(const wx of [8,36]){const lit=R()<0.45;g.fillStyle='#14102a';g.fillRect(wx-3,fy+3,26,22);g.fillStyle='#f3ead8';g.fillRect(wx-2,fy+4,24,20);g.fillStyle=lit?'#ffe49c':'#33305a';g.fillRect(wx,fy+6,20,16);g.fillStyle='#14102a';g.fillRect(wx-4,fy+24,28,3.5);for(let bx=wx-3;bx<wx+24;bx+=4)g.fillRect(bx,fy+18,1.2,6)}}
+    if(t===9){g.fillStyle='#4a4560';g.fillRect(0,0,64,h);g.strokeStyle='#8c88a6';g.lineWidth=1.2;for(let i=-64;i<64;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i+40,40);g.moveTo(i+40,0);g.lineTo(i,40);g.stroke()}
+      for(let x=-16;x<64;x+=16){g.fillStyle='#ffd400';g.beginPath();g.moveTo(x,64);g.lineTo(x+8,40);g.lineTo(x+16,40);g.lineTo(x+8,64);g.fill()}g.fillStyle='#14102a';g.fillRect(0,40,64,2.5)}
     TEX[t]=c;
   }
 }
@@ -510,26 +837,31 @@ function makeSky(sd){const g=sky.getContext('2d'),R=rng(sd??9);g.clearRect(0,0,1
 /* ---------- entities ---------- */
 let sprites=[],targets=[],popups=[],particles=[],beams=[];
 let IMG={},seed=Date.now()%100000;
-function buildArt(){for(const t of TYPES){const a=mk(160,200),b=mk(160,200);ART[t.k](a.getContext('2d'),false);ART[t.k](b.getContext('2d'),true);
-    if(t.cat==='phys'){badge(a.getContext('2d'),20,20,14,false);badge(b.getContext('2d'),140,20,14,true)}else{badge(b.getContext('2d'),146,12,11,true)}
-    IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160,250),d=mk(160,250);ART[t.k](c.getContext('2d'),false);ART[t.k](d.getContext('2d'),true);badge(d.getContext('2d'),146,12,11,true);IMG[t.k+'T']=[c,d]}}
+function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.scale(S2,S2);return g};
+  for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
+    if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
+    IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
   IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain')}
 function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.r>=0.6?IMG.fountain:IMG.tree}
 function buildWorld(sd,fixedIds){
+  const ind=isIndoor();
   genCity(sd);cityLook(sd);seed=sd;const R=rng(seed);sprites=[];targets=[];popups=[];particles=[];beams=[];
-  sprites.push({kind:'decor',name:'the fountain',img:IMG.fountain,x:FOUNT.x,y:FOUNT.y,h:1.1,z:0,r:0.6});
-  if(PARK){const pr=rng(seed+77);for(let i=0;i<9;i++){const x=PARK.x0+1+Math.floor(pr()*Math.max(1,PARK.w-2))+0.5,y=PARK.y0+1+Math.floor(pr()*Math.max(1,PARK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',img:IMG.tree,x,y,h:2.6,z:0,r:0.3})}}
+  sprites.push({kind:'decor',name:ind?'the atrium water feature':'the fountain',img:IMG.fountain,x:FOUNT.x,y:FOUNT.y,h:ind?1.15:1.35,z:0,r:0.6});
+  if(PARK){const pr=rng(seed+77);for(let i=0;i<9;i++){const x=PARK.x0+1+Math.floor(pr()*Math.max(1,PARK.w-2))+0.5,y=PARK.y0+1+Math.floor(pr()*Math.max(1,PARK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',name:ind?'an indoor planter':'a tree',img:IMG.tree,x,y,h:ind?1.15:2.6,z:0,r:0.3})}}
+  if(ind){const pr2=rng(seed+191);for(const z of EXTRA_ZONES){for(let i=0;i<3;i++){const x=z.x0+1+Math.floor(pr2()*Math.max(1,z.w-2))+0.5,y=z.y0+1+Math.floor(pr2()*Math.max(1,z.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.8))sprites.push({kind:'decor',name:'an indoor planter',img:IMG.tree,x,y,h:1.1,z:0,r:0.3})}}}
   const blocked=new Set(sprites.map(s=>((s.y|0)*N+(s.x|0))));
   reach=new Uint8Array(N*N);{const s0=(SPAWN.y|0)*N+(SPAWN.x|0),q=[s0];reach[s0]=1;for(let i=0;i<q.length;i++){const c=q[i];for(const d of[1,-1,N,-N]){const n=c+d;if(!reach[n]&&!map[n]&&!blocked.has(n)){reach[n]=1;q.push(n)}}}}
   const cand=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const c=y*N+x;if(map[c]||blocked.has(c)||!reach[c])continue;if(Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<6)continue;
     let openN=0,nearB=false;for(const d of[1,-1,N,-N]){const v=map[c+d];if(!v)openN++;else if(v<9)nearB=true}if(openN<3)continue;cand.push({x,y,nearB})}
   for(let i=cand.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
-  const pool=S.cats==='web'||S.cats==='phys'?TYPES.filter(t=>t.cat===S.cats):TYPES,want=pool===TYPES?30:24;const list=pool.slice();while(list.length<want){const extra=pool.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,want-list.length))}
+  const envOk=t=>!t.env||t.env==='both'||t.env===(ind?'in':'out');
+  const basePool=TYPES.filter(envOk);
+  const pool=S.cats==='web'||S.cats==='phys'?basePool.filter(t=>t.cat===S.cats):basePool,want=S.cats==='both'?30:24;const list=pool.slice();while(list.length<want){const extra=pool.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,want-list.length))}
   let id=0;
   for(const t of list){let spot=null;
     for(const gap of [6,5,4,3])for(const c of cand){if(spot)break;if(t.cat==='phys'&&!c.nearB)continue;if(targets.some(o=>Math.hypot(o.x-c.x-0.5,o.y-c.y-0.5)<gap))continue;spot=c}
     if(!spot)continue;
-    const tall=t.cat==='web'&&R()<0.4,h=t.h*(tall?1.25:1),ch=tall?250:200;
+    const tall=!ind&&t.cat==='web'&&R()<0.4,baseH=ind&&t.cat==='web'?1.72:t.h,h=baseH*(tall?1.25:1),ch=tall?250:200;
     const o={kind:'target',type:t,id:id++,x:spot.x+0.5,y:spot.y+0.5,h,z:0,r:0.35,hp:3,fixed:false,said:false,tall};
     o.imgs=tall?IMG[t.k+'T']:IMG[t.k];o.img=o.imgs[0];o.zone=t.cat==='web'?[h*(1-126/ch),h*(1-2/ch)]:[0,h];
     targets.push(o);sprites.push(o)}
@@ -543,62 +875,111 @@ let blockedCells=new Set();
 const P={x:SPAWN.x,y:SPAWN.y,a:SPAWN.a,hp:100,pitch:0};
 const PMIN=-0.4,PMAX=0.55;
 let mousePitch=0;
-let quiz=null,wave=null,sprintLock=false,apUsed=false,daily=false,quizRight=0,quizWrong=0,shieldT=0;
+let quiz=null,wave=null,sprintLock=false,apUsed=false,daily=false,quizRight=0,quizWrong=0,shieldT=0,streak=0,bestStreak=0,dmgDir=0,lastSummary='';
 let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,lockOn=null,snapT=null,snapTo=null,snapReq=0,cmpU=null,cmpMoved=0,cmpQuiet=0,aheadKey='',aheadT=-9,musicOn=true,tNow=0;
 const K={};
 const left=()=>targets.filter(t=>!t.fixed).length;
 
-/* ---------- audio ---------- */
-let AC=null,master,musicG,sfxG,noiseBuf;
+/* ---------- audio (Studio Stereo Synthwave Engine) ---------- */
+let AC=null,master,musicG,sfxG,revNode,musicRevG,sfxRevG,noiseBuf,duckFactor=1;
 function audio(){
-  try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);master=AC.createGain();master.gain.value=0.9;master.connect(comp);musicG=AC.createGain();sfxG=AC.createGain();musicG.connect(master);sfxG.connect(master);
+  try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AC.destination);
+      master=AC.createGain();master.gain.value=0.92;master.connect(comp);musicG=AC.createGain();sfxG=AC.createGain();musicG.connect(master);sfxG.connect(master);
+      const irLen=Math.floor(AC.sampleRate*1.15),ir=AC.createBuffer(2,irLen,AC.sampleRate);
+      for(let ch=0;ch<2;ch++){const cd=ir.getChannelData(ch);for(let i=0;i<irLen;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.8)}
+      revNode=AC.createConvolver();revNode.buffer=ir;musicRevG=AC.createGain();musicRevG.gain.value=0.22;sfxRevG=AC.createGain();sfxRevG.gain.value=0.14;
+      musicRevG.connect(revNode);sfxRevG.connect(revNode);revNode.connect(master);
       noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     if(AC.state==='suspended')AC.resume();setVols()}catch(e){}
 }
-function setVols(){if(!AC)return;musicG.gain.value=S.music*(anthemMode?0.9:0.42);sfxG.gain.value=S.sfx}
-function tone(o){if(!AC)return;const{f=440,f2,type='square',t=0.1,v=0.2,at=AC.currentTime,pan=0,dest=sfxG,lp,a=0.005}=o;
-  const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,at);if(f2)os.frequency.exponentialRampToValueAtTime(f2,at+t);
-  gn.gain.setValueAtTime(0.0001,at);gn.gain.exponentialRampToValueAtTime(v,at+a);gn.gain.exponentialRampToValueAtTime(0.0001,at+t);
-  let node=os;if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;os.connect(fl);node=fl}
-  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;node.connect(p);p.connect(gn)}else node.connect(gn);
-  gn.connect(dest);os.start(at);os.stop(at+t+0.02)}
-function noise(o){if(!AC)return;const{t=0.1,v=0.2,f=2000,type='lowpass',at=AC.currentTime,dest=sfxG}=o;const s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const gn=AC.createGain();
-  gn.gain.setValueAtTime(v,at);gn.gain.exponentialRampToValueAtTime(0.0001,at+t);s.connect(fl);fl.connect(gn);gn.connect(dest);s.start(at,Math.random()*0.5);s.stop(at+t+0.02)}
+function setVols(ramp=0){
+  const mv=S.music*0.46*duckFactor;
+  if(AC){
+    const now=AC.currentTime;
+    if(ramp>0&&musicG.gain.setTargetAtTime){musicG.gain.setTargetAtTime(mv,now,ramp);musicRevG.gain.setTargetAtTime(mv*0.28,now,ramp)}
+    else{musicG.gain.setValueAtTime(mv,now);musicRevG.gain.setValueAtTime(mv*0.28,now)}
+    sfxG.gain.setValueAtTime(S.sfx,now);sfxRevG.gain.setValueAtTime(S.sfx*0.16,now);
+  }
+}
+function tone(o){if(!AC)return;const{f=440,f2,type='square',t=0.1,v=0.2,at=AC.currentTime,pan=0,dest=sfxG,lp,hp,q=1,a=0.005,detune=0,rev=0}=o;
+  const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,at);if(detune)os.detune.setValueAtTime(detune,at);if(f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,f2),at+t);
+  gn.gain.setValueAtTime(0.0001,at);gn.gain.exponentialRampToValueAtTime(Math.max(0.0002,v),at+a);gn.gain.exponentialRampToValueAtTime(0.0001,at+t);
+  let node=os;
+  if(hp){const fh=AC.createBiquadFilter();fh.type='highpass';fh.frequency.setValueAtTime(hp,at);node.connect(fh);node=fh}
+  if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(lp,at);fl.Q.value=q;node.connect(fl);node=fl}
+  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.setValueAtTime(clamp(pan,-1,1),at);node.connect(p);p.connect(gn)}else node.connect(gn);
+  gn.connect(dest);if(rev>0&&(dest===musicG?musicRevG:sfxRevG)){const rg=AC.createGain();rg.gain.value=rev;gn.connect(rg);rg.connect(dest===musicG?musicRevG:sfxRevG)}
+  os.start(at);os.stop(at+t+0.03)}
+function noise(o){if(!AC)return;const{t=0.1,v=0.2,f=2000,type='lowpass',q=0.8,at=AC.currentTime,pan=0,dest=sfxG,rev=0}=o;const s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=AC.createGain();
+  gn.gain.setValueAtTime(Math.max(0.0002,v),at);gn.gain.exponentialRampToValueAtTime(0.0001,at+t);s.connect(fl);
+  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.setValueAtTime(clamp(pan,-1,1),at);fl.connect(p);p.connect(gn)}else fl.connect(gn);
+  gn.connect(dest);if(rev>0&&(dest===musicG?musicRevG:sfxRevG)){const rg=AC.createGain();rg.gain.value=rev;gn.connect(rg);rg.connect(dest===musicG?musicRevG:sfxRevG)}
+  s.start(at,Math.random()*0.5);s.stop(at+t+0.03)}
 const SFX={
-  blast(){noise({t:0.14,v:0.35,f:900,type:'highpass'});tone({f:900,f2:110,t:0.16,v:0.18});tone({f:220,f2:60,type:'sine',t:0.14,v:0.4})},
-  hit(){tone({f:240,f2:90,type:'triangle',t:0.12,v:0.35})},
-  fix(){const t=AC?AC.currentTime:0;['C5','E5','G5','C6'].forEach((n,i)=>tone({f:fq(n),type:'square',t:0.16,v:0.14,at:t+i*0.07,lp:3000}));noise({t:0.3,v:0.12,f:6000,type:'highpass',at:t+0.28})},
-  pop(){tone({f:500,f2:1500,type:'sine',t:0.09,v:0.3})},
+  blast(){const t=AC?AC.currentTime:0;noise({t:0.15,v:0.28,f:1400,type:'bandpass',q:1.4,at:t,rev:0.35});tone({f:1150,f2:140,type:'sawtooth',t:0.15,v:0.16,lp:3400,at:t,rev:0.3});tone({f:760,f2:190,type:'triangle',t:0.12,v:0.2,at:t+0.01});tone({f:190,f2:48,type:'sine',t:0.16,v:0.45,at:t})},
+  hit(step=1){const t=AC?AC.currentTime:0,base=step>1?360:250;tone({f:base,f2:base*0.48,type:'triangle',t:0.12,v:0.34,at:t});tone({f:base*2,f2:base*2.4,type:'sine',t:0.08,v:0.14,at:t+0.015,rev:0.3})},
+  fix(){const t=AC?AC.currentTime:0;['C5','E5','G5','C6'].forEach((n,i)=>{const f=fq(n),p=(i-1.5)*0.25;tone({f,type:'sawtooth',t:0.22,v:0.12,at:t+i*0.065,lp:3600,pan:p,rev:0.55});tone({f:f*2,type:'triangle',t:0.18,v:0.08,at:t+i*0.065,pan:-p,rev:0.55})});noise({t:0.28,v:0.1,f:6500,type:'highpass',at:t+0.25,rev:0.5})},
+  streak(){const t=AC?AC.currentTime:0;['E5','G5','B5','E6'].forEach((n,i)=>tone({f:fq(n),type:'triangle',t:0.16,v:0.16,at:t+i*0.055,pan:(i-1.5)*0.3,rev:0.5}))},
+  pop(pan=0){const t=AC?AC.currentTime:0;tone({f:480,f2:1680,type:'sine',t:0.1,v:0.28,pan,at:t,rev:0.25});noise({t:0.06,v:0.14,f:2600,type:'bandpass',pan,at:t+0.02})},
   compass(i){const t=AC?AC.currentTime:0,F=[1047,932,831,740,659,587,523,494],card=i%2===0;tone({f:F[i],type:card?'sine':'triangle',t:card?0.16:0.06,v:card?0.32:0.18,at:t});if(i===0)tone({f:F[0],type:'sine',t:0.12,v:0.32,at:t+0.17})},
   tick(){noise({t:0.02,v:0.05,f:3500,type:'highpass'})},
   warn(){const t=AC?AC.currentTime:0;tone({f:220,type:'square',t:0.07,v:0.16,lp:900,at:t});tone({f:220,type:'square',t:0.07,v:0.16,lp:900,at:t+0.1})},
   alert(){const t=AC?AC.currentTime:0;tone({f:880,type:'square',t:0.09,v:0.16,lp:2500,at:t});tone({f:1320,type:'square',t:0.12,v:0.16,lp:2500,at:t+0.11})},
-  dmg(){tone({f:130,f2:70,type:'sawtooth',t:0.28,v:0.25,lp:900})},
-  bump(){tone({f:95,f2:60,type:'sine',t:0.08,v:0.35})},
+  dmg(pan=0){tone({f:140,f2:58,type:'sawtooth',t:0.28,v:0.26,lp:850,pan})},
+  bump(){tone({f:95,f2:55,type:'sine',t:0.09,v:0.35})},
   ping(pan,f,v,dbl){tone({f,type:'sine',t:0.12,v,pan});if(dbl)tone({f,type:'sine',t:0.1,v,pan,at:AC.currentTime+0.11})}
 };
-/* music */
+/* studio multi-voice synthwave anthem & Lyria 3 playback */
 function fq(n){const m=/^([A-G])(#?)(\d)$/.exec(n);const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(12*(+m[3]+1)+s-69)/12)}
 const MEL={A:[['E5','E5','G5','E5','D5','C5','D5','E5'],['F5','F5','A5','F5','E5','D5','C5','D5'],['E5','E5','A5','G5','E5','C5','D5','E5'],['D5','D5','G5','B4','D5','-','G5','-']],
   B:[['C6','-','C6','-','B5','A5','G5','-'],['A5','-','A5','-','G5','F5','E5','-'],['E5','G5','A5','C6','B5','A5','G5','E5'],['G5','-','B5','-','D6','-','-','-']]};
-const CH=[['C3','C4','E4','G4'],['F2','F3','A3','C4'],['A2','A3','C4','E4'],['G2','G3','B3','D4']];
-const LYR=["Rollin' into town with a ramp and a plan!","Fixin' every entrance so that everybody can!","Everybody in! (Heck yes!)","Open up the doors and let the whole world win!","Captions on the screen and the contrast cranked high!","Focus rings a-glowin' like the stars in the sky!","Everybody in! (Heck yes!)","Build it for us all, that's how the good guys win!"];
+const CH=[['C2','C4','E4','G4','B4'],['F2','F3','A3','C4','E4'],['A2','A3','C4','E4','G4'],['G2','G3','B3','D4','F4']];
 const BPM=138,STEP=60/BPM/4;
-let mStep=0,mNext=0,mTimer=null,anthemMode=false,onLyric=null;
+let mStep=0,mNext=0,mTimer=null;
 function playStep(s,at){
-  const bar=Math.floor(s/16),st=s%16,sec=Math.floor(bar/4)%2,ch=CH[bar%4],chorus=sec===1;
-  if(st===0||st===8||(st===6&&!chorus)||(chorus&&st===10))tone({f:150,f2:45,type:'sine',t:0.16,v:0.7,at,dest:musicG});
-  if(st===4||st===12){noise({t:0.13,v:0.32,f:1400,type:'highpass',at,dest:musicG});tone({f:190,type:'triangle',t:0.06,v:0.2,at,dest:musicG})}
-  if(st%2===0)noise({t:0.03,v:chorus?0.1:0.07,f:7500,type:'highpass',at,dest:musicG});
-  if(st%2===0){const r=fq(ch[0])*(st%4===2?2:1);tone({f:r,type:'triangle',t:STEP*1.8,v:0.32,at,dest:musicG,lp:700});tone({f:r,type:'square',t:STEP*1.6,v:0.06,at,dest:musicG,lp:500})}
-  const root=fq(ch[1]),pw=[root,root*1.5,root*2];
-  if(chorus){if(st===0||st===8)pw.forEach(f=>tone({f,type:'sawtooth',t:STEP*7.5,v:0.05,at,dest:musicG,lp:1700,a:0.01}))}
-  else if(st%4===2)pw.forEach(f=>tone({f,type:'sawtooth',t:STEP*1.4,v:0.05,at,dest:musicG,lp:1600}));
-  if(st%2===0){const ln=MEL[chorus?'B':'A'][bar%4],i=st/2,n=ln[i];if(n!=='-'){let d=1;while(ln[i+d]==='-')d++;const f=fq(n);tone({f,type:'square',t:STEP*2*d*0.95,v:0.08,at,dest:musicG,lp:3200,a:0.01});tone({f:f*1.003,type:'triangle',t:STEP*2*d*0.95,v:0.06,at,dest:musicG})}}
-  if(onLyric&&st===0&&bar%2===0){const li=Math.floor(bar/2)%8,ms=Math.max(0,(at-AC.currentTime)*1000);setTimeout(()=>onLyric&&onLyric(li),ms)}
-  if(anthemMode&&S.voice&&st===0&&(bar===5||bar===13)){const ms=Math.max(0,(at-AC.currentTime)*1000);setTimeout(()=>{if(anthemMode)speak('Heck yes!',1.3)},ms)}
+  const bar=Math.floor(s/16),st=s%16,sec=Math.floor(bar/4)%2,ch=CH[bar%4],chorus=sec===1,fill=bar%4===3&&st>=12;
+  // 1. Acoustic-modeled punchy kick (sub drop + beater click)
+  if(st===0||st===8||(st===6&&!chorus)||(chorus&&st===10)){
+    tone({f:162,f2:42,type:'sine',t:0.18,v:0.74,at,dest:musicG});
+    tone({f:920,f2:110,type:'triangle',t:0.022,v:0.22,at,dest:musicG});
+  }
+  // 2. Layered stereo snare + clap + 4-bar tom fill
+  if(st===4||st===12){
+    noise({t:0.15,v:0.3,f:1850,type:'bandpass',q:0.9,at,dest:musicG,rev:0.45});
+    noise({t:0.08,v:0.16,f:3400,type:'highpass',at:at+0.012,pan:0.18,dest:musicG,rev:0.5});
+    tone({f:215,f2:118,type:'triangle',t:0.075,v:0.24,at,dest:musicG});
+  }
+  if(fill){const tf=[260,220,185,150][st-12];tone({f:tf,f2:tf*0.55,type:'sine',t:0.11,v:0.34,at,pan:(st-13.5)*0.35,dest:musicG,rev:0.35})}
+  // 3. Stereo hi-hat groove (closed 16ths + open off-beat 8ths)
+  if(st%4===2)noise({t:0.085,v:chorus?0.12:0.085,f:8200,type:'highpass',at,pan:0.25,dest:musicG,rev:0.2});
+  else if(st%2===0||chorus)noise({t:0.028,v:st%2===0?0.07:0.038,f:9200,type:'highpass',at,pan:-0.2,dest:musicG});
+  // 4. Driving synthwave octave bass (sub triangle + warm filtered sawtooth)
+  if(st%2===0||chorus&&st%4===3){
+    const oct=(st%4===2)?2:1,r=fq(ch[0])*oct;
+    tone({f:r,type:'triangle',t:STEP*1.85,v:0.34,at,dest:musicG,lp:850});
+    tone({f:r,type:'sawtooth',t:STEP*1.55,v:0.13,at,dest:musicG,lp:chorus?1350:950,q:2.2});
+  }
+  // 5. Lush stereo detuned supersaw chords
+  const chordNotes=[fq(ch[1]),fq(ch[2]),fq(ch[3]),fq(ch[4])];
+  if(chorus){
+    if(st===0||st===8){chordNotes.forEach((f,idx)=>{[-9,9].forEach((dt,k)=>tone({f,detune:dt,type:'sawtooth',t:STEP*7.6,v:0.042,at,pan:(k?0.52:-0.52)*(idx%2?1:0.7),dest:musicG,lp:2400,a:0.018,rev:0.6}))})}
+  }else if(st%4===2){
+    chordNotes.slice(0,3).forEach((f,idx)=>tone({f,detune:(idx-1)*7,type:'sawtooth',t:STEP*1.5,v:0.048,at,pan:(idx-1)*0.45,dest:musicG,lp:1900,a:0.008,rev:0.45}));
+  }
+  // 6. Sparkling stereo 16th-note arpeggiator
+  const arpF=chordNotes[(st+(bar%2)*2)%4]*(chorus?2:1);
+  if(chorus||st%2===1)tone({f:arpF,type:'triangle',t:STEP*1.3,v:chorus?0.055:0.032,at,pan:Math.sin(s*0.9)*0.65,dest:musicG,lp:3800,rev:0.55});
+  // 7. Expressive dual-oscillator lead melody
+  if(st%2===0){const ln=MEL[chorus?'B':'A'][bar%4],i=st/2,n=ln[i];if(n!=='-'){let d=1;while(ln[i+d]==='-')d++;const f=fq(n),dur=STEP*2*d*0.94;
+    tone({f,detune:-5,type:'sawtooth',t:dur,v:0.075,at,pan:-0.18,dest:musicG,lp:3600,q:1.6,a:0.012,rev:0.5});
+    tone({f,detune:6,type:'square',t:dur,v:0.055,at,pan:0.18,dest:musicG,lp:3100,a:0.012,rev:0.5});
+    tone({f:f*2,type:'triangle',t:dur*0.8,v:0.035,at,dest:musicG,rev:0.6})}}
 }
-function musicStart(fromTop){audio();if(!AC)return;if(fromTop)mStep=0;mNext=AC.currentTime+0.08;clearInterval(mTimer);mTimer=setInterval(()=>{while(mNext<AC.currentTime+0.15){playStep(mStep,mNext);mNext+=STEP;mStep=(mStep+1)%256}},25)}
+function musicStart(fromTop){
+  audio();if(!AC)return;
+  if(fromTop)mStep=0;mNext=AC.currentTime+0.08;clearInterval(mTimer);
+  mTimer=setInterval(()=>{while(mNext<AC.currentTime+0.15){playStep(mStep,mNext);mNext+=STEP;mStep=(mStep+1)%256}},25);
+}
 function musicStop(){clearInterval(mTimer);mTimer=null}
 
 /* ---------- voice & captions ---------- */
@@ -633,7 +1014,7 @@ function hCone(t,d,rel){const cone=S.aim?Math.max(0.17,Math.atan(0.5/d)):Math.at
 function inCone(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);if(d>18)return false;const rel=Math.abs(angDiff(Math.atan2(dy,dx),P.a));return hCone(t,d,rel)&&vNeed(t,d)===0&&seen(t)}
 function seen(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy)||1,ox=-dy/d*0.3,oy=dx/d*0.3;return los(P.x,P.y,t.x,t.y)||los(P.x,P.y,t.x+ox,t.y+oy)||los(P.x,P.y,t.x-ox,t.y-oy)}
 function describe(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.round(Math.hypot(dx,dy)),rel=angDiff(Math.atan2(dy,dx),P.a);const ins=seen(t),vn=ins?vNeed(t,Math.max(1,Math.hypot(dx,dy))):0;
-  return `${t.type.name}, ${d} steps away at ${clockOf(rel)} o'clock${ins?', in sight':', behind a building'}${vn>0?', look up':vn<0?', look down':''}`}
+  return `${t.type.name}, ${d} steps away at ${clockOf(rel)} o'clock${ins?', in sight':(isIndoor()?', around a wall':', behind a building')}${vn>0?', look up':vn<0?', look down':''}`}
 function scan(){if(wave){const w=nearestWave();if(w){const k=popups.filter(p=>p.wave).length;info(`Nearest overlay widget: ${describe(w)}. ${k} left.`);return}}const r=findRoute(),t=r?r.t:nearest();if(!t){info('No barriers left. The city is all yours.');return}const n=left(),rs=r&&r.path.length&&!(seen(t)&&Math.hypot(t.x-P.x,t.y-P.y)<15)?routeSay(r):null;mono.key='';mono.t=t;mono.last=playTime;info(`Nearest: ${describe(t)}.${rs?' Route: '+rs.t+'.':''} ${n} ${n===1?'barrier':'barriers'} left.`)}
 function status(){const n=left();info(`Fixed ${targets.length-n} of ${targets.length}. Time ${fmtSay(playTime)}. Patience ${Math.round(P.hp)}. Facing ${heading()} on ${placeName(P.x,P.y)}.`)}
 
@@ -644,7 +1025,7 @@ function thought(t){const el=$('think');el.textContent='Ally thinks: '+t;el.clas
 function think(t,lv){lv=lv===true?2:lv||0;if(lv===1&&playTime-mono.last<0.9)return false;if(lv===0&&(playTime-mono.last<2.4||playTime-lastSayT<1.6))return false;mono.last=playTime;thought(t);return true}
 const stepsW=n=>n+(n===1?' step':' steps');
 function relCat(rel){const a=Math.abs(rel);if(a<0.4)return'ahead';if(a>2.6)return'back';return(a<1.1?'bear ':'turn ')+(rel>0?'right':'left')}
-function roadOf(x,y,dx,dy){if(dy&&vRoad[x]>=0)return VN[vRoad[x]%VN.length];if(dx&&hRoad[y]>=0)return HN[hRoad[y]%HN.length];return null}
+function roadOf(x,y,dx,dy){const vn=vNames(),hn=hNames();if(dy&&vRoad[x]>=0)return vn[vRoad[x]%vn.length];if(dx&&hRoad[y]>=0)return hn[hRoad[y]%hn.length];return null}
 function routeSay(r){const p=r.path;if(!p.length)return null;let cx=r.s!=null?r.s%N:P.x|0,cy=r.s!=null?(r.s/N)|0:P.y|0;const segs=[];
   for(const w of p){const nx=w.x|0,ny=w.y|0,dx=nx-cx,dy=ny-cy;if(!dx&&!dy)continue;const l=segs[segs.length-1];if(l&&l.dx===dx&&l.dy===dy){l.n++}else segs.push({dx,dy,n:1,x:nx,y:ny});cx=nx;cy=ny}
   const s0=segs[0],c=relCat(angDiff(Math.atan2(s0.dy,s0.dx),P.a));
@@ -728,17 +1109,17 @@ function fire(){
 }
 function burst(s,n,cols){const m=S.reduced?Math.ceil(n/2):n;for(let i=0;i<m;i++)particles.push({x:s.x+(Math.random()-0.5)*0.4,y:s.y+(Math.random()-0.5)*0.4,z:zc(s),vx:(Math.random()-0.5)*2.4,vy:(Math.random()-0.5)*2.4,vz:1+Math.random()*2.5,c:pick(cols),l:0.9+Math.random()*0.6})}
 function hit(s){
-  hits++;
-  if(s.kind==='popup'){popups=popups.filter(p=>p!==s);sprites=sprites.filter(p=>p!==s);closed++;SFX.pop();burst(s,14,s.wave?['#1f6feb','#ffd400','#fff']:['#ff2e88','#fff']);
+  hits++;const pan=clamp(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a)/(PI/2),-1,1);
+  if(s.kind==='popup'){popups=popups.filter(p=>p!==s);sprites=sprites.filter(p=>p!==s);closed++;SFX.pop(pan);burst(s,14,s.wave?['#1f6feb','#ffd400','#fff']:['#ff2e88','#fff']);
     if(s.wave&&wave){const k=popups.filter(p=>p.wave).length;if(!k)endWave();else quip(pick(Q.wave),`${k} overlay ${k===1?'widget':'widgets'} left.`);return}
     if(Math.random()<0.6)quip(pick(Q.pop));return}
-  s.hp--;SFX.hit();burst(s,8,['#ffd400','#fff']);
+  s.hp--;s.flash=0.22;SFX.hit(3-s.hp);burst(s,8,['#ffd400','#fff']);
   if(s.hp>0){if(!s.said){s.said=true;quip(pick(s.type.q))}return}
   if(S.mode==='hard'&&QUIZ[s.type.k]){s.hp=1;askQuiz(s);return}
   fixTarget(s,pick(Q.fix));
 }
 function fixTarget(s,line){
-  s.fixed=true;s.shield=false;s.hp=0;s.img=s.imgs[1];SFX.fix();burst(s,30,['#34e0a1','#ffd400','#ff2e88','#1f6feb','#fff']);
+  s.fixed=true;s.shield=false;s.hp=0;s.flash=0;s.img=s.imgs[1];streak++;if(streak>bestStreak)bestStreak=streak;SFX.fix();if(streak>=5&&streak%5===0)setTimeout(()=>SFX.streak(),260);burst(s,30,['#34e0a1','#ffd400','#ff2e88','#1f6feb','#fff']);
   const n=left();quip(line,`Fixed: ${s.type.name} is now a ${s.type.fixed}. ${n?n+(n===1?' barrier':' barriers')+' left.':''}`);
   if(!n)setTimeout(win,1400);
 }
@@ -751,27 +1132,27 @@ function askQuiz(s){const qz=pickQuiz(s.type.k,s.type.cat);
   const opts=qz.a.map((t,i)=>({t,ok:i===0}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
   quiz={s,qz,opts,answered:false,right:false};state='quiz';ap=null;setAP();turnTo=null;lockOn=null;clearKeys();unlockMouse();
   $('quizWhat').textContent=s.type.name;$('quizQ').textContent=qz.q;$('quizRes').textContent='';$('quizGo').hidden=true;
-  const box=$('quizOpts');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent=`${i+1}. ${o.t}`;b.onclick=()=>{if(quizArmed)answerQuiz(i)};box.append(b)});
-  quizReady=false;quizArmed=false;speak(qz.q);$('quizDlg').showModal();$('quizQ').focus();
-  clearTimeout(quizTimer);quizTimer=setTimeout(()=>{if(!quiz||quiz.answered)return;quizReady=true;[...box.children].forEach(b=>b.disabled=false);const f=box.querySelector('button');if(f&&document.activeElement===$('quizQ'))f.focus()},900)}
+  const box=$('quizOpts');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-disabled','true');b.textContent=`${i+1}. ${o.t}`;b.onclick=()=>{if(quizReady&&quizArmed)answerQuiz(i)};box.append(b)});
+  quizReady=false;quizArmed=false;speak(qz.q);$('quizDlg').showModal();const firstBtn=box.querySelector('button');if(firstBtn)firstBtn.focus();
+  clearTimeout(quizTimer);quizTimer=setTimeout(()=>{if(!quiz||quiz.answered)return;quizReady=true;[...box.children].forEach(b=>b.removeAttribute('aria-disabled'))},900)}
 let quizReady=false,quizArmed=false,quizTimer=0;
 /* a click or key only counts if it started after the answers unlocked */
 ['pointerdown','keydown'].forEach(ev=>$('quizDlg').addEventListener(ev,e=>{if(e.repeat)return;quizArmed=quizReady}));
-function answerQuiz(i){if(!quiz||quiz.answered)return;const o=quiz.opts[i];if(!o)return;quiz.answered=true;quiz.right=o.ok;const right=quiz.opts.find(x=>x.ok);
-  [...$('quizOpts').children].forEach((b,j)=>{b.disabled=true;if(quiz.opts[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+function answerQuiz(i){if(!quiz||quiz.answered||!quizReady)return;const o=quiz.opts[i];if(!o)return;quiz.answered=true;quiz.right=o.ok;const right=quiz.opts.find(x=>x.ok);
+  [...$('quizOpts').children].forEach((b,j)=>{b.setAttribute('aria-disabled','true');if(quiz.opts[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('no')});
   $('quizRes').textContent=o.ok?`Correct! ${quiz.qz.why}`:`Not quite. The answer is: ${right.t}. ${quiz.qz.why} The barrier is calling in backup.`;
   if(o.ok)SFX.fix();else SFX.dmg();speak(o.ok?'Correct!':'Not quite.');
-  quizReady=false;quizArmed=false;const go=$('quizGo');go.hidden=false;go.disabled=true;$('quizRes').focus();clearTimeout(quizTimer);quizTimer=setTimeout(()=>{quizReady=true;go.disabled=false;if(document.activeElement===$('quizRes'))go.focus()},500)}
+  quizReady=false;quizArmed=false;const go=$('quizGo');go.hidden=false;go.setAttribute('aria-disabled','true');go.focus();clearTimeout(quizTimer);quizTimer=setTimeout(()=>{quizReady=true;go.removeAttribute('aria-disabled')},500)}
 function closeQuiz(){if(!quiz)return;const q=quiz;quiz=null;state='play';last=performance.now();if(document.activeElement)cv.focus();
   if(!q.answered){q.s.hp=1;info(`Question skipped. Blast the ${q.s.type.name} again when you're ready.`);return}
-  if(q.right){quizRight++;fixTarget(q.s,pick(Q.right))}else{quizWrong++;startWave(q.s)}}
+  if(q.right){quizRight++;fixTarget(q.s,pick(Q.right))}else{quizWrong++;streak=0;startWave(q.s)}}
 function startWave(s){s.shield=true;s.hp=2;ap=null;setAP();const n=S.speed==='slow'?3:4;let made=0;
   for(let i=0;i<120&&made<n;i++){const a=Math.random()*TAU,r=3+Math.random()*3.5,x=Math.floor(P.x+Math.cos(a)*r)+0.5,y=Math.floor(P.y+Math.sin(a)*r)+0.5;if(x<1||y<1||x>=N-1||y>=N-1)continue;const c=(y|0)*N+(x|0);if(map[c]||!reach[c]||blockedCells.has(c))continue;if(popups.some(p=>Math.hypot(p.x-x,p.y-y)<0.9))continue;
     const z0=0.4+Math.random()*1.2;const p={kind:'popup',wave:true,type:{name:'Overlay widget'},img:IMG.overlay,x,y,h:0.8,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:1.5};popups.push(p);sprites.push(p);made++}
   wave={s};if(S.sr)SFX.alert();quip(pick(Q.backlash),`${S.sr?'Overlay appears! ':''}${made} overlay widgets are coming for you. Blast them all to get another shot at the ${s.type.name}. Press B to aim at the nearest one.`);
   if(!made)endWave()}
 function endWave(){if(!wave)return;const s=wave.s;wave=null;s.shield=false;quip(pick(Q.waveDone),`You fought your way out. The ${s.type.name} is ready for another try, with a new question.`)}
-function hurt(v){P.hp-=v;dmgT=1;lastDmg=playTime;SFX.dmg();if(P.hp<=0){P.hp=100;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;ap=null;setAP();for(const p of popups)sprites=sprites.filter(s=>s!==p);popups=[];if(wave){wave.s.shield=false;wave=null}quip('Deep breath. Back to Inclusion Plaza.');lowSaid=false;return}
+function hurt(v,src){P.hp-=v;streak=0;dmgT=1;lastDmg=playTime;const rel=src?angDiff(Math.atan2(src.y-P.y,src.x-P.x),P.a):0;dmgDir=rel;SFX.dmg(clamp(rel/(PI/2),-1,1));if(P.hp<=0){P.hp=100;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;ap=null;setAP();for(const p of popups)sprites=sprites.filter(s=>s!==p);popups=[];if(wave){wave.s.shield=false;wave=null}quip('Deep breath. Back to Inclusion Plaza.');lowSaid=false;return}
   if(P.hp<30&&!lowSaid){lowSaid=true;quip(Q.low)}else if(Math.random()<0.4)quip(pick(Q.dmg))}
 function spawnPopup(){for(let i=0;i<40;i++){const x=1+Math.floor(Math.random()*(N-2))+0.5,y=1+Math.floor(Math.random()*(N-2))+0.5;const d=Math.hypot(x-P.x,y-P.y);if(d<7||d>13||cell(x,y)||blockedCells.has((y|0)*N+(x|0)))continue;
   if(!reach[(y|0)*N+(x|0)])continue;const z0=0.3+Math.random()*1.6;const p={kind:'popup',type:{name:'Pop-up overlay'},img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:0};popups.push(p);sprites.push(p);popAlert(p);return}}
@@ -797,17 +1178,40 @@ function blockedBy(dx,dy){const l=Math.hypot(dx,dy)||1,ax=P.x+dx/l*0.45,ay=P.y+d
 function slide(dx,dy){const sp=Math.hypot(dx,dy);for(const k of[0.12,0.24,0.36])for(const sg of[1,-1]){
   if(dx){if(free(P.x,P.y+sg*k)&&free(P.x+dx,P.y+sg*k)){const m=Math.min(sp,k)*sg;if(free(P.x,P.y+m)){P.y+=m;return true}}}
   else if(free(P.x+sg*k,P.y)&&free(P.x+sg*k,P.y+dy)){const m=Math.min(sp,k)*sg;if(free(P.x+m,P.y)){P.x+=m;return true}}}return false}
+let padPrev=[],padF=0,padS=0,padTurn=0,padLook=0,padFire=false;
+function pollPad(dt){
+  padF=0;padS=0;padTurn=0;padLook=0;padFire=false;
+  const pads=navigator.getGamepads?navigator.getGamepads():null;if(!pads)return;
+  let gp=null;for(const p of pads)if(p&&p.connected){gp=p;break}if(!gp)return;
+  const dz=v=>Math.abs(v)<0.18?0:(v-Math.sign(v)*0.18)/0.82;
+  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),tap=i=>b(i)&&!padPrev[i];
+  if(state==='play'){
+    padS=dz(gp.axes[0]||0);padF=-dz(gp.axes[1]||0)+(b(12)?1:0)-(b(13)?1:0);
+    const dTurn=(b(15)?1:0)-(b(14)?1:0);
+    if(S.snap&&(tap(15)||tap(14)))snapReq=tap(15)?1:-1;
+    padTurn=dz(gp.axes[2]||0)+(S.snap?0:dTurn);
+    padLook=-dz(gp.axes[3]||0);
+    padFire=b(0)||b(7)||(gp.buttons[7]&&gp.buttons[7].value>0.35);
+    if(tap(2))scan();
+    if(tap(3)){if(popups.length)aimPop();else{const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}}
+    if(tap(1)||tap(10))toggleSprint();
+    if(tap(4))toggleAP();
+    if(tap(9))pause();
+  }else if(state==='paused'&&tap(9)){$('pauseDlg').close();relockMouse()}
+  padPrev=gp.buttons.map(x=>!!(x&&x.pressed));
+}
 /* ---------- update ---------- */
 function update(dt){
   playTime+=dt;cool=Math.max(0,cool-dt);dmgT=Math.max(0,dmgT-dt*1.6);recoil=Math.max(0,recoil-dt*6);bumpT-=dt;
-  let turn=(K.right?1:0)-(K.left?1:0),f=(K.fwd?1:0)-(K.back?1:0),st=(K.sr?1:0)-(K.sl?1:0);
-  if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
+  for(const t of targets)if(t.flash>0)t.flash=Math.max(0,t.flash-dt);
+  let turn=(K.right?1:0)-(K.left?1:0)+padTurn,f=(K.fwd?1:0)-(K.back?1:0)+padF,st=(K.sr?1:0)-(K.sl?1:0)+padS;
+  if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn||Math.abs(padLook)>0.05)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
   if(turn||f||st){if(ap){ap=null;setAP()}if(!(lockOn&&turnTo===lockOn))turnTo=null}
   const slow=S.speed==='slow';const manualTurn=!!(turn||snapReq||snapT!=null||Math.abs(mouseTurn)>1e-4);
   if(S.snap&&(turn||snapReq||snapT!=null)){const st=PI/4,dir=turn||snapReq;if(snapT!=null&&snapReq){const rem=angDiff(snapT,P.a);if(Math.sign(rem)===snapReq)snapT+=snapReq*st;else{snapT=null;snapTo=null}}snapReq=0;if(snapT==null&&dir){const u=(P.a+PI/2)/st;snapT=(dir>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2;const lim=Math.abs(angDiff(snapT,P.a));let bt=null,br=1e9;for(const o of sprites){if(!((o.kind==='target'&&!o.fixed&&!o.shield)||o.kind==='popup'))continue;const dd=Math.hypot(o.x-P.x,o.y-P.y);if(dd>14||!seen(o))continue;const rel=angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.a);if(Math.sign(rel)!==dir||Math.abs(rel)<0.05||Math.abs(rel)>lim-0.05)continue;if(Math.abs(rel)<br){br=Math.abs(rel);bt=o}}if(bt){snapT=P.a+dir*br;snapTo=bt}}
     if(snapT!=null){const r=rotTo(snapT,(slow?1.9:2.8)*dt);if(Math.abs(r)<1e-3){P.a=snapT;if(snapTo){const o=snapTo;snapTo=null;if(!turn){snapT=null;cmpMoved=0;info(`Lined up on the ${o.kind==='popup'?(o.wave?'overlay widget':'pop-up overlay'):o.type.name}. Blast it!`)}else{const u=(P.a+PI/2)/st;snapT=(turn>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2}}else snapT=turn?snapT+turn*st:null}}P.a+=mouseTurn}
   else{snapReq=0;snapT=null;snapTo=null;P.a+=turn*(slow?1.7:2.5)*dt+mouseTurn}mouseTurn=0;
-  const look=(K.lookup?1:0)-(K.lookdn?1:0);
+  const look=(K.lookup?1:0)-(K.lookdn?1:0)+padLook;
   if(S.aimMode==='flat'){if(look&&playTime-flatSaid>4){flatSaid=playTime;info('Up and down aim is off. Press Y to change the aim mode.')}mousePitch=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*6)}
   else if(look||mousePitch){if(look)turnTo=null;P.pitch=clamp(P.pitch+look*(slow?0.75:1.1)*dt+mousePitch,PMIN,PMAX);mousePitch=0;manualT=playTime}
   if(S.aimMode==='auto'&&!turnTo&&!ap&&playTime-manualT>1.2)autoPitch(dt);
@@ -822,11 +1226,11 @@ function update(dt){
     if(free(P.x+dx,P.y)){P.x+=dx;moved=true}else if(Math.abs(dx)>Math.abs(dy)&&slide(dx,0))moved=true;if(free(P.x,P.y+dy)){P.y+=dy;moved=true}else if(Math.abs(dy)>Math.abs(dx)&&slide(0,dy))moved=true;
     if(!moved||(!free(P.x+dx,P.y)&&!free(P.x,P.y+dy))){blockT+=dt;if(blockT>0.25&&playTime-blockSaid>3){blockSaid=playTime;info(blockedBy(dx,dy))}if(bumpT<=0){SFX.bump();bumpT=0.45;if(S.mono&&playTime-mono.last>2.4){mono.key=''}}}walk+=dt*9}
   if(S.mono&&f>0&&!turn&&snapT==null&&!ap&&!st){const ca=Math.round(P.a/(PI/2))*(PI/2),da=angDiff(ca,P.a);if(Math.abs(da)<0.26){P.a+=clamp(da,-dt*1.5,dt*1.5);if(Math.abs(Math.cos(ca))>0.5){const m=clamp((P.y|0)+0.5-P.y,-dt*1.2,dt*1.2);if(free(P.x,P.y+m))P.y+=m}else{const m=clamp((P.x|0)+0.5-P.x,-dt*1.2,dt*1.2);if(free(P.x+m,P.y))P.x+=m}}}
-  if(K.fire)fire();
+  if(K.fire||padFire)fire();
   popT-=dt;if(popT<=0){popT=(S.mode==='chill'?14:9)*(slow?1.4:1);if(popups.length<3+Math.floor((targets.length-left())/6))spawnPopup()}
   for(const p of popups){const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);p.bite-=dt;p.zb+=((d<3?0.45:p.z0)-p.zb)*Math.min(1,dt*1.5);p.z=S.reduced?p.zb:p.zb+Math.sin(tNow*3+p.ph)*0.08;
     if(d<14&&d>0.55){const sp=(slow?0.8:1.25)*(p.wave?1.45:1)*dt/d,nx=p.x+dx*sp,ny=p.y+dy*sp;if(!cell(nx,p.y))p.x=nx;if(!cell(p.x,ny))p.y=ny}
-    if(d<0.7&&p.bite<=0){p.bite=S.mode==='chill'?3:1.2;p.x-=dx/d*0.7;p.y-=dy/d*0.7;if(cell(p.x,p.y)){p.x+=dx/d*0.7;p.y+=dy/d*0.7}if(S.mode!=='chill')hurt(p.wave?10:12);else info('A pop-up is in your face. Blast it!')}}
+    if(d<0.7&&p.bite<=0){p.bite=S.mode==='chill'?3:1.2;p.x-=dx/d*0.7;p.y-=dy/d*0.7;if(cell(p.x,p.y)){p.x+=dx/d*0.7;p.y+=dy/d*0.7}if(S.mode!=='chill')hurt(p.wave?10:12,p);else info('A pop-up is in your face. Blast it!')}}
   if(playTime-lastDmg>3)P.hp=Math.min(100,P.hp+5*dt);if(P.hp>60)lowSaid=false;
   for(const q of particles){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vz-=6*dt;if(q.z<0){q.z=0;q.vz*=-0.3;q.vx*=0.6;q.vy*=0.6}}
   particles=particles.filter(q=>q.l>0);for(const b of beams)b.t-=dt;beams=beams.filter(b=>b.t>0);
@@ -838,56 +1242,224 @@ function update(dt){
 }
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmtSay=t=>{const m=Math.floor(t/60),s=Math.round((t-m*60)*10)/10;return(m?m+(m===1?' minute ':' minutes '):'')+s+' seconds'};
-function hud(){const n=left();$('fixed').textContent=`Fixed ${targets.length-n} / ${targets.length}`;if(S.timer)$('timer').textContent=fmt(playTime);$('sprintflag').style.display=sprintLock?'block':'none';const wf=$('waveflag');if(wave){const k=popups.filter(p=>p.wave).length;wf.style.display='block';wf.textContent=`Overlay widgets: ${k}`}else wf.style.display='none';const hp=Math.round(P.hp);$('patfill').style.width=hp+'%';$('patfill').style.background=hp<30?PAL.badL:hp<60?PAL.mid:PAL.goodL;
+function hud(){const n=left();$('fixed').textContent=`Fixed ${targets.length-n} / ${targets.length}`;if(S.timer)$('timer').textContent=fmt(playTime);$('sprintflag').style.display=sprintLock?'block':'none';const sf=$('streakflag');if(sf){sf.style.display=streak>=3?'block':'none';if(streak>=3)sf.textContent=`Compliance streak: ${streak}`}const wf=$('waveflag');if(wave){const k=popups.filter(p=>p.wave).length;wf.style.display='block';wf.textContent=`Overlay widgets: ${k}`}else wf.style.display='none';const hp=Math.round(P.hp);$('patfill').style.width=hp+'%';$('patfill').style.background=hp<30?PAL.badL:hp<60?PAL.mid:PAL.goodL;
   const pb=$('patbar');const r5=Math.round(hp/5)*5;if(pb.getAttribute('aria-valuenow')!=r5)pb.setAttribute('aria-valuenow',r5);
   const w=`Heading ${heading()} · ${placeName(P.x,P.y)}`;if($('where').textContent!==w)$('where').textContent=w}
 
 /* ---------- render ---------- */
-const cv=$('cv'),ctx=cv.getContext('2d'),lo=mk(320,240),lg=lo.getContext('2d');
-let LW=320,LH=240,kx=1,ky=1,zbuf=new Float32Array(LW),dpr=1;
-function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.max(240,Math.round(r.height*dpr));LH=240;LW=clamp(Math.round(LH*cv.width/cv.height),160,640);lo.width=LW;lo.height=LH;zbuf=new Float32Array(LW);kx=cv.width/LW;ky=cv.height/LH}
+const cv=$('cv'),ctx=cv.getContext('2d'),lo=mk(640,440),lg=lo.getContext('2d');
+let LW=640,LH=440,kx=1,ky=1,zbuf=new Float32Array(LW),dpr=1,indImg=null,indBuf32=null;
+const _pk8=new Uint8ClampedArray(4),_pk32=new Uint32Array(_pk8.buffer);
+const packRGB=(r,g,b)=>{_pk8[0]=r;_pk8[1]=g;_pk8[2]=b;_pk8[3]=255;return _pk32[0]};
+const NFOG=16,FOG_R=20,FOG_G=16,FOG_B=38,FOG32=packRGB(FOG_R,FOG_G,FOG_B);
+let CEIL_LUT=null,FLOOR_LUT=null;
+function buildIndoorPlanes(){
+  if(CEIL_LUT)return;
+  // 64x64 texels spanning 2.0 x 2.0 world units (32 texels per 1.0 map cell) across 3 indoor zones & 16 mip/fog levels
+  CEIL_LUT=new Uint32Array(NFOG*3*4096);
+  FLOOR_LUT=new Uint32Array(NFOG*3*4096);
+  const rawC=[new Float32Array(4096*3),new Float32Array(4096*3),new Float32Array(4096*3)];
+  const rawF=[new Float32Array(4096*3),new Float32Array(4096*3),new Float32Array(4096*3)];
+  const avgC=[[0,0,0],[0,0,0],[0,0,0]],avgF=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let z=0;z<3;z++){
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+      const i=(y*64+x)*3,lx=x&31,ly=y&31;
+      // --- CEILING ---
+      let cr,cg,cb;
+      if(z===1){
+        // Zone 1 (Grand Atrium Mall): Vaulted glass skylight panes with dark steel mullions
+        const beam=lx<2||lx>29||ly<2||ly>29,sub=(lx===15||lx===16||ly===15||ly===16);
+        if(beam){cr=36;cg=34;cb=56}
+        else if(sub){cr=58;cg=66;cb=92}
+        else{const gl=1-Math.hypot(lx-15.5,ly-15.5)/24;cr=118+gl*72;cg=168+gl*64;cb=214+gl*36}
+      }else if(z===2){
+        // Zone 2 (Office / Food Court / Library): Warm coffered ceiling with recessed square LED downlight every 2x2 cells
+        const grid=lx===0||ly===0;
+        const dx=Math.abs(x-32),dy=Math.abs(y-32),led=dx<=7&&dy<=7,frame=dx<=9&&dy<=9;
+        if(led){cr=255;cg=247;cb=220}
+        else if(frame){cr=46;cg=42;cb=66}
+        else if(grid){cr=52;cg=47;cb=74}
+        else{const gl=Math.max(0,1-Math.hypot(x-32,y-32)/28)*26;cr=74+gl;cg=68+gl;cb=98+gl*0.8}
+      }else{
+        // Zone 0 (Mall Concourses & Corridors): Acoustic ceiling tiles + rectangular recessed LED troffer every 2x2 cells
+        const grid=(lx===0||ly===0);
+        const led=(x>=22&&x<=42&&y>=14&&y<=50),frame=(x>=20&&x<=44&&y>=12&&y<=52);
+        if(led){cr=252;cg=246;cb=224}
+        else if(frame){cr=44;cg=41;cb=64}
+        else if(grid){cr=50;cg=46;cb=72}
+        else{const gl=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/28)*24;cr=68+gl;cg=64+gl;cb=92+gl*0.85}
+      }
+      rawC[z][i]=cr;rawC[z][i+1]=cg;rawC[z][i+2]=cb;
+      avgC[z][0]+=cr/4096;avgC[z][1]+=cg/4096;avgC[z][2]+=cb/4096;
+
+      // --- FLOOR ---
+      let fr,fg,fb;
+      const checker=((x>>5)+(y>>5))&1;
+      if(z===1){
+        // Zone 1 (Grand Atrium Mall): Two-tone polished lavender-cream marble tiles with skylight reflection
+        const seam=(lx===0||ly===0);
+        if(seam){fr=56;fg=50;fb=78}
+        else{fr=checker?112:96;fg=checker?104:89;fb=checker?138:122;const gl=Math.max(0,1-Math.hypot(lx-16,ly-16)/22)*14;fr+=gl;fg+=gl*1.1;fb+=gl*1.2}
+      }else if(z===2){
+        // Zone 2 (Office / Library / Food Court): Warm architectural carpet / parquet squares + soft downlight pool
+        const seam=(lx===0||ly===0);
+        fr=checker?82:75;fg=checker?72:66;fb=checker?104:96;
+        if(seam){fr-=12;fg-=12;fb-=12}
+        const pool=Math.max(0,1-Math.hypot(x-32,y-32)/24)*20;
+        fr+=pool;fg+=pool*0.95;fb+=pool*0.8;
+      }else{
+        // Zone 0 (Concourses & Hallways): Large terrazzo stone tiles + soft specular reflection under LED troffer
+        const seam=(lx===0||ly===0),subSeam=(lx===16||ly===16);
+        fr=checker?88:82;fg=checker?81:75;fb=checker?114:107;
+        if(seam){fr=54;fg=49;fb=74}else if(subSeam){fr-=7;fg-=7;fb-=7}
+        const pool=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/25)*18;
+        fr+=pool;fg+=pool*0.95;fb+=pool*0.85;
+      }
+      rawF[z][i]=fr;rawF[z][i+1]=fg;rawF[z][i+2]=fb;
+      avgF[z][0]+=fr/4096;avgF[z][1]+=fg/4096;avgF[z][2]+=fb/4096;
+    }
+  }
+  for(let f=0;f<NFOG;f++){
+    // Distance d corresponding to fog bucket f (0 .. ~22 steps)
+    const t=f/(NFOG-1),fog=Math.min(0.84,t*0.86),detail=Math.pow(1-t,1.35);
+    for(let z=0;z<3;z++){
+      const base=(f*3+z)*4096;
+      for(let p=0;p<4096;p++){
+        const i=p*3;
+        // Blend high-frequency tile detail toward zone average first (anti-aliasing mip), then blend into distance fog
+        const cr0=avgC[z][0]+(rawC[z][i]-avgC[z][0])*detail;
+        const cg0=avgC[z][1]+(rawC[z][i+1]-avgC[z][1])*detail;
+        const cb0=avgC[z][2]+(rawC[z][i+2]-avgC[z][2])*detail;
+        CEIL_LUT[base+p]=packRGB(cr0+(FOG_R-cr0)*fog,cg0+(FOG_G-cg0)*fog,cb0+(FOG_B-cb0)*fog);
+
+        const fr0=avgF[z][0]+(rawF[z][i]-avgF[z][0])*detail;
+        const fg0=avgF[z][1]+(rawF[z][i+1]-avgF[z][1])*detail;
+        const fb0=avgF[z][2]+(rawF[z][i+2]-avgF[z][2])*detail;
+        FLOOR_LUT[base+p]=packRGB(fr0+(FOG_R-fr0)*fog,fg0+(FOG_G-fg0)*fog,fb0+(FOG_B-fb0)*fog);
+      }
+    }
+  }
+}
+function drawIndoorPlanes(W,H,half,dirX,dirY,plX,plY){
+  buildIndoorPlanes();
+  if(!indImg||indImg.width!==W||indImg.height!==H){indImg=lg.createImageData(W,H);indBuf32=new Uint32Array(indImg.data.buffer)}
+  const rx0=dirX-plX,ry0=dirY-plY,drx=(2*plX)/W,dry=(2*plY)/W,FP=2097152; // 32 texels/unit * 65536 (1 << 21)
+  for(let y=0;y<H;y++){
+    const row=y*W,dy=y-half;
+    if(dy>-1.2&&dy<1.2){indBuf32.fill(FOG32,row,row+W);continue}
+    const isFloor=dy>0,dist=isFloor?(0.5*H)/dy:H/(-dy);
+    if(dist>24){indBuf32.fill(FOG32,row,row+W);continue}
+    const fi=Math.min(NFOG-1,(dist/22*(NFOG-1))|0),lut=isFloor?FLOOR_LUT:CEIL_LUT,fBase=fi*3*4096;
+    let ux=((P.x+dist*rx0)*FP)|0,uy=((P.y+dist*ry0)*FP)|0;
+    const dux=(dist*drx*FP)|0,duy=(dist*dry*FP)|0;
+    for(let x=0;x<W;x++){
+      const cx=ux>>>21,cy=uy>>>21,z=(cx<N&&cy<N)?zoneGrid[cy*N+cx]:0;
+      indBuf32[row+x]=lut[fBase+z*4096+(((uy>>>10)&0xFC0)|((ux>>>16)&63))];
+      ux=(ux+dux)|0;uy=(uy+duy)|0;
+    }
+  }
+  lg.putImageData(indImg,0,0);
+}
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.max(240,Math.round(r.height*dpr));LH=440;LW=clamp(Math.round(LH*cv.width/cv.height),260,880);lo.width=LW;lo.height=LH;zbuf=new Float32Array(LW);kx=cv.width/LW;ky=cv.height/LH;indImg=null}
 addEventListener('resize',resize);
+const hitPerp=new Float32Array(16),hitTop=new Float32Array(16),hitBot=new Float32Array(16),hitWh=new Float32Array(16),hitT=new Uint8Array(16),hitSide=new Uint8Array(16);
 function render(){
-  const W=LW,H=LH,g=lg,dirX=Math.cos(P.a),dirY=Math.sin(P.a),plX=-dirY*0.66,plY=dirX*0.66;
-  const bob=(!S.reduced&&state==='play'&&(K.fwd||K.back||ap))?Math.sin(walk)*2.2:0,half=H/2+bob+P.pitch*H;
-  let gr=g.createLinearGradient(0,0,0,half);gr.addColorStop(0,LOOK.sky[0]);gr.addColorStop(0.6,LOOK.sky[1]);gr.addColorStop(1,LOOK.sky[2]);g.fillStyle=gr;g.fillRect(0,0,W,half+1);
-  const sa=angDiff(-0.35,P.a);if(Math.abs(sa)<0.9){const sx=W/2+Math.tan(sa)/0.66*W/2;g.fillStyle=LOOK.sun;g.beginPath();g.arc(sx,half-34,LOOK.name==='night'?12:18,0,TAU);g.fill()}
-  const sw=1200*66.8/360,off=((P.a/TAU)%1+1)%1*1200-sw/2;const sh=H*0.32;
-  for(const o of[off,off-1200,off+1200]){if(o+sw<0||o>1200)continue;const a0=Math.max(0,o),a1=Math.min(1200,o+sw);g.drawImage(sky,a0,0,a1-a0,120,(a0-o)/sw*W,half-sh,(a1-a0)/sw*W,sh)}
-  gr=g.createLinearGradient(0,half,0,H);gr.addColorStop(0,LOOK.gnd[0]);gr.addColorStop(1,LOOK.gnd[1]);g.fillStyle=gr;g.fillRect(0,half,W,H-half);
+  const W=LW,H=LH,g=lg,dirX=Math.cos(P.a),dirY=Math.sin(P.a),plX=-dirY*0.66,plY=dirX*0.66,ind=isIndoor();
+  const bob=(!S.reduced&&state==='play'&&(K.fwd||K.back||ap))?Math.sin(walk)*3.6:0,half=H/2+bob+P.pitch*H;
+  if(ind){
+    drawIndoorPlanes(W,H,half,dirX,dirY,plX,plY);
+  }else{
+    let gr=g.createLinearGradient(0,0,0,Math.max(1,half));gr.addColorStop(0,LOOK.sky[0]);gr.addColorStop(0.6,LOOK.sky[1]);gr.addColorStop(1,LOOK.sky[2]);g.fillStyle=gr;g.fillRect(0,0,W,Math.max(0,half+2));
+    if(HD.sky&&HD.sky.naturalWidth){
+      g.save();g.imageSmoothingEnabled=true;
+      const IW=HD.sky.naturalWidth,IH=HD.sky.naturalHeight,span=IW*(66.8/180),off=(((P.a/PI)%1)+1)%1*IW-span/2,sh=H*0.86,sy=half-sh+sh*0.03;
+      for(const o of[off,off-IW,off+IW]){if(o+span<0||o>IW)continue;const a0=Math.max(0,o),a1=Math.min(IW,o+span),dx=(a0-o)/span*W,dw=(a1-a0)/span*W;
+        if(sy>0)g.drawImage(HD.sky,a0,0,a1-a0,3,dx,0,dw,sy+2);
+        g.drawImage(HD.sky,a0,0,a1-a0,IH,dx,sy,dw,sh)}
+      if(LOOK.name!=='sunset'){g.globalAlpha=LOOK.name==='night'?0.52:0.3;g.fillStyle=LOOK.sky[0];g.fillRect(0,0,W,Math.max(0,half+2))}
+      g.restore();
+    }else{
+      const sa=angDiff(-0.35,P.a);if(Math.abs(sa)<0.9){const sx=W/2+Math.tan(sa)/0.66*W/2;g.fillStyle=LOOK.sun;g.beginPath();g.arc(sx,half-58,LOOK.name==='night'?20:30,0,TAU);g.fill()}
+      const sw=1200*66.8/360,off=((P.a/TAU)%1+1)%1*1200-sw/2;const sh=H*0.32;
+      for(const o of[off,off-1200,off+1200]){if(o+sw<0||o>1200)continue;const a0=Math.max(0,o),a1=Math.min(1200,o+sw);g.drawImage(sky,a0,0,a1-a0,120,(a0-o)/sw*W,half-sh,(a1-a0)/sw*W,sh)}
+    }
+    gr=g.createLinearGradient(0,half,0,H);gr.addColorStop(0,LOOK.gnd[0]);gr.addColorStop(0.25,LOOK.gnd[1]);gr.addColorStop(1,'#181528');g.fillStyle=gr;g.fillRect(0,half,W,H-half);
+  }
   for(let x=0;x<W;x++){
     const cam=2*x/W-1,rx=dirX+plX*cam,ry=dirY+plY*cam;let mx=P.x|0,my=P.y|0;const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);let stx,sty,sdx,sdy,side=0,t=0;
     if(rx<0){stx=-1;sdx=(P.x-mx)*ddx}else{stx=1;sdx=(mx+1-P.x)*ddx}if(ry<0){sty=-1;sdy=(P.y-my)*ddy}else{sty=1;sdy=(my+1-P.y)*ddy}
-    for(let i=0;i<200;i++){if(sdx<sdy){sdx+=ddx;mx+=stx;side=0}else{sdy+=ddy;my+=sty;side=1}t=cell(mx,my);if(t)break}
-    const perp=Math.max(0.05,side===0?sdx-ddx:sdy-ddy);zbuf[x]=perp;
-    const unit=H/perp,wh=t===9?1:(hmap[my*N+mx]||2),bot=half+unit/2,top=bot-unit*wh;
-    let wx=side===0?P.y+perp*ry:P.x+perp*rx;wx-=Math.floor(wx);let tx=Math.floor(wx*64);if(side===0&&rx>0)tx=63-tx;if(side===1&&ry<0)tx=63-tx;
-    const tex=TEX[t]||TEX[1],tsh=Math.min(tex.height,64*wh);g.drawImage(tex,tx,tex.height-tsh,1,tsh,x,top,1,bot-top);
-    const fog=Math.min(0.78,perp/24)+(side?0.14:0);if(fog>0.02){g.fillStyle=`rgba(46,22,74,${fog})`;g.fillRect(x,top,1,bot-top)}
+    let nHits=0,minTop=1e9,maxWh=0;
+    for(let i=0;i<200;i++){
+      if(sdx<sdy){sdx+=ddx;mx+=stx;side=0}else{sdy+=ddy;my+=sty;side=1}
+      t=cell(mx,my);if(!t)continue;
+      const wh=ind?1.5:(t===9?1:(hmap[my*N+mx]||2));
+      if(nHits>0&&wh<=maxWh){if(t===9)break;continue}
+      const perp=Math.max(0.05,side===0?sdx-ddx:sdy-ddy);
+      if(nHits===0)zbuf[x]=perp;
+      if(wh>maxWh)maxWh=wh;
+      const unit=H/perp,bot=half+unit/2,top=bot-unit*wh;
+      if(nHits===0||top<minTop-0.25){
+        hitPerp[nHits]=perp;hitTop[nHits]=top;hitBot[nHits]=bot;hitWh[nHits]=wh;hitT[nHits]=t;hitSide[nHits]=side;
+        nHits++;minTop=top;
+      }
+      if(ind||t===9||minTop<=0||maxWh>=4||nHits>=16)break;
+    }
+    if(!nHits){zbuf[x]=1e6;continue}
+    for(let h=nHits-1;h>=0;h--){
+      const perp=hitPerp[h],top=hitTop[h],bot=hitBot[h],wh=hitWh[h],ht=hitT[h],hs=hitSide[h];
+      const unit=H/perp,fullH=bot-top,drawBot=h===0?bot:Math.min(bot,hitTop[h-1]+1.5),visH=drawBot-top;
+      if(visH<=0)continue;
+      const tex=TEX[ht]||TEX[1],tw=tex.width;
+      let wx=hs===0?P.y+perp*ry:P.x+perp*rx;wx-=Math.floor(wx);let tx=Math.floor(wx*tw);if(hs===0&&rx>0)tx=tw-1-tx;if(hs===1&&ry<0)tx=tw-1-tx;
+      const tsh=ind?tex.height:Math.min(tex.height,tw*wh),sy0=tex.height-tsh,sh=h===0?tsh:Math.max(0.01,tsh*(visH/fullH));
+      g.drawImage(tex,tx,sy0,1,sh,x,top,1,visH);
+      const cap=clamp(unit*0.04,1.2,4.5),capD=h===0?cap:Math.min(cap,visH);
+      g.fillStyle='#14102a';g.fillRect(x,top,1,capD);
+      if(h===0)g.fillRect(x,bot-cap*0.7,1,cap*0.7);
+      if(cap<visH){g.fillStyle=ind?'rgba(255,248,215,.24)':'rgba(255,232,190,.18)';g.fillRect(x,top+cap,1,Math.min(cap*0.7,visH-cap))}
+      const fog=Math.min(ind?0.7:0.76,perp/(ind?22:25))+(hs?0.12:0);if(fog>0.02){g.fillStyle=ind?`rgba(20,16,38,${fog})`:`rgba(34,16,58,${fog})`;g.fillRect(x,top,1,visH)}
+    }
   }
-  ctx.imageSmoothingEnabled=false;if(S.contrast)ctx.filter='contrast(1.35) saturate(1.25)';ctx.drawImage(lo,0,0,cv.width,cv.height);ctx.filter='none';
+  ctx.imageSmoothingEnabled=true;if(S.contrast)ctx.filter='contrast(1.35) saturate(1.25)';ctx.drawImage(lo,0,0,cv.width,cv.height);ctx.filter='none';
   const inv=1/(plX*dirY-dirX*plY),proj=[];
   for(const s of sprites){const sx=s.x-P.x,sy=s.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty>0.15)proj.push({s,tx,ty})}
   proj.sort((a,b)=>b.ty-a.ty);const labels=[];
   for(const{s,tx,ty}of proj){const img=s.img,scx=W/2*(1+tx/ty),unit=H/ty,hh=unit*s.h,ww=hh*img.width/img.height,bot=half+unit/2-unit*s.z,top=bot-hh,x0=scx-ww/2;
-    const xs=Math.max(0,Math.ceil(x0)),xe=Math.min(W-1,Math.floor(x0+ww));let vis=false;const cw=img.width/ww;
-    for(let x=xs;x<=xe;x++){if(ty>=zbuf[x])continue;vis=true;ctx.drawImage(img,Math.min(img.width-1,(x-x0)*cw),0,Math.max(1,cw),img.height,x*kx,top*ky,kx+0.7,hh*ky)}
+    const xs=Math.max(0,Math.ceil(x0)),xe=Math.min(W-1,Math.floor(x0+ww));let vis=false,vx0=W,vx1=-1;const cw=img.width/ww;
+    for(let x=xs;x<=xe;x++){if(ty>=zbuf[x])continue;vis=true;if(x<vx0)vx0=x;if(x>vx1)vx1=x;ctx.drawImage(img,Math.min(img.width-1,(x-x0)*cw),0,Math.max(1,cw),img.height,x*kx,top*ky,kx+0.7,hh*ky)}
+    if(vis&&s.flash>0&&!S.reduced){ctx.save();ctx.globalAlpha=Math.min(0.45,s.flash*1.8);ctx.fillStyle=PAL.lock;ctx.fillRect(vx0*kx,top*ky,(vx1-vx0+1)*kx,hh*ky);ctx.restore()}
     if(vis&&s.kind==='target'&&ty<(S.contrast?14:10))labels.push({s,x:scx*kx,y:top*ky,ty})}
   for(const q of particles){const sx=q.x-P.x,sy=q.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty<0.2)continue;const x=Math.round(W/2*(1+tx/ty));if(x<0||x>=W||ty>=zbuf[x])continue;const unit=H/ty,y=half+unit/2-unit*q.z,sz=Math.max(2,unit*0.05*kx);ctx.fillStyle=q.c;ctx.fillRect(x*kx-sz/2,y*ky-sz/2,sz,sz)}
   const fs=Math.round(13*dpr*(S.contrast?1.2:1)*(S.big?1.35:1));ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const L of labels){const t=L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
+  for(const L of labels){const t=L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
   if(state==='title')return;
   const CW=cv.width,CH=cv.height,u=CH/600;
-  const sway=S.reduced?0:Math.sin(walk*0.5)*6*u*((K.fwd||K.back||ap)?1:0),rk=S.reduced?0:recoil*18*u;
+  const sway=S.reduced?0:Math.sin(walk*0.5)*7*u*((K.fwd||K.back||ap)?1:0),rk=S.reduced?0:recoil*20*u;
+  const hasHDGun=!!(HD.gun&&HD.gun.naturalWidth);
+  const gw=310*u,gh=hasHDGun?gw*(HD.gun.naturalHeight/HD.gun.naturalWidth):0;
+  const gx=CW-gw+16*u+sway,gy=CH-gh+16*u+rk;
   const mx=CW/2+90*u+sway,my=CH-70*u+rk;
+  const bx0=hasHDGun?gx+gw*0.08:mx-40*u,by0=hasHDGun?gy+gh*0.11:my-120*u;
   for(const b of beams){let ex=CW/2,ey=CH/2;if(b.s){const sx=b.s.x-P.x,sy=b.s.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty>0.15){const unit=H/ty;ex=W/2*(1+tx/ty)*kx;ey=(half+unit/2-unit*zc(b.s))*ky}}
-    const al=b.t/0.14;ctx.lineCap='round';ctx.strokeStyle=`rgba(255,212,0,${0.45*al})`;ctx.lineWidth=16*u;ctx.beginPath();ctx.moveTo(mx-40*u,my-120*u);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle=`rgba(255,255,255,${al})`;ctx.lineWidth=5*u;ctx.stroke();ctx.fillStyle=`rgba(52,224,161,${al})`;ctx.beginPath();ctx.arc(ex,ey,12*u,0,TAU);ctx.fill()}
-  drawGun(mx,my,u);
-  const lock=sprites.some(s=>((s.kind==='target'&&!s.fixed)||s.kind==='popup')&&inCone(s));
+    const al=b.t/0.14;ctx.lineCap='round';ctx.strokeStyle=`rgba(255,212,0,${0.48*al})`;ctx.lineWidth=18*u;ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle=`rgba(52,224,161,${0.8*al})`;ctx.lineWidth=9*u;ctx.stroke();ctx.strokeStyle=`rgba(255,255,255,${al})`;ctx.lineWidth=4*u;ctx.stroke();
+    ctx.fillStyle=`rgba(255,212,0,${0.75*al})`;ctx.beginPath();ctx.arc(bx0,by0,18*u,0,TAU);ctx.fill();ctx.fillStyle=`rgba(52,224,161,${al})`;ctx.beginPath();ctx.arc(ex,ey,13*u,0,TAU);ctx.fill()}
+  if(hasHDGun){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(HD.gun,gx,gy,gw,gh);ctx.restore()}
+  else drawGun(mx,my,u);
+  let lockT=null,lockSc=1e9;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'))continue;if(!inCone(s))continue;const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<lockSc){lockSc=sc;lockT=s}}
+  const lock=!!lockT;
   ctx.strokeStyle='#000';ctx.lineWidth=5*u;ctx.beginPath();ctx.arc(CW/2,CH/2,10*u,0,TAU);ctx.stroke();ctx.strokeStyle=lock?PAL.lock:'#fff';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(CW/2,CH/2,10*u,0,TAU);ctx.stroke();ctx.fillStyle=lock?PAL.lock:'#fff';ctx.fillRect(CW/2-2*u,CH/2-2*u,4*u,4*u);
-  if(lock){ctx.lineCap='round';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.strokeStyle='#000';ctx.lineWidth=7*u;ctx.beginPath();ctx.moveTo(CW/2+a*15*u,CH/2+b*15*u);ctx.lineTo(CW/2+a*25*u,CH/2+b*25*u);ctx.stroke();ctx.strokeStyle=PAL.lock;ctx.lineWidth=3.5*u;ctx.stroke()}}
+  if(lock){ctx.lineCap='round';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.strokeStyle='#000';ctx.lineWidth=7*u;ctx.beginPath();ctx.moveTo(CW/2+a*15*u,CH/2+b*15*u);ctx.lineTo(CW/2+a*25*u,CH/2+b*25*u);ctx.stroke();ctx.strokeStyle=PAL.lock;ctx.lineWidth=3.5*u;ctx.stroke()}
+    if(lockT.kind==='target'){const done=3-lockT.hp;for(let i=0;i<3;i++){const a0=-PI/2+i*(TAU/3)+0.16,a1=a0+(TAU/3)-0.32;ctx.strokeStyle='#000';ctx.lineWidth=6*u;ctx.beginPath();ctx.arc(CW/2,CH/2,18*u,a0,a1);ctx.stroke();ctx.strokeStyle=i<done?PAL.goodL:'rgba(255,255,255,.35)';ctx.lineWidth=3*u;ctx.beginPath();ctx.arc(CW/2,CH/2,18*u,a0,a1);ctx.stroke()}}}
   if(S.map)drawMap();
-  if(dmgT>0){const v=ctx.createRadialGradient(CW/2,CH/2,CH*0.3,CW/2,CH/2,CH*0.8);v.addColorStop(0,'rgba(229,37,77,0)');v.addColorStop(1,`rgba(229,37,77,${dmgT*0.35})`);ctx.fillStyle=v;ctx.fillRect(0,0,CW,CH)}
+  drawWarn(CW,CH,u);
+  if(dmgT>0){const ox=CW/2+clamp(dmgDir/(PI/2),-1,1)*CW*0.18,v=ctx.createRadialGradient(ox,CH/2,CH*0.25,CW/2,CH/2,CH*0.8);v.addColorStop(0,'rgba(229,37,77,0)');v.addColorStop(1,`rgba(229,37,77,${dmgT*0.35})`);ctx.fillStyle=v;ctx.fillRect(0,0,CW,CH)}
+}
+function drawWarn(CW,CH,u){
+  let dir=0;if(dmgT>0.2&&Math.abs(dmgDir)>0.35)dir=Math.sign(dmgDir);
+  else{let bd=5.5;for(const p of popups){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d>=bd)continue;const rel=angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.a);if(Math.abs(rel)>0.5){bd=d;dir=Math.sign(rel)||1}}}
+  if(!dir)return;const x=dir>0?CW-30*u:30*u,y=CH*0.5,s=14*u;
+  ctx.save();ctx.fillStyle='#14102a';ctx.strokeStyle='#fff';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(x,y,20*u,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle=PAL.badL;ctx.beginPath();ctx.moveTo(x+dir*s*0.75,y);ctx.lineTo(x-dir*s*0.55,y-s*0.75);ctx.lineTo(x-dir*s*0.55,y+s*0.75);ctx.closePath();ctx.fill();ctx.restore();
 }
 function drawGun(x,y,u){const c=ctx;c.save();c.translate(x,y);c.scale(u,u);c.rotate(-0.12);
   c.fillStyle='#14102a';c.beginPath();c.moveTo(-10,40);c.lineTo(34,40);c.lineTo(46,130);c.lineTo(6,130);c.fill();
@@ -900,43 +1472,59 @@ function drawGun(x,y,u){const c=ctx;c.save();c.translate(x,y);c.scale(u,u);c.rot
 let mapImg=null;
 function drawMap(){const sz=Math.round(Math.min(cv.width,cv.height)*0.3),x0=cv.width-sz-12*dpr,y0=70*dpr,s=sz/N;
   if(!mapImg){mapImg=mk(N,N);const g=mapImg.getContext('2d');for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=map[y*N+x];g.fillStyle=v===9?'#000':v?'#4a3f86':'#cfc8ee';g.fillRect(x,y,1,1)}}
-  ctx.globalAlpha=0.9;ctx.fillStyle='#14102a';ctx.fillRect(x0-4*dpr,y0-4*dpr,sz+8*dpr,sz+8*dpr);ctx.imageSmoothingEnabled=false;ctx.drawImage(mapImg,x0,y0,sz,sz);ctx.globalAlpha=1;
-  for(const t of targets){ctx.fillStyle=t.fixed?PAL.good:PAL.bad;if(PAL===PALS.mono)ctx.fillStyle=t.fixed?'#9a9a9a':'#ffffff';const r=Math.max(2.5*dpr,s*0.55);ctx.beginPath();if(t.fixed){ctx.arc(x0+t.x*s,y0+t.y*s,r,0,TAU)}else{ctx.rect(x0+t.x*s-r,y0+t.y*s-r,r*2,r*2)}ctx.fill()}
-  for(const p of popups){ctx.fillStyle='#ff2e88';ctx.fillRect(x0+p.x*s-1.5*dpr,y0+p.y*s-1.5*dpr,3*dpr,3*dpr)}
-  const px=x0+P.x*s,py=y0+P.y*s,r=Math.max(5*dpr,s*1.2);ctx.fillStyle='#ffd400';ctx.strokeStyle='#000';ctx.lineWidth=1.5*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.globalAlpha=0.92;ctx.fillStyle='#14102a';ctx.fillRect(x0-4*dpr,y0-4*dpr,sz+8*dpr,sz+8*dpr);ctx.imageSmoothingEnabled=false;ctx.drawImage(mapImg,x0,y0,sz,sz);ctx.globalAlpha=1;
+  ctx.lineWidth=Math.max(1.4*dpr,s*0.26);
+  for(const t of targets){const mono=PAL===PALS.mono;ctx.fillStyle=mono?(t.fixed?'#ffffff':'#111111'):(t.fixed?PAL.good:PAL.bad);ctx.strokeStyle=mono?(t.fixed?'#111111':'#ffffff'):'#14102a';const r=Math.max(2.6*dpr,s*0.56);ctx.beginPath();if(t.fixed){ctx.arc(x0+t.x*s,y0+t.y*s,r,0,TAU)}else{ctx.rect(x0+t.x*s-r,y0+t.y*s-r,r*2,r*2)}ctx.fill();ctx.stroke()}
+  for(const p of popups){const mx=x0+p.x*s,my=y0+p.y*s,r=Math.max(2.6*dpr,s*0.52);ctx.fillStyle=PAL===PALS.mono?'#bdbdbd':PAL.badL;ctx.strokeStyle='#14102a';ctx.beginPath();ctx.moveTo(mx,my-r);ctx.lineTo(mx+r,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r,my);ctx.closePath();ctx.fill();ctx.stroke()}
+  const px=x0+P.x*s,py=y0+P.y*s,r=Math.max(5*dpr,s*1.2);ctx.fillStyle=PAL===PALS.mono?'#ffffff':PAL.lock;ctx.strokeStyle='#000';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke()}
 
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;tNow=t/1000;
+  pollPad(dt);
   if(state==='play')update(dt);else if(state==='title'&&!S.reduced)P.a+=dt*0.1;
   if(state!=='play'){for(const q of particles)q.l-=dt;particles=particles.filter(q=>q.l>0)}
   try{render()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 
 /* ---------- flow ---------- */
 const settingsForm=$('settings'),setWrap=$('setWrap');
+function fillGuide(boxId){
+  const box=$(boxId);if(!box)return;box.innerHTML='';
+  const seenK=new Set(),fixedT=targets.filter(t=>t.fixed&&!seenK.has(t.type.k)&&seenK.add(t.type.k));
+  if(!fixedT.length){const d=document.createElement('div');d.textContent='No barriers fixed yet. Blast a barrier to add its accessibility note here.';box.append(d);return}
+  for(const o of fixedT){const d=document.createElement('div'),b=document.createElement('b'),why=(QUIZ[o.type.k]&&QUIZ[o.type.k][0]&&QUIZ[o.type.k][0].why)||'Remediated so everyone can use it independently.';
+    b.textContent=`${o.type.name} \u2192 ${o.type.fixed}`;d.append(b,document.createElement('br'),document.createTextNode(why));box.append(d)}
+}
 function startGame(){audio();state='play';document.body.classList.add('playing');$('title').hidden=true;playTime=playTime||0;hud();if(musicOn&&S.music>0)musicStart(false);cv.focus();
-  if(!shots&&!closed&&left()===targets.length){monoReset();quip(Q.start,(S.mode==='hard'?'Hard mode: every barrier ends with a quiz question. ':'')+(S.mono?'I\'ll think out loud with directions. Turn left and right with the arrow keys, walk with up arrow, and blast with Space. ':'')+'Press C to scan for the nearest barrier, G for autopilot, H for help.')}}
+  const startLine=isIndoor()?'Time to make this indoor complex accessible — mall, offices, food court and library! Everybody in!':Q.start;
+  if(!shots&&!closed&&left()===targets.length){monoReset();quip(startLine,(S.mode==='hard'?'Hard mode: every barrier ends with a quiz question. ':'')+(S.touch?'Drag to look around, tap Blast to fix barriers, Aim to lock onto pop-ups, Scan for directions, or Auto for autopilot.':(S.mono?'I\'ll think out loud with directions. Turn left and right with the arrow keys, walk with up arrow, and blast with Space. ':'')+'Press C to scan for the nearest barrier, G for autopilot, H for help.'))}}
 const todaySeed=()=>{const d=new Date();return(d.getFullYear()*372+d.getMonth()*31+d.getDate())%100000};
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const MODEN={chill:'Chill',classic:'Classic',hard:'Hard'};
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('a11yblaster-best')||'{}')||{}}catch(e){}
 function saveBest(){try{localStorage.setItem('a11yblaster-best',JSON.stringify(BEST))}catch(e){}}
-function bestLine(){const parts=[];for(const m of['chill','classic','hard']){const b=BEST[m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST['day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];return(parts.length?'Your best times: '+parts.join(', ')+'. ':'')+(d?`Today's city record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
-function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;apUsed=false;wave=null;quiz=null;buildWorld(sd??(Date.now()%100000),null);P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP()}
+function bestLine(){const vPre=isIndoor()?'in:':'';const parts=[];for(const m of['chill','classic','hard']){const b=BEST[vPre+m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST[vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];const place=isIndoor()?'complex':'city';return(parts.length?`Your best ${place} times: `+parts.join(', ')+'. ':'')+(d?`Today's ${place} record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
+function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;buildWorld(sd??(Date.now()%100000),null);P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns()}
 function pause(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();musicStop();
-  $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));const n=left();$('pauseStat').textContent=`Fixed ${targets.length-n} of ${targets.length}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
+  $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));fillGuide('pauseGuide');const n=left();$('pauseStat').textContent=`Fixed ${targets.length-n} of ${targets.length}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
 function resume(){if(state!=='paused')return;state='play';last=performance.now();if(musicOn&&S.music>0)musicStart(false);cv.focus()}
-function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<targets.length&&left()>0)?'Keep blasting':'Start blasting';$('startBtn').focus()}
+function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<targets.length&&left()>0)?'Keep blasting':(isIndoor()?'Start indoor complex':'Start blasting');syncVenueBtns();$('startBtn').focus()}
 function win(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();
-  const m=Math.floor(playTime/60),s=Math.round(playTime%60),acc=shots?Math.round(hits/shots*100):0;
-  const T=playTime,mk2=S.mode+(S.cats&&S.cats!=='both'?':'+S.cats:'')+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} time is ${fmt(prev)}.`;
+  const acc=shots?Math.round(hits/shots*100):0,ind=isIndoor(),vPre=ind?'in:':'',place=ind?'complex':'city';
+  $('winH').textContent=ind?'Indoor complex certified accessible!':'City certified accessible!';
+  const T=playTime,mk2=vPre+S.mode+(S.cats&&S.cats!=='both'?':'+S.cats:'')+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} ${place} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} ${place} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} ${place} time is ${fmt(prev)}.`;
   if(apUsed)msg+=' Autopilot runs keep their own record.';
-  if(daily){const k='day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:''),d=BEST[k];if(!d||T<d.t){BEST[k]={t:T,m:S.mode};msg+=` That's your record for today's city.`}else msg+=` Today's city record is ${fmt(d.t)}.`}
+  if(daily){const k=vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:''),d=BEST[k];if(!d||T<d.t){BEST[k]={t:T,m:S.mode};msg+=` That's your record for today's ${place}.`}else msg+=` Today's ${place} record is ${fmt(d.t)}.`}
   saveBest();$('winBest').textContent=msg;
-  const rows=[['Barriers fixed',targets.length],['Pop-ups closed',closed],['Time',fmt(T)],['Accuracy',acc+'%']];if(quizRight+quizWrong)rows.push(['Quiz answers',`${quizRight} right of ${quizRight+quizWrong}`]);
+  const rows=[['Venue',ind?'Indoor Public Complex':'Outdoor City'],['Barriers fixed',targets.length],['Best compliance streak',bestStreak],['Pop-ups closed',closed],['Time',fmt(T)],['Accuracy',acc+'%']];if(quizRight+quizWrong)rows.push(['Quiz answers',`${quizRight} right of ${quizRight+quizWrong}`]);
   $('winStat').innerHTML='';rows.forEach(([a,b])=>{const d=document.createElement('div');const bb=document.createElement('b');bb.textContent=b;d.append(a+': ',bb);$('winStat').append(d)});
-  speak(Q.win);announce(Q.win);$('winDlg').showModal();$('roamBtn').focus()}
+  lastSummary=`A11y-blaster ${ind?'Indoor Complex':'Outdoor City'}${daily?' ('+todayKey()+')':''} \u2014 ${MODEN[S.mode]} mode: ${targets.length} barriers fixed in ${fmt(T)} (${acc}% accuracy, best streak ${bestStreak}${quizRight+quizWrong?`, quiz ${quizRight}/${quizRight+quizWrong}`:''}). Everybody in!`;
+  fillGuide('winGuide');$('copyBtn').textContent='Copy summary';syncVenueBtns();
+  const winSay=ind?'Indoor complex certified accessible. Heck yes!':Q.win;
+  speak(winSay);announce(winSay);$('winDlg').showModal();$('roamBtn').focus()}
 $('startBtn').onclick=()=>{if(left()===0||left()===targets.length)newCity();startGame()};
+$('indoorBtn').onclick=()=>{S.venue=isIndoor()?'city':'indoor';saveS();syncForm();applyS();reArt();newCity();startGame()};
+$('swapVenueBtn').onclick=()=>{state='title';$('winDlg').close();S.venue=isIndoor()?'city':'indoor';saveS();syncForm();applyS();reArt();newCity();startGame()};
 $('dailyBtn').onclick=()=>{newCity(todaySeed(),true);startGame()};
 $('dailyBtn2').onclick=()=>{state='title';$('winDlg').close();newCity(todaySeed(),true);startGame()};
 $('pauseBtn').onclick=pause;
@@ -946,20 +1534,13 @@ $('quitBtn').onclick=()=>{state='title';$('pauseDlg').close();toTitle()};
 $('roamBtn').onclick=()=>{$('winDlg').close();relockMouse()};
 $('winDlg').addEventListener('close',()=>{if(state==='paused'){state='play';last=performance.now();cv.focus()}});
 $('againBtn').onclick=()=>{state='title';$('winDlg').close();newCity();startGame()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(anthemMode)stopAnthem()}});
+$('copyBtn').onclick=async()=>{if(!lastSummary)return;try{await navigator.clipboard.writeText(lastSummary)}catch(e){const ta=document.createElement('textarea');ta.value=lastSummary;document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(err){}ta.remove()}$('copyBtn').textContent='Copied!';announce('Summary copied to clipboard.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 /* quiz */
-$('quizGo').onclick=()=>{if(!quizArmed)return;$('quizDlg').close();relockMouse()};
+$('quizGo').onclick=()=>{if(!quizReady||!quizArmed)return;$('quizDlg').close();relockMouse()};
 $('quizDlg').addEventListener('close',closeQuiz);
 $('quizDlg').addEventListener('keydown',e=>{if(!quiz||quiz.answered||!quizReady||e.repeat)return;const n=+e.key;if(n>=1&&n<=quiz.opts.length){e.preventDefault();answerQuiz(n-1)}});
-
-/* anthem */
-$('lyrics').innerHTML=LYR.map(l=>`<li>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</li>`).join('');
-function stopAnthem(){anthemMode=false;onLyric=null;musicStop();setVols();$('songPlay').textContent='Play';$('lyricNow').textContent='Press play';document.querySelectorAll('#lyrics li').forEach(l=>l.removeAttribute('aria-current'))}
-$('anthemBtn').onclick=()=>{$('anthemDlg').showModal();$('songPlay').focus()};
-$('songPlay').onclick=()=>{if(anthemMode){stopAnthem();return}anthemMode=true;audio();setVols();onLyric=i=>{$('lyricNow').textContent=LYR[i];document.querySelectorAll('#lyrics li').forEach((l,j)=>j===i?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'))};$('songPlay').textContent='Stop';musicStart(true)};
-$('songClose').onclick=()=>$('anthemDlg').close();
-$('anthemDlg').addEventListener('close',()=>{stopAnthem();$('anthemBtn').focus()});
 
 /* mouse aim: remember it across dialogs, and take it back when a dialog closes by click or Enter */
 let mouseAim=false,progUnlock=false;
@@ -999,12 +1580,13 @@ function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();K[k]=true;if(k
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();K[k]=true}});b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')K[k]=false})}
 hold('tFwd','fwd');hold('tBack','back');hold('tLeft','left');hold('tRight','right');hold('tFire','fire');hold('tUp','lookup');hold('tDown','lookdn');
 $('tScan').onclick=scan;$('tSprint').onclick=toggleSprint;
+$('tLock').onclick=()=>{if(popups.length)aimPop();else{const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}};
 function toggleSprint(){sprintLock=!sprintLock;$('tSprint').setAttribute('aria-pressed',sprintLock?'true':'false');info(sprintLock?'Sprint on.':'Sprint off.');hud()}$('tAuto').onclick=toggleAP;
 
 /* ---------- boot ---------- */
 async function boot(d){
   syncForm();applyS();resize();
-  try{await Promise.race([Promise.all([document.fonts.load('700 16px "Atkinson Hyperlegible"'),document.fonts.load('16px Bungee')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  try{await Promise.race([Promise.all([loadHD(),document.fonts.load('700 16px "Atkinson Hyperlegible"'),document.fonts.load('16px Bungee')]),new Promise(r=>setTimeout(r,2000))])}catch(e){}
   makeTextures();makeSky();buildArt();
   const ok=d&&d.v===2&&(d.cats||'both')===S.cats&&(d.state==='play'||(d.fixed&&d.fixed.length>0));
   buildWorld(ok?d.seed:seed,ok?d.fixed:null);
