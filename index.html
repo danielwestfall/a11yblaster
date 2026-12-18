@@ -163,6 +163,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>Space or F</dt><dd>Blast (hold to keep blasting)</dd>
           <dt>C</dt><dd>Scan: hear the nearest barrier, its distance, clock direction and the route to it</dd>
           <dt>T</dt><dd>Turn to face the nearest barrier</dd>
+          <dt>B</dt><dd>Aim at the nearest overlay or pop-up and stay locked on it until it's blasted. Turning breaks the lock.</dd>
           <dt>G</dt><dd>Autopilot: walk to the nearest barrier and face it</dd>
           <dt>I</dt><dd>Status: score, time, patience and where you are</dd>
           <dt>Hard mode</dt><dd>The last blast on each barrier asks a quick question. A wrong answer sends overlay widgets after you, and you have to blast them all to try again.</dd>
@@ -187,6 +188,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label class="full">Colors <select id="sColors"><option value="standard">Standard</option><option value="redgreen">Red-green color blind friendly (protanopia, deuteranopia)</option><option value="blueyellow">Blue-yellow color blind friendly (tritanopia)</option><option value="mono">Grayscale: shapes and words only</option><option value="dim">Dim and soft, for light sensitivity</option></select></label>
           <label><input type="checkbox" id="sTouch"> Touch controls</label>
           <label><input type="checkbox" id="sTimer"> Speed-run timer</label>
+          <label>Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
           <label>Mode <select id="sMode"><option value="chill">Chill: pop-ups can't hurt you</option><option value="classic">Classic: pop-ups drain patience</option><option value="hard">Hard: pop-ups bite and each barrier ends with a quiz</option></select></label>
           <label class="full">Aim <select id="sAimMode"><option value="free">Free: you aim up and down</option><option value="auto">Auto: up and down aims itself</option><option value="flat">Left and right only (best with a screen reader)</option></select></label>
           <label><input type="checkbox" id="sMono"> Inner monologue: spoken directions</label>
@@ -248,16 +250,16 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 /* ---------- settings ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:false,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8};
+const S={voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:false,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx']];
+const SET=[['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats']];
 function syncForm(){for(const[id,k]of SET){const e=$(id);if(e.type==='checkbox')e.checked=!!S[k];else e.value=S[k]}}
 function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(IMG.popup)reArt()}
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
   for(const c of['mono','dim'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();saveS();applyS();if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();saveS();applyS();if(m[1]==='cats'){newCity();info(S.cats==='web'?'New city with web barriers and web questions only.':S.cats==='phys'?'New city with built environment barriers and questions only.':'New city with both kinds of barriers and questions.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
 const N=47;
@@ -519,7 +521,7 @@ function buildWorld(sd,fixedIds){
   const cand=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const c=y*N+x;if(map[c]||blocked.has(c)||!reach[c])continue;if(Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<6)continue;
     let openN=0,nearB=false;for(const d of[1,-1,N,-N]){const v=map[c+d];if(!v)openN++;else if(v<9)nearB=true}if(openN<3)continue;cand.push({x,y,nearB})}
   for(let i=cand.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
-  const list=TYPES.slice();const extra=TYPES.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,5));
+  const pool=S.cats==='web'||S.cats==='phys'?TYPES.filter(t=>t.cat===S.cats):TYPES,want=pool===TYPES?30:24;const list=pool.slice();while(list.length<want){const extra=pool.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,want-list.length))}
   let id=0;
   for(const t of list){let spot=null;
     for(const gap of [6,5,4,3])for(const c of cand){if(spot)break;if(t.cat==='phys'&&!c.nearB)continue;if(targets.some(o=>Math.hypot(o.x-c.x-0.5,o.y-c.y-0.5)<gap))continue;spot=c}
@@ -539,7 +541,7 @@ const P={x:SPAWN.x,y:SPAWN.y,a:SPAWN.a,hp:100,pitch:0};
 const PMIN=-0.4,PMAX=0.55;
 let mousePitch=0;
 let quiz=null,wave=null,sprintLock=false,apUsed=false,daily=false,quizRight=0,quizWrong=0,shieldT=0;
-let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,musicOn=true,tNow=0;
+let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,lockOn=null,musicOn=true,tNow=0;
 const K={};
 const left=()=>targets.filter(t=>!t.fixed).length;
 
@@ -564,6 +566,7 @@ const SFX={
   hit(){tone({f:240,f2:90,type:'triangle',t:0.12,v:0.35})},
   fix(){const t=AC?AC.currentTime:0;['C5','E5','G5','C6'].forEach((n,i)=>tone({f:fq(n),type:'square',t:0.16,v:0.14,at:t+i*0.07,lp:3000}));noise({t:0.3,v:0.12,f:6000,type:'highpass',at:t+0.28})},
   pop(){tone({f:500,f2:1500,type:'sine',t:0.09,v:0.3})},
+  alert(){const t=AC?AC.currentTime:0;tone({f:880,type:'square',t:0.09,v:0.16,lp:2500,at:t});tone({f:1320,type:'square',t:0.12,v:0.16,lp:2500,at:t+0.11})},
   dmg(){tone({f:130,f2:70,type:'sawtooth',t:0.28,v:0.25,lp:900})},
   bump(){tone({f:95,f2:60,type:'sine',t:0.08,v:0.35})},
   ping(pan,f,v,dbl){tone({f,type:'sine',t:0.12,v,pan});if(dbl)tone({f,type:'sine',t:0.1,v,pan,at:AC.currentTime+0.11})}
@@ -650,7 +653,7 @@ function aimSay(t,d,rel){const vn=vNeed(t,Math.max(1,d)),hc=hCone(t,Math.max(0.5
 function monoTick(dt){
   mono.rt-=dt;
   if(ap){if(playTime-mono.apT>8){mono.apT=playTime;const n=ap.path.length;think(n?`Autopilot is taking me to the ${ap.t.type.name}. ${stepsW(n)} to go.`:`Lining up on the ${ap.t.type.name}.`)}mono.key='';return}
-  if(turnTo)return;
+  if(turnTo||lockOn){mono.key='';return}
   if(wave){const w=nearestWave();if(!w)return;const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy),rel=angDiff(Math.atan2(dy,dx),P.a);
     if(inCone(w)){if(mono.lined!==w){mono.lined=w;think('Overlay widget dead ahead. Blast it!',true)}return}
     mono.lined=null;const a=aimSay(w,d,rel);if(a.key!==mono.key&&think(a.t.replace('The Overlay widget','An overlay widget')))mono.key=a.key;return}
@@ -677,7 +680,7 @@ function cycleAim(){S.aimMode=S.aimMode==='free'?'auto':S.aimMode==='auto'?'flat
 function toggleMono(){S.mono=!S.mono;saveS();syncForm();applyS();monoReset();info(S.mono?'Inner monologue on. I\'ll think out loud with directions.':'Inner monologue off.')}
 function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S.mono,voice:S.voice,aim:S.aim,sonar:S.sonar};Object.assign(S,{sr:true,aimMode:'flat',mono:true,voice:false,aim:true,sonar:true});if('speechSynthesis'in window)speechSynthesis.cancel()}
   else{Object.assign(S,S.srPrev||{aimMode:'free',mono:false,voice:true});S.sr=false;delete S.srPrev}
-  saveS();syncForm();applyS();monoReset();announce(on?'Screen reader mode on. Aim is left and right only, the inner monologue gives directions, and the game voice is off so your screen reader does the talking.':'Screen reader mode off. Your earlier settings are back.')}
+  saveS();syncForm();applyS();monoReset();announce(on?'Screen reader mode on. Aim is left and right only, the inner monologue gives directions, and the game voice is off so your screen reader does the talking. When an overlay appears you will hear a beep, and B aims at it.':'Screen reader mode off. Your earlier settings are back.')}
 
 /* ---------- autopilot ---------- */
 const DIR4=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -696,7 +699,7 @@ function findRoute(sc){
 }
 function planAP(){const r=findRoute();if(!r){ap=null;setAP();info('Autopilot found no reachable barrier.');return}ap={t:r.t,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}
 function setAP(){$('apflag').style.display=ap?'block':'none';$('tAuto').setAttribute('aria-pressed',ap?'true':'false')}
-function toggleAP(){if(ap){ap=null;setAP();info('Autopilot off.');return}if(wave){info('Autopilot waits while overlay widgets attack. Press T to face the nearest one.');return}planAP();if(ap)apUsed=true;if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}
+function toggleAP(){if(ap){ap=null;setAP();info('Autopilot off.');return}if(wave){info('Autopilot waits while overlay widgets attack. Press B to aim at the nearest one.');return}planAP();if(ap)apUsed=true;if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}
 function rotTo(target,rate){const d=angDiff(target,P.a);P.a+=clamp(d,-rate,rate);return angDiff(target,P.a)}
 function apStep(dt){
   if(ap.t.fixed){planAP();if(!ap)return 0}
@@ -710,6 +713,7 @@ function fire(){
   if(cool>0)return;cool=0.3;shots++;SFX.blast();recoil=1;
   let best=null,bs=1e9;
   let shielded=null;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'))continue;if(!inCone(s))continue;if(s.shield){shielded=s;continue}const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<bs){bs=sc;best=s}}
+  if(lockOn&&sprites.includes(lockOn)&&inCone(lockOn))best=lockOn;
   beams.push({t:0.14,s:best});
   if(best)hit(best);else if(shielded&&playTime-shieldT>2){shieldT=playTime;info(`The ${shielded.type.name} is shielded. Blast the overlay widgets first.`)}
 }
@@ -736,7 +740,7 @@ function pickQuiz(k,cat){const own=(QUIZ[k]||[]).map((q,i)=>[k,i]).filter(([a,i]
   const[a,i]=pool[Math.floor(Math.random()*pool.length)];usedQ.add(a+':'+i);return QUIZ[a][i]}
 function askQuiz(s){const qz=pickQuiz(s.type.k,s.type.cat);
   const opts=qz.a.map((t,i)=>({t,ok:i===0}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-  quiz={s,qz,opts,answered:false,right:false};state='quiz';ap=null;setAP();turnTo=null;clearKeys();unlockMouse();
+  quiz={s,qz,opts,answered:false,right:false};state='quiz';ap=null;setAP();turnTo=null;lockOn=null;clearKeys();unlockMouse();
   $('quizWhat').textContent=s.type.name;$('quizQ').textContent=qz.q;$('quizRes').textContent='';$('quizGo').hidden=true;
   const box=$('quizOpts');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent=`${i+1}. ${o.t}`;b.onclick=()=>{if(quizArmed)answerQuiz(i)};box.append(b)});
   quizReady=false;quizArmed=false;speak(qz.q);$('quizDlg').showModal();$('quizQ').focus();
@@ -755,13 +759,17 @@ function closeQuiz(){if(!quiz)return;const q=quiz;quiz=null;state='play';last=pe
 function startWave(s){s.shield=true;s.hp=2;ap=null;setAP();const n=S.speed==='slow'?3:4;let made=0;
   for(let i=0;i<120&&made<n;i++){const a=Math.random()*TAU,r=3+Math.random()*3.5,x=Math.floor(P.x+Math.cos(a)*r)+0.5,y=Math.floor(P.y+Math.sin(a)*r)+0.5;if(x<1||y<1||x>=N-1||y>=N-1)continue;const c=(y|0)*N+(x|0);if(map[c]||!reach[c]||blockedCells.has(c))continue;if(popups.some(p=>Math.hypot(p.x-x,p.y-y)<0.9))continue;
     const z0=0.4+Math.random()*1.2;const p={kind:'popup',wave:true,type:{name:'Overlay widget'},img:IMG.overlay,x,y,h:0.8,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:1.5};popups.push(p);sprites.push(p);made++}
-  wave={s};quip(pick(Q.backlash),`${made} overlay widgets are coming for you. Blast them all to get another shot at the ${s.type.name}. Press T to face the nearest one.`);
+  wave={s};if(S.sr)SFX.alert();quip(pick(Q.backlash),`${S.sr?'Overlay appears! ':''}${made} overlay widgets are coming for you. Blast them all to get another shot at the ${s.type.name}. Press B to aim at the nearest one.`);
   if(!made)endWave()}
 function endWave(){if(!wave)return;const s=wave.s;wave=null;s.shield=false;quip(pick(Q.waveDone),`You fought your way out. The ${s.type.name} is ready for another try, with a new question.`)}
 function hurt(v){P.hp-=v;dmgT=1;lastDmg=playTime;SFX.dmg();if(P.hp<=0){P.hp=100;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;ap=null;setAP();for(const p of popups)sprites=sprites.filter(s=>s!==p);popups=[];if(wave){wave.s.shield=false;wave=null}quip('Deep breath. Back to Inclusion Plaza.');lowSaid=false;return}
   if(P.hp<30&&!lowSaid){lowSaid=true;quip(Q.low)}else if(Math.random()<0.4)quip(pick(Q.dmg))}
 function spawnPopup(){for(let i=0;i<40;i++){const x=1+Math.floor(Math.random()*(N-2))+0.5,y=1+Math.floor(Math.random()*(N-2))+0.5;const d=Math.hypot(x-P.x,y-P.y);if(d<7||d>13||cell(x,y)||blockedCells.has((y|0)*N+(x|0)))continue;
-  if(!reach[(y|0)*N+(x|0)])continue;const z0=0.3+Math.random()*1.6;const p={kind:'popup',img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:0};popups.push(p);sprites.push(p);return}}
+  if(!reach[(y|0)*N+(x|0)])continue;const z0=0.3+Math.random()*1.6;const p={kind:'popup',type:{name:'Pop-up overlay'},img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:0};popups.push(p);sprites.push(p);popAlert(p);return}}
+function popAlert(p){if(!S.sr||state!=='play')return;SFX.alert();info(`Overlay appears! ${describe(p)}. Press B to aim at it.`)}
+function nearestPop(){let b=null,bs=1e9;for(const p of popups){const d=Math.hypot(p.x-P.x,p.y-P.y),sc=d+(seen(p)?0:20)+(wave&&!p.wave?5:0);if(sc<bs){bs=sc;b=p}}return b}
+function lockSay(p){p.said=true;if(AC)SFX.ping(0,1200,0.2,true);info(`Locked on the ${p.wave?'overlay widget':'pop-up overlay'}, ${Math.round(Math.hypot(p.x-P.x,p.y-P.y))} steps away. Blast it!`)}
+function aimPop(){const p=nearestPop();if(!p){info('No overlays or pop-ups right now.');return}p.said=false;turnTo=p;lockOn=p;if(ap){ap=null;setAP()}}
 
 let blockT=0,blockSaid=-9;
 function moved0(dx,dy){return free(P.x+dx,P.y)||free(P.x,P.y+dy)}
@@ -776,13 +784,15 @@ function slide(dx,dy){const sp=Math.hypot(dx,dy);for(const k of[0.12,0.24,0.36])
 function update(dt){
   playTime+=dt;cool=Math.max(0,cool-dt);dmgT=Math.max(0,dmgT-dt*1.6);recoil=Math.max(0,recoil-dt*6);bumpT-=dt;
   let turn=(K.right?1:0)-(K.left?1:0),f=(K.fwd?1:0)-(K.back?1:0),st=(K.sr?1:0)-(K.sl?1:0);
-  if(turn||f||st){if(ap){ap=null;setAP()}turnTo=null}
+  if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
+  if(turn||f||st){if(ap){ap=null;setAP()}if(!(lockOn&&turnTo===lockOn))turnTo=null}
   const slow=S.speed==='slow';P.a+=turn*(slow?1.7:2.5)*dt+mouseTurn;mouseTurn=0;
   const look=(K.lookup?1:0)-(K.lookdn?1:0);
   if(S.aimMode==='flat'){if(look&&playTime-flatSaid>4){flatSaid=playTime;info('Up and down aim is off. Press Y to change the aim mode.')}mousePitch=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*6)}
   else if(look||mousePitch){if(look)turnTo=null;P.pitch=clamp(P.pitch+look*(slow?0.75:1.1)*dt+mousePitch,PMIN,PMAX);mousePitch=0;manualT=playTime}
   if(S.aimMode==='auto'&&!turnTo&&!ap&&playTime-manualT>1.2)autoPitch(dt);
-  if(turnTo){if(turnTo.fixed||!sprites.includes(turnTo))turnTo=null;else{const rr=dt*(S.reduced?20:6),d=rotTo(Math.atan2(turnTo.y-P.y,turnTo.x-P.x),rr),pd=seen(turnTo)?pitchTo(needPitch(turnTo,Math.hypot(turnTo.x-P.x,turnTo.y-P.y)),rr*0.5):0;if(Math.abs(d)<0.02&&Math.abs(pd)<0.02){info(`Facing the ${describe(turnTo)}.`);turnTo=null}}}
+  if(turnTo){if(turnTo.fixed||!sprites.includes(turnTo))turnTo=null;else{const rr=dt*(S.reduced?20:6),d=rotTo(Math.atan2(turnTo.y-P.y,turnTo.x-P.x),rr),pd=seen(turnTo)?pitchTo(needPitch(turnTo,Math.hypot(turnTo.x-P.x,turnTo.y-P.y)),rr*0.5):0;if(Math.abs(d)<0.02&&Math.abs(pd)<0.02){if(turnTo===lockOn){if(seen(turnTo))lockSay(turnTo);else info(`Tracking the ${turnTo.wave?'overlay widget':'pop-up overlay'} behind the building. I'll tell you when it's in sight.`)}else info(`Facing the ${describe(turnTo)}.`);turnTo=null}}}
+  if(lockOn&&!turnTo){if(!sprites.includes(lockOn))lockOn=null;else{const rr=dt*(S.reduced?20:6);rotTo(Math.atan2(lockOn.y-P.y,lockOn.x-P.x),rr);if(!lockOn.said&&seen(lockOn))lockSay(lockOn);if(seen(lockOn))pitchTo(needPitch(lockOn,Math.hypot(lockOn.x-P.x,lockOn.y-P.y)),rr*0.5);manualT=playTime}}
   if(ap)f=apStep(dt);
   if(S.mono&&mono.hold>0){mono.hold-=dt;if(!turn&&f>0)f=0}
   if(f||st){const l=Math.hypot(f,st),sp=(slow?2.3:3.3)*((K.run||sprintLock)?1.7:1)*dt/l,c=Math.cos(P.a),s=Math.sin(P.a);const dx=(c*f-s*st)*sp,dy=(s*f+c*st)*sp;let moved=false;
@@ -889,7 +899,7 @@ const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 const MODEN={chill:'Chill',classic:'Classic',hard:'Hard'};
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('a11yblaster-best')||'{}')||{}}catch(e){}
 function saveBest(){try{localStorage.setItem('a11yblaster-best',JSON.stringify(BEST))}catch(e){}}
-function bestLine(){const parts=[];for(const m of['chill','classic','hard']){const b=BEST[m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST['day:'+todayKey()];return(parts.length?'Your best times: '+parts.join(', ')+'. ':'')+(d?`Today's city record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
+function bestLine(){const parts=[];for(const m of['chill','classic','hard']){const b=BEST[m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST['day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];return(parts.length?'Your best times: '+parts.join(', ')+'. ':'')+(d?`Today's city record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
 function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;apUsed=false;wave=null;quiz=null;buildWorld(sd??(Date.now()%100000),null);P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP()}
 function pause(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();musicStop();
   $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));const n=left();$('pauseStat').textContent=`Fixed ${targets.length-n} of ${targets.length}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
@@ -897,9 +907,9 @@ function resume(){if(state!=='paused')return;state='play';last=performance.now()
 function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<targets.length&&left()>0)?'Keep blasting':'Start blasting';$('startBtn').focus()}
 function win(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();
   const m=Math.floor(playTime/60),s=Math.round(playTime%60),acc=shots?Math.round(hits/shots*100):0;
-  const T=playTime,mk2=S.mode+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} time is ${fmt(prev)}.`;
+  const T=playTime,mk2=S.mode+(S.cats&&S.cats!=='both'?':'+S.cats:'')+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} time is ${fmt(prev)}.`;
   if(apUsed)msg+=' Autopilot runs keep their own record.';
-  if(daily){const k='day:'+todayKey(),d=BEST[k];if(!d||T<d.t){BEST[k]={t:T,m:S.mode};msg+=` That's your record for today's city.`}else msg+=` Today's city record is ${fmt(d.t)}.`}
+  if(daily){const k='day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:''),d=BEST[k];if(!d||T<d.t){BEST[k]={t:T,m:S.mode};msg+=` That's your record for today's city.`}else msg+=` Today's city record is ${fmt(d.t)}.`}
   saveBest();$('winBest').textContent=msg;
   const rows=[['Barriers fixed',targets.length],['Pop-ups closed',closed],['Time',fmt(T)],['Accuracy',acc+'%']];if(quizRight+quizWrong)rows.push(['Quiz answers',`${quizRight} right of ${quizRight+quizWrong}`]);
   $('winStat').innerHTML='';rows.forEach(([a,b])=>{const d=document.createElement('div');const bb=document.createElement('b');bb.textContent=b;d.append(a+': ',bb);$('winStat').append(d)});
@@ -945,6 +955,7 @@ addEventListener('keydown',e=>{
   const c=e.code;
   if(c==='KeyC'){scan();e.preventDefault()}
   else if(c==='KeyT'){const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan();e.preventDefault()}
+  else if(c==='KeyB'){aimPop();e.preventDefault()}
   else if(c==='KeyG'){toggleAP();e.preventDefault()}
   else if(c==='KeyZ'){toggleSprint();e.preventDefault()}
   else if(c==='KeyY'){cycleAim();e.preventDefault()}
@@ -973,16 +984,16 @@ async function boot(d){
   syncForm();applyS();resize();
   try{await Promise.race([Promise.all([document.fonts.load('700 16px "Atkinson Hyperlegible"'),document.fonts.load('16px Bungee')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   makeTextures();makeSky();buildArt();
-  const ok=d&&d.v===2&&(d.state==='play'||(d.fixed&&d.fixed.length>0));
+  const ok=d&&d.v===2&&(d.cats||'both')===S.cats&&(d.state==='play'||(d.fixed&&d.fixed.length>0));
   buildWorld(ok?d.seed:seed,ok?d.fixed:null);
   if(!ok){P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0}
   if(ok){P.x=d.x;P.y=d.y;P.a=d.a;P.pitch=d.pitch||0;P.hp=d.hp;playTime=d.time||0;shots=d.shots||0;hits=d.hits||0;closed=d.closed||0}
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
   hud();requestAnimationFrame(frame);
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn}};
 }
-window.claude?.hot?.snapshot?.(()=>({v:2,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
+window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
