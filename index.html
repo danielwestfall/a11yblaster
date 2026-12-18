@@ -988,7 +988,7 @@ function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.s
   for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
     if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
     IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
-  IMG.buddy=buddyArt();IMG.cars=CARC.map(carArt);IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
+  IMG.buddy=buddyArt();IMG.cars=null;carImg(0);IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
 function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree;for(const m of MP.mates.values())m.img=IMG.buddy;for(const c of cars)c.img=carImg(c.ci)}
 function buildWorld(sd,fixedIds){
   const ind=isIndoor();
@@ -2049,7 +2049,28 @@ function carArt(col){const S2=2,c=mk(200*S2,150*S2),g=c.getContext('2d');if(!g)r
   g.strokeStyle='#14102a';g.lineWidth=3;for(const x of[42,158]){g.fillStyle='#fff7c2';g.beginPath();g.arc(x,82,11,0,TAU);g.fill();g.stroke()}
   g.fillStyle='#d0ccdc';rr(g,16,108,168,12,5);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(82,110,36,10);try{txt(g,'A11Y',100,115,8,'#14102a',800)}catch(e){}
   return c}
-function carImg(i){if(!IMG.cars)IMG.cars=CARC.map(carArt);return IMG.cars[i%IMG.cars.length]}
+function carBack(col){const S2=2,c=mk(200*S2,150*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);g.lineJoin='round';g.strokeStyle='#14102a';g.lineWidth=4;
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(100,142,92,8,0,0,TAU);g.fill();
+  g.fillStyle='#1a1726';g.fillRect(26,112,30,32);g.fillRect(144,112,30,32);g.strokeRect(26,112,30,32);g.strokeRect(144,112,30,32);
+  g.fillStyle=col;g.beginPath();g.moveTo(54,16);g.lineTo(146,16);g.lineTo(162,52);g.lineTo(38,52);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#3d5f86';g.beginPath();g.moveTo(60,22);g.lineTo(140,22);g.lineTo(150,46);g.lineTo(50,46);g.closePath();g.fill();
+  g.fillStyle=col;rr(g,18,50,164,70,14);g.fill();g.stroke();g.fillStyle='rgba(0,0,0,.12)';g.fillRect(24,96,152,6);
+  for(const x of[24,146]){g.fillStyle='#e5254d';rr(g,x,64,30,16,4);g.fill();g.stroke();g.fillStyle='#ffb347';g.fillRect(x+4,68,8,8)}
+  g.fillStyle='#d0ccdc';rr(g,16,108,168,12,5);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(82,84,36,14);g.strokeRect(82,84,36,14);try{txt(g,'A11Y',100,91,9,'#14102a',800)}catch(e){}
+  return c}
+function carSide(col,noseLeft){const S2=2,c=mk(300*S2,150*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);if(noseLeft){g.translate(300,0);g.scale(-1,1)}g.lineJoin='round';g.strokeStyle='#14102a';g.lineWidth=4;
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(150,142,140,8,0,0,TAU);g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(84,64);g.lineTo(112,24);g.lineTo(196,24);g.lineTo(232,64);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#8fd0f2';g.beginPath();g.moveTo(96,62);g.lineTo(118,32);g.lineTo(150,32);g.lineTo(150,62);g.closePath();g.fill();g.beginPath();g.moveTo(158,62);g.lineTo(158,32);g.lineTo(192,32);g.lineTo(220,62);g.closePath();g.fill();
+  g.fillStyle=col;rr(g,14,60,272,58,16);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.18)';g.fillRect(24,68,252,6);
+  g.strokeStyle='rgba(20,16,42,.55)';g.lineWidth=2;g.beginPath();g.moveTo(154,64);g.lineTo(154,112);g.stroke();g.lineWidth=4;g.strokeStyle='#14102a';
+  g.fillStyle='#fff7c2';rr(g,268,72,16,14,4);g.fill();g.stroke();g.fillStyle='#e5254d';rr(g,14,72,12,14,3);g.fill();g.stroke();
+  for(const x of[72,228]){g.fillStyle='#1a1726';g.beginPath();g.arc(x,118,24,0,TAU);g.fill();g.stroke();g.fillStyle='#b8b3c9';g.beginPath();g.arc(x,118,10,0,TAU);g.fill()}
+  return c}
+function carImg(i){if(!IMG.cars||!IMG.cars[0].f)IMG.cars=CARC.map(col=>({f:carArt(col),b:carBack(col),r:carSide(col,false),l:carSide(col,true)}));return IMG.cars[i%IMG.cars.length].f}
+// Pick the view that matches how the car is pointed: its nose toward you, away from you, or to one side.
+function carView(c){carImg(0);const set=IMG.cars[c.ci%IMG.cars.length],hd=c.hd!=null?c.hd*PI/2:(c.ax==='v'?(c.dir>0?PI/2:-PI/2):(c.dir>0?0:PI)),rel=angDiff(Math.atan2(P.y-c.y,P.x-c.x),hd);
+  return Math.abs(rel)<PI/4?set.f:Math.abs(rel)>3*PI/4?set.b:rel>0?set.r:set.l}
 function roadBand(arr,i){let a=-1,b=-1;for(let k=0;k<N;k++)if(arr[k]===i){if(a<0)a=k;b=k}return[a,b]}
 const isRoad=c=>vRoad[c%N]>=0||hRoad[(c/N)|0]>=0,isCross=(x,y)=>vRoad[x]>=0&&hRoad[y]>=0;
 function carPos(c){if(c.ax==='v'){c.x=c.L;c.y=c.p}else{c.x=c.p;c.y=c.L}}
@@ -2060,7 +2081,7 @@ function spawnCars(sd){for(const c of cars)sprites=sprites.filter(s=>s!==c);cars
   const want=Math.round((N>60?44:16)*(S.traffic==='calm'?0.5:1));
   for(let tries=0;tries<want*30&&cars.length<want;tries++){const ln=lanes[Math.floor(R()*lanes.length)],k=1+Math.floor(R()*(N-2)),x=ln.ax==='v'?ln.L|0:k,y=ln.ax==='v'?k:ln.L|0,c0=y*N+x;
     if(map[c0]||blockedCells.has(c0)||isCross(x,y)||Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<5)continue;
-    if(cars.some(o=>o.ax===ln.ax&&Math.abs(o.L-ln.L)<0.1&&Math.abs(o.p-(k+0.5))<4))continue;
+    if(cars.some(o=>o.ax===ln.ax&&Math.abs(o.L-ln.L)<0.1&&Math.abs(o.p-(k+0.5))<5))continue;
     const c={kind:'car',name:'a car',ax:ln.ax,L:ln.L,other:ln.other,dir:ln.dir,p:k+0.5,x:0,y:0,tx:0,ty:0,h:1.0,z:0,r:0.42,ci:cars.length%CARC.length,wait:0,why:'',moving:true};c.img=carImg(c.ci);carPos(c);c.tx=c.x;c.ty=c.y;cars.push(c)}
   for(const c of cars)sprites.push(c)}
 function lightPhase(){return((trafT%14)+14)%14}
@@ -2073,8 +2094,8 @@ function carStep(c,dt,ppl){const sp=(S.traffic==='calm'?1.3:2.2)*dt,cur=Math.flo
   let why='';const out=nc<1||nc>N-2,cell=out?-1:y*N+x;
   if(out||map[cell]||blockedCells.has(cell))why='end';
   else if(!carGreen(c.ax)&&!isCross(x,y)&&!isCross(c.ax==='v'?x:cur,c.ax==='v'?cur:y)&&isCross(c.ax==='v'?x:nc+c.dir,c.ax==='v'?nc+c.dir:y))why='light';// stop line: keep the crosswalk next to the junction clear
-  for(const q of ppl){const along=((c.ax==='v'?q.y:q.x)-c.p)*c.dir,lat=Math.abs((c.ax==='v'?q.x:q.y)-c.L);if(lat<0.8&&along>-0.2&&along<2.4){why='person';c.who=q;break}}
-  if(!why)for(const o of cars){if(o===c||o.ax!==c.ax||Math.abs(o.L-c.L)>0.1)continue;const d=(o.p-c.p)*c.dir;if(d>0&&d<1.5){why='car';break}}
+  for(const q of ppl){const along=((c.ax==='v'?q.y:q.x)-c.p)*c.dir,lat=Math.abs((c.ax==='v'?q.x:q.y)-c.L);if(lat<0.8&&along>-0.2&&along<2.9){why='person';c.who=q;break}}
+  if(!why)for(const o of cars){if(o===c||o.ax!==c.ax||Math.abs(o.L-c.L)>0.1)continue;const d=(o.p-c.p)*c.dir;if(d>0&&d<2.3){why='car';break}}
   if(!why){c.p+=c.dir*sp;c.wait=0;c.why='';c.moving=true;carPos(c);return}
   // move up to the middle of this cell, then wait (or turn around at a dead end)
   const toC=(center-c.p)*c.dir;if(why!=='person'&&why!=='car'&&toC>0.001){c.p+=c.dir*Math.min(sp,toC);c.moving=true;carPos(c);return}
@@ -2086,6 +2107,7 @@ function trafficTick(dt){trafT+=dt;if(!cars.length||isIndoor()){crossFlag(null);
   const ppl=carPeople(),H=MP.mates.get(0),follow=!MP.host&&!!MP.conn&&MP.ready&&!!H&&H.v==='city'&&performance.now()-hostCarsAt<1200;
   if(follow){const k=Math.min(1,dt*10);for(const c of cars){c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}}
   else for(const c of cars)carStep(c,dt,ppl);
+  for(const c of cars){if(!follow)c.hd=c.ax==='v'?(c.dir>0?1:3):(c.dir>0?0:2);c.img=carView(c)}
   // sounds: the nearest car coming toward you, a horn when one waits for you, and a spoken warning in the road
   carAudT-=dt;let near=null,nd=1e9;for(const c of cars){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<nd){nd=d;near=c}}
   if(near&&AC&&carAudT<=0&&nd<9&&near.moving){carAudT=clamp(0.25+nd*0.05,0.25,0.7);const pan=clamp(angDiff(Math.atan2(near.y-P.y,near.x-P.x),P.a)/(PI/2),-1,1),toward=((near.ax==='v'?P.y:P.x)-near.p)*near.dir>0,v=clamp(0.16-nd*0.014,0.02,0.16)*(S.traffic==='calm'?0.6:1);
@@ -2109,10 +2131,10 @@ function crossTick(dt){const cx=P.x|0,cy=P.y|0,c0=cy*N+cx;let info2=null;
   crossFlag(info2);
   if(info2&&AC){crossTickT-=dt;if(crossTickT<=0){const w=walkOn(info2.ax);crossTickT=w?0.14:1;noise({t:0.012,v:w?0.12:0.07,f:w?3200:2400,type:'highpass'})}}}
 function crossFlag(c){const f=$('walkflag');if(!f)return;if(!c){if(f.style.display!=='none')f.style.display='none';return}const w=walkOn(c.ax),t=w?`WALK: cross ${c.nm}`:`WAIT to cross ${c.nm}`;f.style.display='block';f.classList.toggle('walk',w);if(f.textContent!==t)f.textContent=t}
-function carSnap(){return{t:'cars',tt:Math.round(trafT*100)/100,c:cars.map(c=>[Math.round(c.x*100)/100,Math.round(c.y*100)/100,c.moving?1:0])}}
+function carSnap(){return{t:'cars',tt:Math.round(trafT*100)/100,c:cars.map(c=>[Math.round(c.x*100)/100,Math.round(c.y*100)/100,c.moving?1:0,c.ax==='v'?(c.dir>0?1:3):(c.dir>0?0:2)])}}
 function carRecv(m){if(isIndoor()||!Array.isArray(m.c)||m.c.length>90||!mpFin(m.tt,0,1e7))return;hostCarsAt=performance.now();trafT=m.tt;
   if(cars.length!==m.c.length){for(const c of cars)sprites=sprites.filter(s=>s!==c);cars=m.c.map((v,i)=>({kind:'car',name:'a car',ax:'v',L:0,other:0,dir:1,p:0,x:0,y:0,tx:0,ty:0,h:1.0,z:0,r:0.42,ci:i%CARC.length,img:carImg(i),wait:0,moving:true}));for(const c of cars)sprites.push(c)}
-  m.c.forEach((v,i)=>{if(!Array.isArray(v)||!mpFin(v[0],0,N)||!mpFin(v[1],0,N))return;const c=cars[i];if(Math.hypot(v[0]-c.x,v[1]-c.y)>2.5){c.x=v[0];c.y=v[1]}c.tx=v[0];c.ty=v[1];c.moving=!!v[2]})}
+  m.c.forEach((v,i)=>{if(!Array.isArray(v)||!mpFin(v[0],0,N)||!mpFin(v[1],0,N))return;const c=cars[i];if(Math.hypot(v[0]-c.x,v[1]-c.y)>2.5){c.x=v[0];c.y=v[1]}c.tx=v[0];c.ty=v[1];c.moving=!!v[2];if(v[3]===0||v[3]===1||v[3]===2||v[3]===3)c.hd=v[3]})}
 
 /* ---------- custom keys: rebind any action, two keys each, saved with the settings ---------- */
 const KEYACT=[['fwd','Walk forward',1],['back','Walk back',1],['left','Turn left',1],['right','Turn right',1],['sl','Step left',1],['sr','Step right',1],['run','Sprint while held',1],['fire','Blast',1],['lookup','Look up',1],['lookdn','Look down',1],
