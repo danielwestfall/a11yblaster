@@ -350,7 +350,7 @@ $('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.i
 
 /* ---------- world ---------- */
 const N=47;
-const map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N),zoneGrid=new Uint8Array(N*N);
+const map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N),zoneGrid=new Uint8Array(N*N),IA=new Uint8Array(N*N);
 const vRoad=new Int8Array(N),hRoad=new Int8Array(N),bxOf=new Int8Array(N),byOf=new Int8Array(N);
 let SPAWN={x:24.5,y:26.5,a:-PI/2},FOUNT={x:24.5,y:24.5},PARK=null,EXTRA_ZONES=[],ZONES={},citySeed=-1;
 const VN=['Ramp Road','Caption Avenue','Contrast Street','Braille Boulevard','Focus Lane','Heading Highway','Aria Avenue','Keyboard Court','Reflow Row','Target Size Trail'];
@@ -413,7 +413,26 @@ function genCity(sd){
     for(let y=g.y0;y<=g.y1;y++)for(let x=g.x0;x<=g.x1;x++){const c=y*N+x;cs.push(c);map[c]=t;hmap[c]=hh}
     const seen=floodFrom(s0);let n=0;for(let c=0;c<N*N;c++)if(seen[c])n++;
     if(n===open-cs.length)open=n;else for(const c of cs){map[c]=0;hmap[c]=0}}
+  if(ind)indoorAreas();
 }
+/* Indoor areas: 0 hallway, 1 atrium, 2 offices, 3 food court, 4 library, 5 lounge. Each gets its own floor and ceiling,
+   and the walls that face an area across its hallway take that area's storefronts, so each part of the building feels like a place. */
+function indoorAreas(){IA.fill(0);const kindOf=nm=>/Atrium/.test(nm)?1:/Office/.test(nm)?2:/Food/.test(nm)?3:/Library/.test(nm)?4:0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*N+x;if(map[c]||vRoad[x]>=0||hRoad[y]>=0)continue;IA[c]=zoneGrid[c]?kindOf(ZONES[bxOf[x]+','+byOf[y]]||''):nook[c]===2?5:0}
+  const WT={1:1,2:2,3:3,4:6};
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const c=y*N+x,v=map[c];if(!v||v===9)continue;if(map[c+1]&&map[c-1]&&map[c+N]&&map[c-N])continue;
+    const cnt=[0,0,0,0,0];for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const a=IA[yy*N+xx];if(a>=1&&a<=4)cnt[a]++}
+    let best=0;for(let a=1;a<=4;a++)if(cnt[a]>cnt[best])best=a;if(best&&cnt[best]>=3)map[c]=WT[best]}}
+function hallSpans(arr){const out=[];for(let p=0;p<N;p++){const i=arr[p];if(i<0||(p>0&&arr[p-1]===i))continue;let b=p;while(b<N-1&&arr[b+1]===i)b++;out.push([p,b,i])}return out}
+/* Hanging signs name both hallways at each junction, like street signs, so you can find your way by the same names the map and the scan use. */
+function signArt(a,b){const W=360,H=132,c=mk(W,H),g=c.getContext('2d');g.fillStyle='#0f1b3d';rr(g,4,4,W-8,H-8,14);g.fill();g.strokeStyle='#f4f1ff';g.lineWidth=5;rr(g,4,4,W-8,H-8,14);g.stroke();
+  g.fillStyle='#ffd400';g.fillRect(16,H/2-2,W-32,4);g.textAlign='center';g.textBaseline='middle';
+  for(const[s,y]of[[a,H*0.29],[b,H*0.72]]){let sz=34;g.font=`800 ${sz}px ${F}`;while(sz>16&&g.measureText(s).width>W-36){sz-=1;g.font=`800 ${sz}px ${F}`}g.fillStyle='#fff';g.fillText(s,W/2,y)}
+  return c}
+function hallSigns(){const vn=vNames(),hnm=hNames();
+  for(const[a,b,i]of hallSpans(vRoad))for(const[c,d,j]of hallSpans(hRoad)){const x=(a+b+1)/2,y=(c+d+1)/2;
+    if(map[(y|0)*N+(x|0)]||map[(c)*N+a])continue;if(Math.hypot(x-FOUNT.x,y-FOUNT.y)<3)continue;if(sprites.some(s=>s.kind!=='sign'&&Math.hypot(s.x-x,s.y-y)<1.2))continue;
+    sprites.push({kind:'sign',name:'a hallway sign',img:signArt(vn[i%vn.length],hnm[j%hnm.length]),x,y,h:0.3,z:1.1,r:0})}}
 function placeName(x,y){
   const cx=clamp(x|0,0,N-1),cy=clamp(y|0,0,N-1),v=vRoad[cx],h=hRoad[cy],vn=vNames(),hn=hNames(),ind=isIndoor();
   if(v>=0&&h>=0)return(ind?'the junction of ':'the corner of ')+vn[v%vn.length]+' and '+hn[h%hn.length];
@@ -741,6 +760,18 @@ async function loadHD(){
   const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png']];
   await Promise.all(assets.map(([k,src])=>new Promise(res=>{const im=new Image();im.onload=()=>{HD[k]=im;res()};im.onerror=()=>res();im.src=src})));
 }
+/* Furniture for the indoor areas: office desks, library reading tables and atrium benches. */
+function propArt(kind){const c=mk(240,150),g=c.getContext('2d'),wood='#8a5f3c',woodD='#5c3c26',metal='#3a3550';
+  if(kind==='desk'){g.fillStyle=metal;g.fillRect(36,78,10,70);g.fillRect(194,78,10,70);g.fillStyle='#d9d4e8';g.fillRect(20,70,200,12);g.fillStyle='#9d97b4';g.fillRect(20,82,200,5);
+    g.fillStyle='#1b1830';rr(g,74,8,92,58,6);g.fill();g.fillStyle='#3fa0e8';g.fillRect(80,14,80,44);g.fillStyle='#fff';g.fillRect(88,22,46,5);g.fillRect(88,32,60,4);g.fillRect(88,40,38,4);g.fillStyle='#1b1830';g.fillRect(114,64,12,8);
+    g.fillStyle='#2b2740';g.fillRect(92,72,56,6);g.fillStyle='#e0b040';g.beginPath();g.arc(186,62,8,0,TAU);g.fill();g.fillStyle='#7a6a9a';g.fillRect(180,62,12,8)}
+  else if(kind==='rtable'){g.fillStyle=woodD;g.fillRect(30,84,12,64);g.fillRect(198,84,12,64);g.fillStyle=wood;g.fillRect(14,74,212,14);g.fillStyle=woodD;g.fillRect(14,88,212,4);
+    g.fillStyle='#c9a24a';g.fillRect(64,66,4,10);g.fillRect(52,74,28,4);g.fillStyle='#1f7a4a';g.beginPath();g.moveTo(40,48);g.lineTo(92,48);g.lineTo(84,66);g.lineTo(48,66);g.closePath();g.fill();g.fillStyle='#ffe9a8';g.fillRect(50,64,32,4);
+    g.fillStyle='#f4efe2';g.beginPath();g.moveTo(130,74);g.lineTo(150,62);g.lineTo(170,66);g.lineTo(190,62);g.lineTo(210,74);g.closePath();g.fill();g.strokeStyle='#8a8070';g.lineWidth=2;g.beginPath();g.moveTo(170,66);g.lineTo(170,74);g.stroke();
+    g.fillStyle='#b8324a';g.fillRect(104,64,22,10);g.fillStyle='#3a6ab8';g.fillRect(106,56,18,8)}
+  else{g.fillStyle=metal;g.fillRect(30,96,10,52);g.fillRect(200,96,10,52);g.fillRect(30,40,8,60);g.fillRect(202,40,8,60);
+    g.fillStyle=wood;for(const y of[44,60])g.fillRect(24,y,192,11);g.fillStyle='#a3744c';g.fillRect(16,90,208,12);g.fillStyle=woodD;g.fillRect(16,102,208,4)}
+  return c}
 function decorArt(kind){
   const hk=kind==='fountain'&&isIndoor()?'mallFountain':kind==='tree'&&isIndoor()?'mallPlant':kind;
   const im=HD[hk]||HD[kind];
@@ -893,14 +924,18 @@ function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.s
   for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
     if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
     IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
-  IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain')}
-function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.r>=0.6?IMG.fountain:IMG.tree}
+  IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
+function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree}
 function buildWorld(sd,fixedIds){
   const ind=isIndoor();
   genCity(sd);cityLook(sd);seed=sd;const R=rng(seed);sprites=[];targets=[];popups=[];particles=[];beams=[];
   sprites.push({kind:'decor',name:ind?'the atrium water feature':'the fountain',img:IMG.fountain,x:FOUNT.x,y:FOUNT.y,h:ind?1.15:1.35,z:0,r:0.6});
-  if(PARK){const pr=rng(seed+77);for(let i=0;i<9;i++){const x=PARK.x0+1+Math.floor(pr()*Math.max(1,PARK.w-2))+0.5,y=PARK.y0+1+Math.floor(pr()*Math.max(1,PARK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',name:ind?'an indoor planter':'a tree',img:IMG.tree,x,y,h:ind?1.15:2.6,z:0,r:0.3})}}
-  if(ind){const pr2=rng(seed+191);for(const z of EXTRA_ZONES){for(let i=0;i<3;i++){const x=z.x0+1+Math.floor(pr2()*Math.max(1,z.w-2))+0.5,y=z.y0+1+Math.floor(pr2()*Math.max(1,z.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.8))sprites.push({kind:'decor',name:'an indoor planter',img:IMG.tree,x,y,h:1.1,z:0,r:0.3})}}}
+  if(PARK){const pr=rng(seed+77);for(let i=0;i<(ind?1:9);i++){const x=PARK.x0+1+Math.floor(pr()*Math.max(1,PARK.w-2))+0.5,y=PARK.y0+1+Math.floor(pr()*Math.max(1,PARK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',name:ind?'an indoor planter':'a tree',img:IMG.tree,x,y,h:ind?1.15:2.6,z:0,r:0.3})}}
+  if(ind){const pr2=rng(seed+191);for(const z of EXTRA_ZONES){for(let i=0;i<(/Library/.test(ZONES[z.i+','+z.j]||'')?1:3);i++){const x=z.x0+1+Math.floor(pr2()*Math.max(1,z.w-2))+0.5,y=z.y0+1+Math.floor(pr2()*Math.max(1,z.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.8))sprites.push({kind:'decor',name:'an indoor planter',img:IMG.tree,x,y,h:1.1,z:0,r:0.3})}}}
+  if(ind){const pr3=rng(seed+313),area=a=>{const b=zoneBoxes().find(z=>IA[(z.y0+1)*N+z.x0+1]===a);return b};
+    const put=(b,n,art,name,h,gap)=>{if(!b)return;for(let i=0;i<n*10&&n>0;i++){const x=b.x0+Math.floor(pr3()*(b.x1-b.x0+1))+0.5,y=b.y0+Math.floor(pr3()*(b.y1-b.y0+1))+0.5;
+      if(Math.hypot(x-FOUNT.x,y-FOUNT.y)<2.2||Math.hypot(x-SPAWN.x,y-SPAWN.y)<1.6||sprites.some(s=>Math.hypot(s.x-x,s.y-y)<gap))continue;sprites.push({kind:'decor',art,name,img:IMG[art],x,y,h,z:0,r:0.32});n--}};
+    put(area(2),6,'desk','an office desk',0.78,1.5);put(area(4),4,'rtable','a reading table',0.66,1.5);put(area(1),4,'bench','a bench',0.5,1.8)}
   const blocked=new Set(sprites.map(s=>((s.y|0)*N+(s.x|0))));
   reach=new Uint8Array(N*N);{const s0=(SPAWN.y|0)*N+(SPAWN.x|0),q=[s0];reach[s0]=1;for(let i=0;i<q.length;i++){const c=q[i];for(const d of[1,-1,N,-N]){const n=c+d;if(!reach[n]&&!map[n]&&!blocked.has(n)){reach[n]=1;q.push(n)}}}}
   const cand=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const c=y*N+x;if(map[c]||blocked.has(c)||!reach[c])continue;if(Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<6)continue;
@@ -918,7 +953,8 @@ function buildWorld(sd,fixedIds){
     o.imgs=tall?IMG[t.k+'T']:IMG[t.k];o.img=o.imgs[0];o.zone=t.cat==='web'?[h*(1-126/ch),h*(1-2/ch)]:[0,h];
     targets.push(o);sprites.push(o)}
   if(fixedIds)for(const o of targets)if(fixedIds.includes(o.id)){o.fixed=true;o.hp=0;o.img=o.imgs[1]}
-  blockedCells=new Set(sprites.filter(s=>s.kind!=='popup').map(s=>((s.y|0)*N+(s.x|0))));
+  if(ind)hallSigns();
+  blockedCells=new Set(sprites.filter(s=>s.kind!=='popup'&&s.kind!=='sign').map(s=>((s.y|0)*N+(s.x|0))));
   if(!ind)buildGround();placeDoor();
 }
 let reach=new Uint8Array(N*N);
@@ -1319,92 +1355,52 @@ const _pk8=new Uint8ClampedArray(4),_pk32=new Uint32Array(_pk8.buffer);
 const packRGB=(r,g,b)=>{_pk8[0]=r;_pk8[1]=g;_pk8[2]=b;_pk8[3]=255;return _pk32[0]};
 const NFOG=16,FOG_R=20,FOG_G=16,FOG_B=38,FOG32=packRGB(FOG_R,FOG_G,FOG_B);
 let CEIL_LUT=null,FLOOR_LUT=null;
+const NZ=6;
+function inTex(z,x,y){
+  const lx=x&31,ly=y&31,checker=((x>>5)+(y>>5))&1,n=hn(x,y,z+40);let cr,cg,cb,fr,fg,fb;
+  // ceilings
+  if(z===1){const beam=lx<2||lx>29||ly<2||ly>29,sub=(lx===15||lx===16||ly===15||ly===16);
+    if(beam){cr=36;cg=34;cb=56}else if(sub){cr=58;cg=66;cb=92}else{const gl=1-Math.hypot(lx-15.5,ly-15.5)/24;cr=118+gl*72;cg=168+gl*64;cb=214+gl*36}}
+  else if(z===2){const grid=(lx&15)===0||(ly&15)===0,led=lx>=9&&lx<=22&&ly>=9&&ly<=22,frame=lx>=7&&lx<=24&&ly>=7&&ly<=24;
+    if(led){const e=(lx===9||lx===22||ly===9||ly===22);cr=e?200:236;cg=e?210:244;cb=e?232:255}else if(frame){cr=48;cg=50;cb=70}else if(grid){cr=54;cg=54;cb=76}else{cr=82+n*6;cg=82+n*6;cb=104+n*6}}
+  else if(z===3){const grid=lx===0||ly===0,dx=Math.abs(x-32),dy=Math.abs(y-32),led=dx<=7&&dy<=7,frame=dx<=9&&dy<=9;
+    if(led){cr=255;cg=236;cb=196}else if(frame){cr=58;cg=40;cb=50}else if(grid){cr=62;cg=44;cb=58}else{const gl=Math.max(0,1-Math.hypot(x-32,y-32)/28)*30;cr=92+gl;cg=66+gl*0.8;cb=72+gl*0.5}}
+  else if(z===4){const beam=lx<3||ly<3,d=Math.hypot(lx-16.5,ly-16.5);
+    if(d<5.5){cr=255;cg=226;cb=168}else if(d<7){cr=120;cg=92;cb=60}else if(beam){cr=46;cg=30;cb=28}else{const gl=Math.max(0,1-d/16)*24;cr=70+gl+n*5;cg=48+gl*0.7+n*4;cb=42+gl*0.4}}
+  else{const grid=(lx===0||ly===0),led=(x>=22&&x<=42&&y>=14&&y<=50),frame=(x>=20&&x<=44&&y>=12&&y<=52);
+    if(led){cr=252;cg=246;cb=224}else if(frame){cr=44;cg=41;cb=64}else if(grid){cr=50;cg=46;cb=72}else{const gl=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/28)*24;cr=68+gl;cg=64+gl;cb=92+gl*0.85}}
+  // floors
+  if(z===1){const seam=(lx===0||ly===0);if(seam){fr=56;fg=50;fb=78}else{fr=checker?112:96;fg=checker?104:89;fb=checker?138:122;const gl=Math.max(0,1-Math.hypot(lx-16,ly-16)/22)*14;fr+=gl;fg+=gl*1.1;fb+=gl*1.2}}
+  else if(z===2){// office carpet tiles, laid in alternating directions
+    const q=((x>>4)+(y>>4))&1,stripe=q?((x>>1)&1):((y>>1)&1),seam=(x&15)===0||(y&15)===0;
+    fr=62+stripe*7+n*6;fg=72+stripe*7+n*6;fb=98+stripe*8+n*6;if(seam){fr-=9;fg-=9;fb-=9}}
+  else if(z===3){// warm ceramic food-court tiles
+    const t=((x>>3)+(y>>3))&1,grout=(x&7)===0||(y&7)===0;
+    if(grout){fr=72;fg=56;fb=60}else{fr=(t?138:118)+n*8;fg=(t?102:86)+n*6;fb=(t?86:76)+n*5}
+    const pool=Math.max(0,1-Math.hypot(x-32,y-32)/24)*16;fr+=pool;fg+=pool*0.9;fb+=pool*0.7}
+  else if(z===4){// library wood planks
+    const col=(x/6)|0,off=(hn(col,0,9)*32)|0,end=((y+off)&31)===0,edge=x%6===0,g=hn(col,(y+off)>>5,11);
+    fr=104+g*26+n*8;fg=72+g*18+n*6;fb=54+g*12+n*4;if(edge||end){fr-=26;fg-=20;fb-=16}
+    if(hn(x,y>>2,13)>0.9){fr-=8;fg-=6;fb-=4}}
+  else if(z===5){// lounge rug with a dotted pattern
+    const dot=(lx%8===4)&&(ly%8===4),border=lx<2||ly<2;
+    fr=50+n*6;fg=92+n*6;fb=100+n*6;if(dot){fr+=34;fg+=30;fb+=18}if(border){fr-=12;fg-=16;fb-=16}}
+  else{const seam=(lx===0||ly===0),subSeam=(lx===16||ly===16);fr=checker?88:82;fg=checker?81:75;fb=checker?114:107;
+    if(seam){fr=54;fg=49;fb=74}else if(subSeam){fr-=7;fg-=7;fb-=7}const pool=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/25)*18;fr+=pool;fg+=pool*0.95;fb+=pool*0.85}
+  return[cr,cg,cb,fr,fg,fb]}
 function buildIndoorPlanes(){
   if(CEIL_LUT)return;
-  // 64x64 texels spanning 2.0 x 2.0 world units (32 texels per 1.0 map cell) across 3 indoor zones & 16 mip/fog levels
-  CEIL_LUT=new Uint32Array(NFOG*3*4096);
-  FLOOR_LUT=new Uint32Array(NFOG*3*4096);
-  const rawC=[new Float32Array(4096*3),new Float32Array(4096*3),new Float32Array(4096*3)];
-  const rawF=[new Float32Array(4096*3),new Float32Array(4096*3),new Float32Array(4096*3)];
-  const avgC=[[0,0,0],[0,0,0],[0,0,0]],avgF=[[0,0,0],[0,0,0],[0,0,0]];
-  for(let z=0;z<3;z++){
-    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-      const i=(y*64+x)*3,lx=x&31,ly=y&31;
-      // --- CEILING ---
-      let cr,cg,cb;
-      if(z===1){
-        // Zone 1 (Grand Atrium Mall): Vaulted glass skylight panes with dark steel mullions
-        const beam=lx<2||lx>29||ly<2||ly>29,sub=(lx===15||lx===16||ly===15||ly===16);
-        if(beam){cr=36;cg=34;cb=56}
-        else if(sub){cr=58;cg=66;cb=92}
-        else{const gl=1-Math.hypot(lx-15.5,ly-15.5)/24;cr=118+gl*72;cg=168+gl*64;cb=214+gl*36}
-      }else if(z===2){
-        // Zone 2 (Office / Food Court / Library): Warm coffered ceiling with recessed square LED downlight every 2x2 cells
-        const grid=lx===0||ly===0;
-        const dx=Math.abs(x-32),dy=Math.abs(y-32),led=dx<=7&&dy<=7,frame=dx<=9&&dy<=9;
-        if(led){cr=255;cg=247;cb=220}
-        else if(frame){cr=46;cg=42;cb=66}
-        else if(grid){cr=52;cg=47;cb=74}
-        else{const gl=Math.max(0,1-Math.hypot(x-32,y-32)/28)*26;cr=74+gl;cg=68+gl;cb=98+gl*0.8}
-      }else{
-        // Zone 0 (Mall Concourses & Corridors): Acoustic ceiling tiles + rectangular recessed LED troffer every 2x2 cells
-        const grid=(lx===0||ly===0);
-        const led=(x>=22&&x<=42&&y>=14&&y<=50),frame=(x>=20&&x<=44&&y>=12&&y<=52);
-        if(led){cr=252;cg=246;cb=224}
-        else if(frame){cr=44;cg=41;cb=64}
-        else if(grid){cr=50;cg=46;cb=72}
-        else{const gl=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/28)*24;cr=68+gl;cg=64+gl;cb=92+gl*0.85}
-      }
-      rawC[z][i]=cr;rawC[z][i+1]=cg;rawC[z][i+2]=cb;
-      avgC[z][0]+=cr/4096;avgC[z][1]+=cg/4096;avgC[z][2]+=cb/4096;
-
-      // --- FLOOR ---
-      let fr,fg,fb;
-      const checker=((x>>5)+(y>>5))&1;
-      if(z===1){
-        // Zone 1 (Grand Atrium Mall): Two-tone polished lavender-cream marble tiles with skylight reflection
-        const seam=(lx===0||ly===0);
-        if(seam){fr=56;fg=50;fb=78}
-        else{fr=checker?112:96;fg=checker?104:89;fb=checker?138:122;const gl=Math.max(0,1-Math.hypot(lx-16,ly-16)/22)*14;fr+=gl;fg+=gl*1.1;fb+=gl*1.2}
-      }else if(z===2){
-        // Zone 2 (Office / Library / Food Court): Warm architectural carpet / parquet squares + soft downlight pool
-        const seam=(lx===0||ly===0);
-        fr=checker?82:75;fg=checker?72:66;fb=checker?104:96;
-        if(seam){fr-=12;fg-=12;fb-=12}
-        const pool=Math.max(0,1-Math.hypot(x-32,y-32)/24)*20;
-        fr+=pool;fg+=pool*0.95;fb+=pool*0.8;
-      }else{
-        // Zone 0 (Concourses & Hallways): Large terrazzo stone tiles + soft specular reflection under LED troffer
-        const seam=(lx===0||ly===0),subSeam=(lx===16||ly===16);
-        fr=checker?88:82;fg=checker?81:75;fb=checker?114:107;
-        if(seam){fr=54;fg=49;fb=74}else if(subSeam){fr-=7;fg-=7;fb-=7}
-        const pool=Math.max(0,1-Math.hypot((x-32)*1.1,(y-32)*0.75)/25)*18;
-        fr+=pool;fg+=pool*0.95;fb+=pool*0.85;
-      }
-      rawF[z][i]=fr;rawF[z][i+1]=fg;rawF[z][i+2]=fb;
-      avgF[z][0]+=fr/4096;avgF[z][1]+=fg/4096;avgF[z][2]+=fb/4096;
-    }
-  }
-  for(let f=0;f<NFOG;f++){
-    // Distance d corresponding to fog bucket f (0 .. ~22 steps)
-    const t=f/(NFOG-1),fog=Math.min(0.84,t*0.86),detail=Math.pow(1-t,1.35);
-    for(let z=0;z<3;z++){
-      const base=(f*3+z)*4096;
-      for(let p=0;p<4096;p++){
-        const i=p*3;
-        // Blend high-frequency tile detail toward zone average first (anti-aliasing mip), then blend into distance fog
-        const cr0=avgC[z][0]+(rawC[z][i]-avgC[z][0])*detail;
-        const cg0=avgC[z][1]+(rawC[z][i+1]-avgC[z][1])*detail;
-        const cb0=avgC[z][2]+(rawC[z][i+2]-avgC[z][2])*detail;
-        CEIL_LUT[base+p]=packRGB(cr0+(FOG_R-cr0)*fog,cg0+(FOG_G-cg0)*fog,cb0+(FOG_B-cb0)*fog);
-
-        const fr0=avgF[z][0]+(rawF[z][i]-avgF[z][0])*detail;
-        const fg0=avgF[z][1]+(rawF[z][i+1]-avgF[z][1])*detail;
-        const fb0=avgF[z][2]+(rawF[z][i+2]-avgF[z][2])*detail;
-        FLOOR_LUT[base+p]=packRGB(fr0+(FOG_R-fr0)*fog,fg0+(FOG_G-fg0)*fog,fb0+(FOG_B-fb0)*fog);
-      }
-    }
-  }
+  // 64x64 texels spanning 2.0 x 2.0 world units (32 texels per 1.0 map cell), one set per indoor area, 16 mip/fog levels
+  CEIL_LUT=new Uint32Array(NFOG*NZ*4096);FLOOR_LUT=new Uint32Array(NFOG*NZ*4096);
+  const raw=new Float32Array(NZ*4096*6),avg=new Float32Array(NZ*6);
+  for(let z=0;z<NZ;z++)for(let y=0;y<64;y++)for(let x=0;x<64;x++){const t=inTex(z,x,y),i=(z*4096+y*64+x)*6;for(let k=0;k<6;k++){const v=clamp(t[k],0,255);raw[i+k]=v;avg[z*6+k]+=v/4096}}
+  for(let f=0;f<NFOG;f++){const t=f/(NFOG-1),fog=Math.min(0.84,t*0.86),detail=Math.pow(1-t,1.35);
+    for(let z=0;z<NZ;z++){const base=(f*NZ+z)*4096;
+      for(let p=0;p<4096;p++){const i=(z*4096+p)*6,c=[0,0,0,0,0,0];
+        // Blend high-frequency detail toward the area's average first (a cheap mip), then into the distance fog
+        for(let k=0;k<6;k++){const a=avg[z*6+k];c[k]=a+(raw[i+k]-a)*detail}
+        CEIL_LUT[base+p]=packRGB(c[0]+(FOG_R-c[0])*fog,c[1]+(FOG_G-c[1])*fog,c[2]+(FOG_B-c[2])*fog);
+        FLOOR_LUT[base+p]=packRGB(c[3]+(FOG_R-c[3])*fog,c[4]+(FOG_G-c[4])*fog,c[5]+(FOG_B-c[5])*fog)}}}
 }
 function drawIndoorPlanes(W,H,half,dirX,dirY,plX,plY){
   buildIndoorPlanes();
@@ -1415,11 +1411,11 @@ function drawIndoorPlanes(W,H,half,dirX,dirY,plX,plY){
     if(dy>-1.2&&dy<1.2){indBuf32.fill(FOG32,row,row+W);continue}
     const isFloor=dy>0,dist=isFloor?(0.5*H)/dy:H/(-dy);
     if(dist>24){indBuf32.fill(FOG32,row,row+W);continue}
-    const fi=Math.min(NFOG-1,(dist/22*(NFOG-1))|0),lut=isFloor?FLOOR_LUT:CEIL_LUT,fBase=fi*3*4096;
+    const fi=Math.min(NFOG-1,(dist/22*(NFOG-1))|0),lut=isFloor?FLOOR_LUT:CEIL_LUT,fBase=fi*NZ*4096;
     let ux=((P.x+dist*rx0)*FP)|0,uy=((P.y+dist*ry0)*FP)|0;
     const dux=(dist*drx*FP)|0,duy=(dist*dry*FP)|0;
     for(let x=0;x<W;x++){
-      const cx=ux>>>21,cy=uy>>>21,z=(cx<N&&cy<N)?zoneGrid[cy*N+cx]:0;
+      const cx=ux>>>21,cy=uy>>>21,z=(cx<N&&cy<N)?IA[cy*N+cx]:0;
       indBuf32[row+x]=lut[fBase+z*4096+(((uy>>>10)&0xFC0)|((ux>>>16)&63))];
       ux=(ux+dux)|0;uy=(uy+duy)|0;
     }
@@ -1803,7 +1799,7 @@ let mapZoom=1,mapFrom='play';
 function openMap(){if(state!=='play'&&state!=='paused')return;mapFrom=state==='play'?'play':'pause';if(state==='play'){state='paused';clearKeys();unlockMouse();musicStop()}
   $('mapH').textContent=isIndoor()?'Indoor complex directory':'City map';drawBigMap();fillMapList();$('mapDlg').showModal();const f=$('mapList').querySelector('button');(f||$('mapClose')).focus()}
 function mapCellColor(x,y){const c=y*N+x,v=map[c],ind=isIndoor();if(v===9)return'#06040f';if(v)return ind?'#4a3f86':['#4a3f86','#7a4a3a','#24507a','#1f6b6b','#6a5a3a','#5a3a6a','#3a5a4a','#555'][v%8];
-  const z=zoneGrid[c];if(ind)return z===1?'#e6cdf2':z===2?'#f2dfbc':'#d6d0f0';const m=GMAT[c];if(m<=13)return m>=8&&m<=13?'#6e6c7a':'#3d3b4a';if(m===15)return'#c48f76';if(m===16)return'#9aa0b6';if(m>=17)return m===17?'#4f9a5a':'#c9b68f';return'#b9b3c6'}
+  const z=zoneGrid[c];if(ind)return['#d6d0f0','#e6cdf2','#cfe0f5','#f2dfbc','#e8cfa8','#c8ece6'][IA[c]]||'#d6d0f0';const m=GMAT[c];if(m<=13)return m>=8&&m<=13?'#6e6c7a':'#3d3b4a';if(m===15)return'#c48f76';if(m===16)return'#9aa0b6';if(m>=17)return m===17?'#4f9a5a':'#c9b68f';return'#b9b3c6'}
 function zoneBoxes(){const B={};for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(!zoneGrid[y*N+x]||vRoad[x]>=0||hRoad[y]>=0)continue;const k=bxOf[x]+','+byOf[y];if(!ZONES[k])continue;const b=B[k]||(B[k]={x0:x,y0:y,x1:x,y1:y,name:ZONES[k]});if(x<b.x0)b.x0=x;if(y<b.y0)b.y0=y;if(x>b.x1)b.x1=x;if(y>b.y1)b.y1=y}return Object.values(B)}
 function drawBigMap(){const cvm=$('bigMap'),cs=12*mapZoom,d=Math.min(2,window.devicePixelRatio||1),px=N*cs;cvm.width=Math.round(px*d);cvm.height=Math.round(px*d);cvm.style.width=px+'px';cvm.style.height=px+'px';
   const g=cvm.getContext('2d');if(!g)return;g.setTransform(d,0,0,d,0,0);for(let y=0;y<N;y++)for(let x=0;x<N;x++){g.fillStyle=mapCellColor(x,y);g.fillRect(x*cs,y*cs,cs+0.5,cs+0.5)}
@@ -1885,7 +1881,7 @@ async function boot(d){
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
   hud();requestAnimationFrame(frame);regSW();
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},IA,get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
 }
 window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
