@@ -163,6 +163,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>Space or F</dt><dd>Blast (hold to keep blasting)</dd>
           <dt>C</dt><dd>Scan: hear the nearest barrier, its distance, clock direction and the route to it</dd>
           <dt>T</dt><dd>Turn to face the nearest barrier</dd>
+          <dt>Left and right in 45-degree step mode</dt><dd>Each tap turns to the next compass direction, with a tone for each one. North is a high double tone.</dd>
           <dt>B</dt><dd>Aim at the nearest overlay or pop-up and stay locked on it until it's blasted. Turning breaks the lock.</dd>
           <dt>G</dt><dd>Autopilot: walk to the nearest barrier and face it</dd>
           <dt>I</dt><dd>Status: score, time, patience and where you are</dd>
@@ -188,6 +189,8 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label class="full">Colors <select id="sColors"><option value="standard">Standard</option><option value="redgreen">Red-green color blind friendly (protanopia, deuteranopia)</option><option value="blueyellow">Blue-yellow color blind friendly (tritanopia)</option><option value="mono">Grayscale: shapes and words only</option><option value="dim">Dim and soft, for light sensitivity</option></select></label>
           <label><input type="checkbox" id="sTouch"> Touch controls</label>
           <label><input type="checkbox" id="sTimer"> Speed-run timer</label>
+          <label><input type="checkbox" id="sCompass"> Compass tones and warnings: a tone for each direction as you turn, and a heads-up before you walk into something</label>
+          <label><input type="checkbox" id="sSnap"> Turn in 45-degree steps: each tap of left or right turns to the next compass direction</label>
           <label>Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
           <label>Mode <select id="sMode"><option value="chill">Chill: pop-ups can't hurt you</option><option value="classic">Classic: pop-ups drain patience</option><option value="hard">Hard: pop-ups bite and each barrier ends with a quiz</option></select></label>
           <label class="full">Aim <select id="sAimMode"><option value="free">Free: you aim up and down</option><option value="auto">Auto: up and down aims itself</option><option value="flat">Left and right only (best with a screen reader)</option></select></label>
@@ -250,10 +253,10 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 /* ---------- settings ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:false,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both'};
+const S={voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:false,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',compass:false,snap:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats']];
+const SET=[['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sCompass','compass'],['sSnap','snap']];
 function syncForm(){for(const[id,k]of SET){const e=$(id);if(e.type==='checkbox')e.checked=!!S[k];else e.value=S[k]}}
 function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(IMG.popup)reArt()}
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
@@ -541,7 +544,7 @@ const P={x:SPAWN.x,y:SPAWN.y,a:SPAWN.a,hp:100,pitch:0};
 const PMIN=-0.4,PMAX=0.55;
 let mousePitch=0;
 let quiz=null,wave=null,sprintLock=false,apUsed=false,daily=false,quizRight=0,quizWrong=0,shieldT=0;
-let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,lockOn=null,musicOn=true,tNow=0;
+let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,lockOn=null,snapT=null,snapTo=null,snapReq=0,cmpU=null,cmpMoved=0,cmpQuiet=0,aheadKey='',aheadT=-9,musicOn=true,tNow=0;
 const K={};
 const left=()=>targets.filter(t=>!t.fixed).length;
 
@@ -566,6 +569,9 @@ const SFX={
   hit(){tone({f:240,f2:90,type:'triangle',t:0.12,v:0.35})},
   fix(){const t=AC?AC.currentTime:0;['C5','E5','G5','C6'].forEach((n,i)=>tone({f:fq(n),type:'square',t:0.16,v:0.14,at:t+i*0.07,lp:3000}));noise({t:0.3,v:0.12,f:6000,type:'highpass',at:t+0.28})},
   pop(){tone({f:500,f2:1500,type:'sine',t:0.09,v:0.3})},
+  compass(i){const t=AC?AC.currentTime:0,F=[1047,932,831,740,659,587,523,494],card=i%2===0;tone({f:F[i],type:card?'sine':'triangle',t:card?0.16:0.06,v:card?0.32:0.18,at:t});if(i===0)tone({f:F[0],type:'sine',t:0.12,v:0.32,at:t+0.17})},
+  tick(){noise({t:0.02,v:0.05,f:3500,type:'highpass'})},
+  warn(){const t=AC?AC.currentTime:0;tone({f:220,type:'square',t:0.07,v:0.16,lp:900,at:t});tone({f:220,type:'square',t:0.07,v:0.16,lp:900,at:t+0.1})},
   alert(){const t=AC?AC.currentTime:0;tone({f:880,type:'square',t:0.09,v:0.16,lp:2500,at:t});tone({f:1320,type:'square',t:0.12,v:0.16,lp:2500,at:t+0.11})},
   dmg(){tone({f:130,f2:70,type:'sawtooth',t:0.28,v:0.25,lp:900})},
   bump(){tone({f:95,f2:60,type:'sine',t:0.08,v:0.35})},
@@ -614,6 +620,9 @@ function nearestWave(){let b=null,bd=1e9;for(const p of popups){if(!p.wave)conti
 function focusT(){return(wave&&nearestWave())||nearest()}
 function nearest(){let b=null,bd=1e9;for(const t of targets){if(t.fixed||t.shield)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;b=t}}return b}
 const clockOf=rel=>{let c=Math.round(rel/(PI/6));c=((c%12)+12)%12;return c===0?12:c};
+const CNAMES=['north','northeast','east','southeast','south','southwest','west','northwest'];
+function compassOf(a){const d=((a*180/PI+90)%360+360)%360;return CNAMES[Math.round(d/45)%8]}
+function headingSay(){const d=((P.a*180/PI+90)%360+360)%360,i=Math.round(d/45)%8,off=angDiff(i*PI/4,d*PI/180);if(Math.abs(off)<0.14)return CNAMES[i];const j=(i+(off<0?1:7))%8;return`between ${CNAMES[i]} and ${CNAMES[j]}`}
 function heading(){const d=((P.a*180/PI+90)%360+360)%360;return['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(d/45)%8]}
 function zoneOf(s){return s.zone||[s.z||0,(s.z||0)+s.h]}
 function zc(s){const z=zoneOf(s);return(z[0]+z[1])/2}
@@ -639,16 +648,16 @@ function roadOf(x,y,dx,dy){if(dy&&vRoad[x]>=0)return VN[vRoad[x]%VN.length];if(d
 function routeSay(r){const p=r.path;if(!p.length)return null;let cx=r.s!=null?r.s%N:P.x|0,cy=r.s!=null?(r.s/N)|0:P.y|0;const segs=[];
   for(const w of p){const nx=w.x|0,ny=w.y|0,dx=nx-cx,dy=ny-cy;if(!dx&&!dy)continue;const l=segs[segs.length-1];if(l&&l.dx===dx&&l.dy===dy){l.n++}else segs.push({dx,dy,n:1,x:nx,y:ny});cx=nx;cy=ny}
   const s0=segs[0],c=relCat(angDiff(Math.atan2(s0.dy,s0.dx),P.a));
-  let turn='',onto='';if(segs[1]){const s1=segs[1],cr=s0.dx*s1.dy-s0.dy*s1.dx;turn=cr>0?'right':'left';const rd=roadOf(s1.x,s1.y,s1.dx,s1.dy);onto=rd?' onto '+rd:''}
+  let turn='',onto='';if(segs[1]){const s1=segs[1],cr=s0.dx*s1.dy-s0.dy*s1.dx;turn=cr>0?'right':'left';const rd=roadOf(s1.x,s1.y,s1.dx,s1.dy);onto=(rd?' onto '+rd:'')+', facing '+compassOf(Math.atan2(s1.dy,s1.dx))}
   const soon=c==='ahead'&&turn&&s0.n<=3;let t;
   if(soon)t=`${turn} turn${onto} in ${stepsW(s0.n)}`;
-  else{t=c==='ahead'?`straight on for ${stepsW(s0.n)}`:c==='back'?`turn around, then ${stepsW(s0.n)}`:c.startsWith('bear')?`${c} for ${stepsW(s0.n)}`:`${c} now, then ${stepsW(s0.n)}`;t+=turn?`, then ${turn}${onto}`:`, and I'm there`}
+  else{t=c==='ahead'?`straight on for ${stepsW(s0.n)}`:c==='back'?`turn around to face ${compassOf(Math.atan2(s0.dy,s0.dx))}, then ${stepsW(s0.n)}`:c.startsWith('bear')?`${c} for ${stepsW(s0.n)}`:`${c} now to face ${compassOf(Math.atan2(s0.dy,s0.dx))}, then ${stepsW(s0.n)}`;t+=turn?`, then ${turn}${onto}`:`, and I'm there`}
   const seg=s0.dx+','+s0.dy+'|'+turn+'|'+segs.length;return{t,seg,key:seg+'|'+(soon?'soon':'')+'|'+(c==='ahead'?'on':'off'),aligned:c==='ahead'}}
 function aimSay(t,d,rel){const vn=vNeed(t,Math.max(1,d)),hc=hCone(t,Math.max(0.5,d),Math.abs(rel));
   const side=rel>0?'right':'left',near=Math.abs(rel)<0.5;
   let s=`The ${t.type.name} is ${hc?'dead ahead':near?`a touch to my ${side}`:`at ${clockOf(rel)} o'clock`}, ${stepsW(Math.round(d))} away`;
   if(!seen(t))s+=`, but a wall is in the way`;
-  if(!hc)s+=near?`. Nudge ${side}`:`. Turn ${side}`;else if(vn)s+=`. Look ${vn>0?'up':'down'}`;
+  if(!hc)s+=near?`. Nudge ${side}`:`. Turn ${side}, toward ${compassOf(P.a+rel)}`;else if(vn)s+=`. Look ${vn>0?'up':'down'}`;
   return{t:s+'.',key:'a'+(hc?'0':near?'n'+side:clockOf(rel))+vn}}
 function monoTick(dt){
   mono.rt-=dt;
@@ -678,9 +687,9 @@ function autoPitch(dt){let best=null,bs=1e9;for(const s of sprites){if(!((s.kind
 const AIMN={free:'Aim mode: free. R and V look up and down.',auto:'Aim mode: auto. Turn left and right, and up and down aims itself.',flat:'Aim mode: left and right only. A barrier straight ahead is lined up, whatever its height.'};
 function cycleAim(){S.aimMode=S.aimMode==='free'?'auto':S.aimMode==='auto'?'flat':'free';saveS();syncForm();info(AIMN[S.aimMode])}
 function toggleMono(){S.mono=!S.mono;saveS();syncForm();applyS();monoReset();info(S.mono?'Inner monologue on. I\'ll think out loud with directions.':'Inner monologue off.')}
-function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S.mono,voice:S.voice,aim:S.aim,sonar:S.sonar};Object.assign(S,{sr:true,aimMode:'flat',mono:true,voice:false,aim:true,sonar:true});if('speechSynthesis'in window)speechSynthesis.cancel()}
+function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S.mono,voice:S.voice,aim:S.aim,sonar:S.sonar,compass:S.compass,snap:S.snap};Object.assign(S,{sr:true,aimMode:'flat',mono:true,voice:false,aim:true,sonar:true,compass:true,snap:true});if('speechSynthesis'in window)speechSynthesis.cancel()}
   else{Object.assign(S,S.srPrev||{aimMode:'free',mono:false,voice:true});S.sr=false;delete S.srPrev}
-  saveS();syncForm();applyS();monoReset();announce(on?'Screen reader mode on. Aim is left and right only, the inner monologue gives directions, and the game voice is off so your screen reader does the talking. When an overlay appears you will hear a beep, and B aims at it.':'Screen reader mode off. Your earlier settings are back.')}
+  saveS();syncForm();applyS();monoReset();announce(on?'Screen reader mode on. Aim is left and right only, the inner monologue gives directions, and the game voice is off so your screen reader does the talking. Each tap of left or right turns 45 degrees to the next compass direction, and you hear a tone for each one: north is a high double tone, and the tones get lower going clockwise through east, south and west. The in-between directions are short blips. When an overlay appears you will hear a beep, and B aims at it.':'Screen reader mode off. Your earlier settings are back.')}
 
 /* ---------- autopilot ---------- */
 const DIR4=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -771,10 +780,18 @@ function nearestPop(){let b=null,bs=1e9;for(const p of popups){const d=Math.hypo
 function lockSay(p){p.said=true;if(AC)SFX.ping(0,1200,0.2,true);info(`Locked on the ${p.wave?'overlay widget':'pop-up overlay'}, ${Math.round(Math.hypot(p.x-P.x,p.y-P.y))} steps away. Blast it!`)}
 function aimPop(){const p=nearestPop();if(!p){info('No overlays or pop-ups right now.');return}p.said=false;turnTo=p;lockOn=p;if(ap){ap=null;setAP()}}
 
+function compassTick(dt,active){if(cmpU==null){cmpU=P.a;return}const d=angDiff(P.a,cmpU),old=cmpU;cmpU+=d;if(!S.compass||state!=='play')return;
+  if(Math.abs(d)>1e-5&&active){const st=PI/12,a0=(old+PI/2)/st,a1=(cmpU+PI/2)/st;let bs=[];if(d>0){for(let b=Math.floor(a0+1e-6)+1;b<=Math.floor(a1+1e-6);b++)bs.push(b)}else{for(let b=Math.ceil(a1-1e-6);b<=Math.ceil(a0-1e-6)-1;b++)bs.push(b)}
+    for(const b of bs.slice(-3)){const k=((b%24)+24)%24;if(k%3===0)SFX.compass(k/3);else SFX.tick()}cmpMoved+=Math.abs(d);cmpQuiet=0}
+  else if(cmpMoved>0){cmpQuiet+=dt;if(cmpQuiet>0.4){if(cmpMoved>0.3&&!turnTo&&!lockOn&&!ap)announce(`Facing ${headingSay()}.`);cmpMoved=0}}}
+function aheadCheck(){if(!(S.compass||S.sr)||state!=='play')return;const c=Math.cos(P.a),sn=Math.sin(P.a);let hitAt=0,who=null;
+  for(let k=0.5;k<=1.6;k+=0.1){const x=P.x+c*k,y=P.y+sn*k;if(cell(x,y)){hitAt=k;who='wall:'+((y|0)*N+(x|0));break}let sp=null;for(const s of sprites){if(!s.r||s.kind==='popup')continue;if(Math.hypot(s.x-x,s.y-y)<s.r+0.2){sp=s;break}}if(sp){hitAt=k;who=sp;break}}
+  if(!who){aheadKey='';return}const key=typeof who==='string'?who:'s'+sprites.indexOf(who);if(key===aheadKey&&playTime-aheadT<6)return;aheadKey=key;aheadT=playTime;SFX.warn();
+  if(typeof who==='string')info(`Wall ahead, ${hitAt<1.05?'1 step':'2 steps'}.`);else{const nm=who.kind==='target'?(who.fixed?`the ${who.type.fixed}`:`the ${who.type.name}`):who.name||'a tree';info(`${nm[0].toUpperCase()+nm.slice(1)} is right in front of you${who.kind==='target'&&!who.fixed?'. That is a barrier, so blast it':''}.`)}}
 let blockT=0,blockSaid=-9;
 function moved0(dx,dy){return free(P.x+dx,P.y)||free(P.x,P.y+dy)}
 function blockedBy(dx,dy){const l=Math.hypot(dx,dy)||1,ax=P.x+dx/l*0.45,ay=P.y+dy/l*0.45;let b=null,bd=1e9;for(const s of sprites){if(!s.r||s.kind==='popup')continue;const d=Math.hypot(s.x-ax,s.y-ay)-s.r;if(d<bd){bd=d;b=s}}
-  if(b&&bd<0.35){const nm=b.kind==='target'?(b.fixed?`the ${b.type.fixed}`:`the ${b.type.name}`):b.name||'a tree';return`Blocked by ${nm}. Turn or step sideways with A or D.`}
+  if(b&&bd<0.35){const nm=b.kind==='target'?(b.fixed?`the ${b.type.fixed}`:`the ${b.type.name}`):b.name||'a tree';return`Blocked by ${nm}.${b.kind==='target'&&!b.fixed?' It is a barrier, so blast it, or':''} Turn or step sideways with A or D.`}
   return 'A wall is in the way. Turn left or right.'}
 /* corner sliding: when a wall corner clips you, ease sideways around it */
 function slide(dx,dy){const sp=Math.hypot(dx,dy);for(const k of[0.12,0.24,0.36])for(const sg of[1,-1]){
@@ -786,20 +803,25 @@ function update(dt){
   let turn=(K.right?1:0)-(K.left?1:0),f=(K.fwd?1:0)-(K.back?1:0),st=(K.sr?1:0)-(K.sl?1:0);
   if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
   if(turn||f||st){if(ap){ap=null;setAP()}if(!(lockOn&&turnTo===lockOn))turnTo=null}
-  const slow=S.speed==='slow';P.a+=turn*(slow?1.7:2.5)*dt+mouseTurn;mouseTurn=0;
+  const slow=S.speed==='slow';const manualTurn=!!(turn||snapReq||snapT!=null||Math.abs(mouseTurn)>1e-4);
+  if(S.snap&&(turn||snapReq||snapT!=null)){const st=PI/4,dir=turn||snapReq;if(snapT!=null&&snapReq){const rem=angDiff(snapT,P.a);if(Math.sign(rem)===snapReq)snapT+=snapReq*st;else{snapT=null;snapTo=null}}snapReq=0;if(snapT==null&&dir){const u=(P.a+PI/2)/st;snapT=(dir>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2;const lim=Math.abs(angDiff(snapT,P.a));let bt=null,br=1e9;for(const o of sprites){if(!((o.kind==='target'&&!o.fixed&&!o.shield)||o.kind==='popup'))continue;const dd=Math.hypot(o.x-P.x,o.y-P.y);if(dd>14||!seen(o))continue;const rel=angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.a);if(Math.sign(rel)!==dir||Math.abs(rel)<0.05||Math.abs(rel)>lim-0.05)continue;if(Math.abs(rel)<br){br=Math.abs(rel);bt=o}}if(bt){snapT=P.a+dir*br;snapTo=bt}}
+    if(snapT!=null){const r=rotTo(snapT,(slow?1.9:2.8)*dt);if(Math.abs(r)<1e-3){P.a=snapT;if(snapTo){const o=snapTo;snapTo=null;if(!turn){snapT=null;cmpMoved=0;info(`Lined up on the ${o.kind==='popup'?(o.wave?'overlay widget':'pop-up overlay'):o.type.name}. Blast it!`)}else{const u=(P.a+PI/2)/st;snapT=(turn>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2}}else snapT=turn?snapT+turn*st:null}}P.a+=mouseTurn}
+  else{snapReq=0;snapT=null;snapTo=null;P.a+=turn*(slow?1.7:2.5)*dt+mouseTurn}mouseTurn=0;
   const look=(K.lookup?1:0)-(K.lookdn?1:0);
   if(S.aimMode==='flat'){if(look&&playTime-flatSaid>4){flatSaid=playTime;info('Up and down aim is off. Press Y to change the aim mode.')}mousePitch=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*6)}
   else if(look||mousePitch){if(look)turnTo=null;P.pitch=clamp(P.pitch+look*(slow?0.75:1.1)*dt+mousePitch,PMIN,PMAX);mousePitch=0;manualT=playTime}
   if(S.aimMode==='auto'&&!turnTo&&!ap&&playTime-manualT>1.2)autoPitch(dt);
   if(turnTo){if(turnTo.fixed||!sprites.includes(turnTo))turnTo=null;else{const rr=dt*(S.reduced?20:6),d=rotTo(Math.atan2(turnTo.y-P.y,turnTo.x-P.x),rr),pd=seen(turnTo)?pitchTo(needPitch(turnTo,Math.hypot(turnTo.x-P.x,turnTo.y-P.y)),rr*0.5):0;if(Math.abs(d)<0.02&&Math.abs(pd)<0.02){if(turnTo===lockOn){if(seen(turnTo))lockSay(turnTo);else info(`Tracking the ${turnTo.wave?'overlay widget':'pop-up overlay'} behind the building. I'll tell you when it's in sight.`)}else info(`Facing the ${describe(turnTo)}.`);turnTo=null}}}
+  compassTick(dt,manualTurn||!!turnTo);
   if(lockOn&&!turnTo){if(!sprites.includes(lockOn))lockOn=null;else{const rr=dt*(S.reduced?20:6);rotTo(Math.atan2(lockOn.y-P.y,lockOn.x-P.x),rr);if(!lockOn.said&&seen(lockOn))lockSay(lockOn);if(seen(lockOn))pitchTo(needPitch(lockOn,Math.hypot(lockOn.x-P.x,lockOn.y-P.y)),rr*0.5);manualT=playTime}}
   if(ap)f=apStep(dt);
   if(S.mono&&mono.hold>0){mono.hold-=dt;if(!turn&&f>0)f=0}
+  if(f>0)aheadCheck();else aheadKey='';
   if(f||st){const l=Math.hypot(f,st),sp=(slow?2.3:3.3)*((K.run||sprintLock)?1.7:1)*dt/l,c=Math.cos(P.a),s=Math.sin(P.a);const dx=(c*f-s*st)*sp,dy=(s*f+c*st)*sp;let moved=false;
     if(moved0(dx,dy))blockT=0;
     if(free(P.x+dx,P.y)){P.x+=dx;moved=true}else if(Math.abs(dx)>Math.abs(dy)&&slide(dx,0))moved=true;if(free(P.x,P.y+dy)){P.y+=dy;moved=true}else if(Math.abs(dy)>Math.abs(dx)&&slide(0,dy))moved=true;
-    if(!moved||(!free(P.x+dx,P.y)&&!free(P.x,P.y+dy))){blockT+=dt;if(blockT>0.7&&playTime-blockSaid>5){blockSaid=playTime;info(blockedBy(dx,dy))}if(bumpT<=0){SFX.bump();bumpT=0.45;if(S.mono&&playTime-mono.last>2.4){mono.key=''}}}walk+=dt*9}
-  if(S.mono&&f>0&&!turn&&!ap&&!st){const ca=Math.round(P.a/(PI/2))*(PI/2),da=angDiff(ca,P.a);if(Math.abs(da)<0.26){P.a+=clamp(da,-dt*1.5,dt*1.5);if(Math.abs(Math.cos(ca))>0.5){const m=clamp((P.y|0)+0.5-P.y,-dt*1.2,dt*1.2);if(free(P.x,P.y+m))P.y+=m}else{const m=clamp((P.x|0)+0.5-P.x,-dt*1.2,dt*1.2);if(free(P.x+m,P.y))P.x+=m}}}
+    if(!moved||(!free(P.x+dx,P.y)&&!free(P.x,P.y+dy))){blockT+=dt;if(blockT>0.25&&playTime-blockSaid>3){blockSaid=playTime;info(blockedBy(dx,dy))}if(bumpT<=0){SFX.bump();bumpT=0.45;if(S.mono&&playTime-mono.last>2.4){mono.key=''}}}walk+=dt*9}
+  if(S.mono&&f>0&&!turn&&snapT==null&&!ap&&!st){const ca=Math.round(P.a/(PI/2))*(PI/2),da=angDiff(ca,P.a);if(Math.abs(da)<0.26){P.a+=clamp(da,-dt*1.5,dt*1.5);if(Math.abs(Math.cos(ca))>0.5){const m=clamp((P.y|0)+0.5-P.y,-dt*1.2,dt*1.2);if(free(P.x,P.y+m))P.y+=m}else{const m=clamp((P.x|0)+0.5-P.x,-dt*1.2,dt*1.2);if(free(P.x+m,P.y))P.x+=m}}}
   if(K.fire)fire();
   popT-=dt;if(popT<=0){popT=(S.mode==='chill'?14:9)*(slow?1.4:1);if(popups.length<3+Math.floor((targets.length-left())/6))spawnPopup()}
   for(const p of popups){const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);p.bite-=dt;p.zb+=((d<3?0.45:p.z0)-p.zb)*Math.min(1,dt*1.5);p.z=S.reduced?p.zb:p.zb+Math.sin(tNow*3+p.ph)*0.08;
@@ -951,7 +973,7 @@ addEventListener('keydown',e=>{
   if(state!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return;
-  const m=KM[e.code];if(m){HELD.add(e.code);K[m]=true;e.preventDefault();return}
+  const m=KM[e.code];if(m){if(!e.repeat&&S.snap&&(m==='left'||m==='right'))snapReq=m==='right'?1:-1;HELD.add(e.code);K[m]=true;e.preventDefault();return}
   const c=e.code;
   if(c==='KeyC'){scan();e.preventDefault()}
   else if(c==='KeyT'){const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan();e.preventDefault()}
@@ -991,7 +1013,7 @@ async function boot(d){
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
   hud();requestAnimationFrame(frame);
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn}};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay};
 }
 window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
