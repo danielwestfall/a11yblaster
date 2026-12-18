@@ -76,6 +76,8 @@ kbd{font:inherit;font-weight:700}
 #waveflag{color:#ff8fa3}
 #streakflag{color:var(--mint)}
 #where{font-size:14px;color:#e6e1ff;margin-top:2px}
+#mpflag{display:none;font-size:14px;font-weight:700;color:#06040f;background:#3ff0ff;border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
+#mpDlg label{display:block;margin:8px 0}#mpDlg input{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--bdr);background:#0e0a20;color:#fff;margin-left:6px}#mpCodeIn{text-transform:uppercase;letter-spacing:.2em;width:7.5em}
 #apflag{display:none;font-size:14px;font-weight:700;color:var(--ink);background:var(--mint);border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
 #tr{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
 #msgs{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -148,7 +150,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 .big .hint,.big .guide div{font-size:18px}
 .big .badge{font-size:16px}
 .big #cap{font-size:25px}
-.big #where,.big #apflag,.big #sprintflag,.big #waveflag,.big #streakflag{font-size:18px}
+.big #where,.big #mpflag,.big #apflag,.big #sprintflag,.big #waveflag,.big #streakflag{font-size:18px}
 .big #fixed{font-size:26px}
 .big #timer{font-size:20px}
 .c-mono #hud,.c-mono #touch,.c-mono #title,.c-mono dialog{filter:grayscale(1)}
@@ -170,6 +172,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <div id="where">Heading north</div>
       <div id="apflag">Autopilot on</div>
       <div id="sprintflag">Sprint on</div>
+      <div id="mpflag"></div>
       <div id="streakflag"></div>
       <div id="waveflag"></div>
       <div id="perkflag"></div>
@@ -189,6 +192,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <button id="tFire" type="button">Blast</button>
       <button id="tUp" class="sm" type="button">Look up</button>
       <button id="tAuto" class="sm" type="button" aria-pressed="false">Auto</button>
+      <button id="tFollow" class="sm" type="button" aria-pressed="false" hidden>Follow</button>
       <button id="tDown" class="sm" type="button">Look down</button>
     </div>
   </div>
@@ -204,6 +208,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
         <button id="dailyBtn" type="button">Race today's city</button>
         <button id="srBtn" type="button" aria-pressed="false">Screen reader mode</button>
         <button id="districtBtn" type="button">Play city + indoor district</button>
+        <button id="mpBtn" type="button">Play with a friend</button>
         <button id="guideBtn" type="button">Field guide</button>
         <button id="installBtn" type="button" hidden>Install for offline play</button>
       </div>
@@ -232,6 +237,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>L</dt><dd>Open the labeled map: street and zone names, plus a list of barriers left. Pick one to set it as your waypoint, and glowing floor arrows lead the way.</dd>
           <dt>Streak perks</dt><dd>Fix 5 in a row for a Pop-Up Blocker, 10 for the Overclocked Remediator (2 blasts per fix), 15 or a right Hard mode answer for an Audit pulse that shows nearby barriers through walls.</dd>
           <dt>District</dt><dd>In the city + indoor district, walk into the glowing door to move between the street and the indoor complex. Fix both to win.</dd>
+          <dt>Play with a friend</dt><dd>Host a room and share its 5-letter code, or join one. You share one city and fix it together, each on your own device. Your partner shows up with their name over their head and as a blue dot on the maps. J says where they are, K follows them (walking keeps you in step), U calls them so they hear where you are.</dd>
           <dt>N</dt><dd>Music on or off</dd>
           <dt>P, Esc or H</dt><dd>Pause, settings and help</dd>
           <dt>Mouse</dt><dd>Click the city to aim with the mouse (left, right, up and down) and click to blast. Esc lets go.</dd>
@@ -244,6 +250,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <details id="setWrap" open>
         <summary>Settings</summary>
         <form id="settings" onsubmit="return false">
+          <label class="full">City size <select id="sSize"><option value="classic">Classic: one compact neighborhood</option><option value="open">Open world: a city four times bigger where every street connects</option></select></label>
           <label class="full">Location <select id="sVenue"><option value="city">Outdoor city: streets, plazas and parks</option><option value="indoor">Indoor complex: mall atrium, offices, food court and library</option></select></label>
           <label><input type="checkbox" id="sVoice"> Voice the hero's wisecracks</label>
           <label class="full">Voice <select id="sVoiceName"><option value="">Automatic</option></select></label>
@@ -286,9 +293,20 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 
 <div id="say" class="sr" aria-live="polite" aria-atomic="true"></div>
 
+<dialog id="mpDlg" aria-labelledby="mpH">
+  <h2 id="mpH">Play with a friend</h2>
+  <p class="hint">You and a friend share one city and fix it together, each on your own phone or computer. One of you hosts and shares the room code. The other joins with it.</p>
+  <label>Your name <input id="mpNameIn" maxlength="16" autocomplete="nickname"></label>
+  <div class="row"><button id="mpHostBtn" class="primary" type="button">Host a game</button></div>
+  <div class="row"><label>Room code <input id="mpCodeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="mpJoinBtn" type="button">Join</button></div>
+  <p id="mpStatus" class="stats" role="status"></p>
+  <div class="row"><button id="mpPlayBtn" class="primary" type="button" hidden>Play together</button><button id="mpCopyBtn" type="button" hidden>Copy invite link</button><button id="mpLeaveBtn" type="button" hidden>Leave the room</button><button id="mpCloseBtn" type="button">Close</button></div>
+  <p class="hint">Players connect through a free public matchmaking service, then straight to each other. Some work or school networks block that.</p>
+</dialog>
+
 <dialog id="pauseDlg" aria-labelledby="pauseH">
   <h2 id="pauseH">Paused</h2>
-  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="mapBtn2" type="button">Labeled map</button><button id="linkBtn" type="button">Copy challenge link</button><button id="quitBtn" type="button">Quit to title</button></div>
+  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="mapBtn2" type="button">Labeled map</button><button id="mpBtn2" type="button">Play with a friend</button><button id="linkBtn" type="button">Copy challenge link</button><button id="quitBtn" type="button">Quit to title</button></div>
   <p id="pauseStat" class="stats"></p>
   <details id="pauseGuideWrap"><summary>Field guide: every barrier you have discovered</summary><div id="pauseGuide" class="guide"></div></details>
   <details><summary>Controls</summary><div id="ctlSlot"></div></details>
@@ -342,11 +360,11 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MORE=matchMedia('(prefers-contrast: more)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard',tmove:'stick',stickX:'turn',voiceName:'',voiceRate:1};
+const S={size:'classic',mpName:'',venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard',tmove:'stick',stickX:'turn',voiceName:'',voiceRate:1};
 const isIndoor=()=>S.venue==='indoor';
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sTMove','tmove'],['sStickX','stickX'],['sVoiceName','voiceName'],['sVoiceRate','voiceRate'],['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
+const SET=[['sSize','size'],['sTMove','tmove'],['sStickX','stickX'],['sVoiceName','voiceName'],['sVoiceRate','voiceRate'],['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
 function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}for(const[id,k]of[['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sVoiceRate','voiceRate']]){const el=$(id),v=(+S[k]||1).toFixed(1)+'x';if(el)el.setAttribute('aria-valuetext',v.replace('x',' times'));const o=$(id+'Val');if(o)o.textContent=v}}
 function syncVenueBtns(){
   const ind=isIndoor(),ib=$('indoorBtn'),db=$('dailyBtn'),sb=$('startBtn'),ab=$('againBtn'),db2=$('dailyBtn2'),sw=$('swapVenueBtn');
@@ -362,15 +380,18 @@ function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
   for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('tpad',S.tmove==='arrows');document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='voiceName')pickVoice();if(m[1]==='venue')S.district=false;saveS();applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='voiceName')pickVoice();if(m[1]==='venue')S.district=false;saveS();if(m[1]==='size'){mapZoom=1;newCity();info(S.size==='open'?'Open world: a city four times bigger, where every street connects. The minimap follows you.':'Classic city size.')}applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
-const N=47;
-const map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N),zoneGrid=new Uint8Array(N*N),IA=new Uint8Array(N*N);
-const vRoad=new Int8Array(N),hRoad=new Int8Array(N),bxOf=new Int8Array(N),byOf=new Int8Array(N);
-let SPAWN={x:24.5,y:26.5,a:-PI/2},FOUNT={x:24.5,y:24.5},PARK=null,EXTRA_ZONES=[],ZONES={},citySeed=-1;
-const VN=['Ramp Road','Caption Avenue','Contrast Street','Braille Boulevard','Focus Lane','Heading Highway','Aria Avenue','Keyboard Court','Reflow Row','Target Size Trail'];
-const HN=['Alt Text Way','Landmark Drive','Skip Link Street','Tab Order Terrace','Zoom Parkway','Label Lane','Caption Crescent','Live Region Road','Plain Language Place','Focus Ring Road'];
+let N=47;
+let map=new Uint8Array(N*N),hmap=new Float32Array(N*N),nook=new Uint8Array(N*N),zoneGrid=new Uint8Array(N*N),IA=new Uint8Array(N*N);
+let vRoad=new Int8Array(N),hRoad=new Int8Array(N),bxOf=new Int8Array(N),byOf=new Int8Array(N);
+/* Open world: the outdoor city can be 95 cells across instead of 47. Every grid is rebuilt at the new size. */
+const bigCity=()=>!isIndoor()&&S.size==='open';
+function sizeWorld(n){if(N===n)return;N=n;map=new Uint8Array(N*N);hmap=new Float32Array(N*N);nook=new Uint8Array(N*N);zoneGrid=new Uint8Array(N*N);IA=new Uint8Array(N*N);vRoad=new Int8Array(N);hRoad=new Int8Array(N);bxOf=new Int8Array(N);byOf=new Int8Array(N);GMAT=new Uint8Array(N*N);reach=new Uint8Array(N*N);mapImg=null}
+let SPAWN={x:24.5,y:26.5,a:-PI/2},FOUNT={x:24.5,y:24.5},PARK=null,PARKS=[],EXTRA_ZONES=[],ZONES={},citySeed=-1;
+const VN=['Ramp Road','Caption Avenue','Contrast Street','Braille Boulevard','Focus Lane','Heading Highway','Aria Avenue','Keyboard Court','Reflow Row','Target Size Trail','Audio Description Avenue','Curb Cut Way','Screen Reader Street','Sign Language Road','Wayfinding Way','Tactile Paving Path','Transcript Terrace','Hearing Loop Lane','Easy Read Avenue','Color Contrast Court'];
+const HN=['Alt Text Way','Landmark Drive','Skip Link Street','Tab Order Terrace','Zoom Parkway','Label Lane','Caption Crescent','Live Region Road','Plain Language Place','Focus Ring Road','Ramp Ridge Road','Lever Handle Lane','Accessible Parking Parkway','Elevator Avenue','Push Button Place','Wide Aisle Way','Grab Bar Boulevard','Large Print Lane','Quiet Room Road','Service Animal Street'];
 const VN_IN=['Main Mall Concourse','Office Tower Hall','Transit Gallery','Food Court Walk','Library Arcade','Elevator Lobby','Atrium Promenade','Conference Corridor','Civic Breezeway','Directory Walk'];
 const HN_IN=['Skylight Galleria','Reception Hallway','Kiosk Row','Restroom Corridor','Auditorium Foyer','Commons Passage','Boutique Walk','Coworking Hall','Service Concourse','Mezzanine Link'];
 const vNames=()=>isIndoor()?VN_IN:VN,hNames=()=>isIndoor()?HN_IN:HN;
@@ -391,7 +412,8 @@ function bldg(R,x0=0,y0=0){
   let r=R()*BW.reduce((a,b)=>a+b,0),t=1;for(let i=0;i<BW.length;i++){r-=BW[i];if(r<=0){t=i+1;break}}let h;if(R()<0.08){t=2;h=4}else{const[a,b]=HT[t];h=Math.round((a+R()*(b-a))*2)/2}return[t,h]}
 function genCity(sd){
   const ind=isIndoor();
-  citySeed=sd;const R=rng(sd*7919+(ind?97:13));{const L=rng(sd*31+7);BW=[1,2,3,4,5,6].map(()=>0.25+L()*1.5)}map.fill(0);hmap.fill(0);nook.fill(0);zoneGrid.fill(0);mapImg=null;EXTRA_ZONES=[];
+  const OW=bigCity();sizeWorld(OW?95:47);
+  citySeed=sd;const R=rng(sd*7919+(ind?97:13)+(OW?5:0));{const L=rng(sd*31+7);BW=[1,2,3,4,5,6].map(()=>0.25+L()*1.5)}map.fill(0);hmap.fill(0);nook.fill(0);zoneGrid.fill(0);mapImg=null;EXTRA_ZONES=[];
   const VL=roadLines(R),HL=roadLines(R);
   vRoad.fill(-1);hRoad.fill(-1);bxOf.fill(-1);byOf.fill(-1);
   VL.forEach(([a,b],i)=>{for(let x=a;x<=b;x++)vRoad[x]=i});HL.forEach(([a,b],i)=>{for(let y=a;y<=b;y++)hRoad[y]=i});
@@ -418,6 +440,8 @@ function genCity(sd){
   const far=rest.filter(b=>Math.abs(b.i-plaza.i)+Math.abs(b.j-plaza.j)>1);
   const sqPool=far.length?far:rest,sq=sqPool.splice(Math.floor(R()*sqPool.length),1)[0];
   if(sq){clear(sq,2);ZONES[sq.i+','+sq.j]=ind?'Food Court & Transit Concourse':'Civic Square';if(ind)EXTRA_ZONES.push(sq)}
+  PARKS=PARK?[PARK]:[];
+  if(OW){const more=['Riverside Park','Curb Cut Park','Sign Language Square','Hearing Loop Park','Wayfinding Square'];for(const nm of more){const pool=rest.filter(b=>b!==sq&&!ZONES[b.i+','+b.j]&&Object.keys(ZONES).every(k=>{const[i,j]=k.split(',').map(Number);return Math.abs(i-b.i)+Math.abs(j-b.j)>2}));if(!pool.length)break;const b=pool[Math.floor(R()*pool.length)];clear(b,2);ZONES[b.i+','+b.j]=nm;if(/Park/.test(nm))PARKS.push(b)}}
   if(ind){const libPool=rest.filter(b=>b!==sq);const lib=libPool[Math.floor(R()*libPool.length)];if(lib){clear(lib,2);ZONES[lib.i+','+lib.j]='Community Library & Auditorium';EXTRA_ZONES.push(lib)}}
   const s0=(SPAWN.y|0)*N+(SPAWN.x|0);
   {const seen=floodFrom(s0);for(let c=0;c<N*N;c++)if(!map[c]&&!seen[c]){map[c]=1;hmap[c]=ind?1.5:2;nook[c]=0}}
@@ -425,7 +449,7 @@ function genCity(sd){
   const segs=[];
   for(let i=1;i<VL.length-1;i++)BY.forEach(([y0,y1],j)=>segs.push({x0:VL[i][0],x1:VL[i][1],y0,y1,near:(i===plaza.i||i===plaza.i+1)&&j===plaza.j}));
   for(let j=1;j<HL.length-1;j++)BX.forEach(([x0,x1],i)=>segs.push({x0,x1,y0:HL[j][0],y1:HL[j][1],near:(j===plaza.j||j===plaza.j+1)&&i===plaza.i}));
-  for(const g of segs){if(g.near||R()>=0.17)continue;const[t,hh]=bldg(R,(g.x0+g.x1)/2,(g.y0+g.y1)/2),cs=[];
+  for(const g of segs){if(g.near||OW||R()>=0.17)continue;const[t,hh]=bldg(R,(g.x0+g.x1)/2,(g.y0+g.y1)/2),cs=[];
     for(let y=g.y0;y<=g.y1;y++)for(let x=g.x0;x<=g.x1;x++){const c=y*N+x;cs.push(c);map[c]=t;hmap[c]=hh}
     const seen=floodFrom(s0);let n=0;for(let c=0;c<N*N;c++)if(seen[c])n++;
     if(n===open-cs.length)open=n;else for(const c of cs){map[c]=0;hmap[c]=0}}
@@ -773,7 +797,7 @@ placeholder:board((g,f)=>{for(let i=0;i<2;i++){const y=f?44+i*36:40+i*34;if(f)tx
 });
 const HD={};
 async function loadHD(){
-  const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png']];
+  const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png'],['partner','assets/partner.png']];
   await Promise.all(assets.map(([k,src])=>new Promise(res=>{const im=new Image();im.onload=()=>{HD[k]=im;res()};im.onerror=()=>res();im.src=src})));
 }
 /* Furniture for the indoor areas: office desks, library reading tables and atrium benches. */
@@ -940,13 +964,13 @@ function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.s
   for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
     if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
     IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
-  IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
-function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree}
+  IMG.buddy=buddyArt();IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
+function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree;if(MP.buddy)MP.buddy.img=IMG.buddy}
 function buildWorld(sd,fixedIds){
   const ind=isIndoor();
   genCity(sd);cityLook(sd);seed=sd;const R=rng(seed);sprites=[];targets=[];popups=[];particles=[];beams=[];
   sprites.push({kind:'decor',name:ind?'the atrium water feature':'the fountain',img:IMG.fountain,x:FOUNT.x,y:FOUNT.y,h:ind?1.15:1.35,z:0,r:0.6});
-  if(PARK){const pr=rng(seed+77);for(let i=0;i<(ind?1:9);i++){const x=PARK.x0+1+Math.floor(pr()*Math.max(1,PARK.w-2))+0.5,y=PARK.y0+1+Math.floor(pr()*Math.max(1,PARK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',name:ind?'an indoor planter':'a tree',img:IMG.tree,x,y,h:ind?1.15:2.6,z:0,r:0.3})}}
+  for(const PK of (ind?(PARK?[PARK]:[]):PARKS)){const pr=rng(seed+77+PK.x0*3+PK.y0);for(let i=0;i<(ind?1:9);i++){const x=PK.x0+1+Math.floor(pr()*Math.max(1,PK.w-2))+0.5,y=PK.y0+1+Math.floor(pr()*Math.max(1,PK.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.5))sprites.push({kind:'decor',name:ind?'an indoor planter':'a tree',img:IMG.tree,x,y,h:ind?1.15:2.6,z:0,r:0.3})}}
   if(ind){const pr2=rng(seed+191);for(const z of EXTRA_ZONES){for(let i=0;i<(/Library/.test(ZONES[z.i+','+z.j]||'')?1:3);i++){const x=z.x0+1+Math.floor(pr2()*Math.max(1,z.w-2))+0.5,y=z.y0+1+Math.floor(pr2()*Math.max(1,z.h-2))+0.5;if(!sprites.some(s=>Math.hypot(s.x-x,s.y-y)<1.8))sprites.push({kind:'decor',name:'an indoor planter',img:IMG.tree,x,y,h:1.1,z:0,r:0.3})}}}
   if(ind){const pr3=rng(seed+313),area=a=>{const b=zoneBoxes().find(z=>IA[(z.y0+1)*N+z.x0+1]===a);return b};
     const put=(b,n,art,name,h,gap)=>{if(!b)return;for(let i=0;i<n*10&&n>0;i++){const x=b.x0+Math.floor(pr3()*(b.x1-b.x0+1))+0.5,y=b.y0+Math.floor(pr3()*(b.y1-b.y0+1))+0.5;
@@ -959,7 +983,7 @@ function buildWorld(sd,fixedIds){
   for(let i=cand.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
   const envOk=t=>!t.env||t.env==='both'||t.env===(ind?'in':'out');
   const basePool=TYPES.filter(envOk);
-  const pool=S.cats==='web'||S.cats==='phys'?basePool.filter(t=>t.cat===S.cats):basePool,want=S.cats==='both'?30:24;const list=pool.slice();while(list.length<want){const extra=pool.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,want-list.length))}
+  const pool=S.cats==='web'||S.cats==='phys'?basePool.filter(t=>t.cat===S.cats):basePool,want=(S.cats==='both'?30:24)*(N>60?2:1);const list=pool.slice();while(list.length<want){const extra=pool.slice();for(let i=extra.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}list.push(...extra.slice(0,want-list.length))}
   let id=0;
   for(const t of list){let spot=null;
     for(const gap of [6,5,4,3])for(const c of cand){if(spot)break;if(t.cat==='phys'&&!c.nearB)continue;if(targets.some(o=>Math.hypot(o.x-c.x-0.5,o.y-c.y-0.5)<gap))continue;spot=c}
@@ -1189,7 +1213,7 @@ function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S
 /* ---------- autopilot ---------- */
 const DIR4=[[1,0],[0,1],[-1,0],[0,-1]];
 function findRoute(sc,only){
-  const goal=new Map();if(only&&only.kind==='door')goal.set((only.y|0)*N+(only.x|0),only);else for(const t of (only&&!only.fixed?[only]:targets)){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
+  const goal=new Map();if(only&&(only.kind==='door'||only.kind==='buddy'))goal.set((only.y|0)*N+(only.x|0),only);else for(const t of (only&&!only.fixed?[only]:targets)){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
   if(!goal.size&&DOOR&&!targets.some(t=>!t.fixed&&!t.shield))goal.set((DOOR.y|0)*N+(DOOR.x|0),DOOR);
   // fewest steps first, then fewest turns, so spoken directions stay simple
   const s=sc??(P.y|0)*N+(P.x|0),st=s*5+((Math.round(P.a/(PI/2))%4)+4)%4,dist=new Float32Array(N*N*5).fill(1e9),prev=new Int32Array(N*N*5).fill(-1);dist[st]=0;
@@ -1203,14 +1227,14 @@ function findRoute(sc,only){
   return{t:goal.get(found/5|0),path,s};
 }
 function planAP(){const r=findRoute(undefined,waypoint);if(!r){ap=null;setAP();info('Autopilot found no reachable barrier.');return}ap={t:r.t,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}
-function setAP(){$('apflag').style.display=ap?'block':'none';$('tAuto').setAttribute('aria-pressed',ap?'true':'false')}
+function setAP(){$('apflag').style.display=ap?'block':'none';$('apflag').textContent=ap&&ap.t&&ap.t.kind==='buddy'?'Following '+ap.t.name:ap&&MP.follow&&ap.t===DOOR?'Following: heading for the door':'Autopilot on';$('tAuto').setAttribute('aria-pressed',ap?'true':'false')}
 function toggleAP(){if(ap){ap=null;setAP();info('Autopilot off.');return}if(wave){info('Autopilot waits while overlay widgets attack. Press B to aim at the nearest one.');return}planAP();if(ap)apUsed=true;if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}
 function rotTo(target,rate){const d=angDiff(target,P.a);P.a+=clamp(d,-rate,rate);return angDiff(target,P.a)}
 function apStep(dt){
   if(ap.t.fixed){planAP();if(!ap)return 0}
   if(ap.path.length){const w=ap.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<0.22){ap.path.shift();if(!ap.path.length&&free(w.x,w.y)){P.x=w.x;P.y=w.y}return 0}
-    const d=rotTo(Math.atan2(w.y-P.y,w.x-P.x),dt*5);ap.stuck+=dt;if(ap.stuck>1.2){if(Math.hypot(P.x-ap.lx,P.y-ap.ly)<0.3)planAP();else{ap.stuck=0;ap.lx=P.x;ap.ly=P.y}}return Math.abs(d)<0.5?1:0}
-  const d=rotTo(Math.atan2(ap.t.y-P.y,ap.t.x-P.x),dt*5),pd=pitchTo(needPitch(ap.t,Math.hypot(ap.t.x-P.x,ap.t.y-P.y)),dt*2.5);if(Math.abs(d)<0.03&&Math.abs(pd)<0.02){const t=ap.t;ap=null;setAP();if(t.kind==='door'&&!wave&&!quiz){swapWorld();return 0}info(t.kind==='door'?`The ${t.type.name} is right in front of you. Walk forward to go through.`:`Arrived. ${t.type.name} right in front of you. Blast it!`)}return 0;
+    const d=rotTo(Math.atan2(w.y-P.y,w.x-P.x),dt*5);ap.stuck+=dt;if(ap.stuck>1.2){if(Math.hypot(P.x-ap.lx,P.y-ap.ly)<0.3){if(ap.t.kind==='buddy')mpPlanFollow();else planAP()}else{ap.stuck=0;ap.lx=P.x;ap.ly=P.y}}return Math.abs(d)<0.5?1:0}
+  const d=rotTo(Math.atan2(ap.t.y-P.y,ap.t.x-P.x),dt*5),pd=pitchTo(needPitch(ap.t,Math.hypot(ap.t.x-P.x,ap.t.y-P.y)),dt*2.5);if(Math.abs(d)<0.03&&Math.abs(pd)<0.02){const t=ap.t;ap=null;setAP();if(t.kind==='buddy')return 0;if(t.kind==='door'&&!wave&&!quiz){swapWorld();return 0}info(t.kind==='door'?`The ${t.type.name} is right in front of you. Walk forward to go through.`:`Arrived. ${t.type.name} right in front of you. Blast it!`)}return 0;
 }
 
 /* ---------- combat ---------- */
@@ -1240,6 +1264,7 @@ function fixTarget(s,line){
   if(!nh&&ol)extra+=` This side is clear! ${ol} ${ol===1?'barrier':'barriers'} left ${S.venue==='indoor'?'out in the city':'in the indoor complex'}. Head for the glowing door.`;else if(n)extra+=` ${n}${n===1?' barrier':' barriers'} left.`;
   if(isNew)extra+=' New field guide entry.';
   quip(line,extra);grantPerks();
+  mpSend({t:'fix',v:S.venue,id:s.id});
   if(!n)setTimeout(win,1400);
   else if(S.keys==='switch'&&nh)setTimeout(()=>{if(state==='play'&&!ap&&!wave&&!quiz){planAP();if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}},1600);
 }
@@ -1330,7 +1355,7 @@ function update(dt){
   for(const t of targets)if(t.flash>0)t.flash=Math.max(0,t.flash-dt);
   const sx=S.stickX==='strafe';let turn=(K.right?1:0)-(K.left?1:0)+padTurn+(sx?0:stickX),f=(K.fwd?1:0)-(K.back?1:0)+padF+stickF,st=(K.sr?1:0)-(K.sl?1:0)+padS+(sx?stickX:0);
   if(lockOn&&(turn||Math.abs(mouseTurn)>0.002||K.lookup||K.lookdn||Math.abs(padLook)>0.05)){lockOn=null;if(turnTo&&turnTo.kind==='popup')turnTo=null}
-  if(turn||f||st){if(ap){ap=null;setAP()}if(!(lockOn&&turnTo===lockOn))turnTo=null}
+  if(turn||f||st){if(ap){ap=null;setAP()}if(MP.follow)mpFollow(false,true);if(!(lockOn&&turnTo===lockOn))turnTo=null}
   const slow=S.speed==='slow';const manualTurn=!!(turn||snapReq||snapT!=null||Math.abs(mouseTurn)>1e-4);
   if(S.snap&&(turn||snapReq||snapT!=null)){const st=PI/4,dir=turn||snapReq;if(snapT!=null&&snapReq){const rem=angDiff(snapT,P.a);if(Math.sign(rem)===snapReq)snapT+=snapReq*st;else{snapT=null;snapTo=null}}snapReq=0;if(snapT==null&&dir){const u=(P.a+PI/2)/st;snapT=(dir>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2;const lim=Math.abs(angDiff(snapT,P.a));let bt=null,br=1e9;for(const o of sprites){if(!((o.kind==='target'&&!o.fixed&&!o.shield)||o.kind==='popup'))continue;const dd=Math.hypot(o.x-P.x,o.y-P.y);if(dd>14||!seen(o))continue;const rel=angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.a);if(Math.sign(rel)!==dir||Math.abs(rel)<0.05||Math.abs(rel)>lim-0.05)continue;if(Math.abs(rel)<br){br=Math.abs(rel);bt=o}}if(bt){snapT=P.a+dir*br;snapTo=bt}}
     if(snapT!=null){const r=rotTo(snapT,(slow?1.9:2.8)*dt);if(Math.abs(r)<1e-3){P.a=snapT;if(snapTo){const o=snapTo;snapTo=null;if(!turn){snapT=null;cmpMoved=0;info(`Lined up on the ${o.kind==='popup'?(o.wave?'overlay widget':'pop-up overlay'):o.type.name}. Blast it!`)}else{const u=(P.a+PI/2)/st;snapT=(turn>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2}}else snapT=turn?snapT+turn*st:null}}P.a+=mouseTurn}
@@ -1342,6 +1367,7 @@ function update(dt){
   if(turnTo){if(turnTo.fixed||!sprites.includes(turnTo))turnTo=null;else{const rr=dt*(S.reduced?20:6),d=rotTo(Math.atan2(turnTo.y-P.y,turnTo.x-P.x),rr),pd=seen(turnTo)?pitchTo(needPitch(turnTo,Math.hypot(turnTo.x-P.x,turnTo.y-P.y)),rr*0.5):0;if(Math.abs(d)<0.02&&Math.abs(pd)<0.02){if(turnTo===lockOn){if(seen(turnTo))lockSay(turnTo);else info(`Tracking the ${turnTo.wave?'overlay widget':'pop-up overlay'} behind the building. I'll tell you when it's in sight.`)}else info(`Facing the ${describe(turnTo)}.`);turnTo=null}}}
   compassTick(dt,manualTurn||!!turnTo);
   if(lockOn&&!turnTo){if(!sprites.includes(lockOn))lockOn=null;else{const rr=dt*(S.reduced?20:6);rotTo(Math.atan2(lockOn.y-P.y,lockOn.x-P.x),rr);if(!lockOn.said&&seen(lockOn))lockSay(lockOn);if(seen(lockOn))pitchTo(needPitch(lockOn,Math.hypot(lockOn.x-P.x,lockOn.y-P.y)),rr*0.5);manualT=playTime}}
+  mpTick(dt);
   if(ap)f=apStep(dt);
   if(S.mono&&mono.hold>0){mono.hold-=dt;if(!turn&&f>0)f=0}
   if(f>0)aheadCheck();else aheadKey='';
@@ -1515,11 +1541,11 @@ function render(){
     const xs=Math.max(0,Math.ceil(x0)),xe=Math.min(W-1,Math.floor(x0+ww));let vis=false,vx0=W,vx1=-1;const cw=img.width/ww;
     for(let x=xs;x<=xe;x++){if(ty>=zbuf[x])continue;vis=true;if(x<vx0)vx0=x;if(x>vx1)vx1=x;ctx.drawImage(img,Math.min(img.width-1,(x-x0)*cw),0,Math.max(1,cw),img.height,x*kx,top*ky,kx+0.7,hh*ky)}
     if(vis&&s.flash>0&&!S.reduced){ctx.save();ctx.globalAlpha=Math.min(0.45,s.flash*1.8);ctx.fillStyle=PAL.lock;ctx.fillRect(vx0*kx,top*ky,(vx1-vx0+1)*kx,hh*ky);ctx.restore()}
-    if(vis&&(s.kind==='target'||s.kind==='door')&&ty<(S.contrast?14:10))labels.push({s,x:scx*kx,y:top*ky,ty})}
+    if(vis&&((s.kind==='target'||s.kind==='door')&&ty<(S.contrast?14:10)||s.kind==='buddy'))labels.push({s,x:scx*kx,y:top*ky,ty})}
   drawPulse(W,H,half,dirX,dirY,plX,plY,inv);
   for(const q of particles){const sx=q.x-P.x,sy=q.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty<0.2)continue;const x=Math.round(W/2*(1+tx/ty));if(x<0||x>=W||ty>=zbuf[x])continue;const unit=H/ty,y=half+unit/2-unit*q.z,sz=Math.max(2,unit*0.05*kx);ctx.fillStyle=q.c;ctx.fillRect(x*kx-sz/2,y*ky-sz/2,sz,sz)}
   const fs=Math.round(13*dpr*(S.contrast?1.2:1)*(S.big?1.35:1));ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const L of labels){const t=L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
+  for(const L of labels){const t=L.s.kind==='buddy'?L.s.name:L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.kind==='buddy'?'#3ff0ff':L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
   if(state==='title')return;
   const CW=cv.width,CH=cv.height,u=CH/600;
   const sway=S.reduced?0:Math.sin(walk*0.5)*7*u*((K.fwd||K.back||ap)?1:0),rk=S.reduced?0:recoil*20*u;
@@ -1558,14 +1584,15 @@ function drawGun(x,y,u){const c=ctx;c.save();c.translate(x,y);c.scale(u,u);c.rot
   c.fillStyle='#1f6feb';c.beginPath();c.arc(30,-2,22,0,TAU);c.fill();c.fillStyle='#fff';c.save();c.translate(30,0);isa(c,0,0,26,'#fff');c.restore();
   c.restore()}
 let mapImg=null;
-function drawMap(){const sz=Math.round(Math.min(cv.width,cv.height)*0.3),x0=cv.width-sz-12*dpr,y0=70*dpr,s=sz/N;
+function drawMap(){const sz=Math.round(Math.min(cv.width,cv.height)*0.3),x0=cv.width-sz-12*dpr,y0=70*dpr,V=N>60?41:N,ox=clamp(P.x-V/2,0,N-V),oy=clamp(P.y-V/2,0,N-V),s=sz/V,X=x=>x0+(x-ox)*s,Y=y=>y0+(y-oy)*s;
   if(!mapImg){mapImg=mk(N,N);const g=mapImg.getContext('2d');for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=map[y*N+x];g.fillStyle=v===9?'#000':v?'#4a3f86':'#cfc8ee';g.fillRect(x,y,1,1)}}
-  ctx.globalAlpha=0.92;ctx.fillStyle='#14102a';ctx.fillRect(x0-4*dpr,y0-4*dpr,sz+8*dpr,sz+8*dpr);ctx.imageSmoothingEnabled=false;ctx.drawImage(mapImg,x0,y0,sz,sz);ctx.globalAlpha=1;
-  ctx.lineWidth=Math.max(1.4*dpr,s*0.26);
-  for(const t of targets){const mono=PAL===PALS.mono;ctx.fillStyle=mono?(t.fixed?'#ffffff':'#111111'):(t.fixed?PAL.good:PAL.bad);ctx.strokeStyle=mono?(t.fixed?'#111111':'#ffffff'):'#14102a';const r=Math.max(2.6*dpr,s*0.56);ctx.beginPath();if(t.fixed){ctx.arc(x0+t.x*s,y0+t.y*s,r,0,TAU)}else{ctx.rect(x0+t.x*s-r,y0+t.y*s-r,r*2,r*2)}ctx.fill();ctx.stroke()}
-  for(const p of popups){const mx=x0+p.x*s,my=y0+p.y*s,r=Math.max(2.6*dpr,s*0.52);ctx.fillStyle=PAL===PALS.mono?'#bdbdbd':PAL.badL;ctx.strokeStyle='#14102a';ctx.beginPath();ctx.moveTo(mx,my-r);ctx.lineTo(mx+r,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r,my);ctx.closePath();ctx.fill();ctx.stroke()}
-  if(DOOR){const dx=x0+DOOR.x*s,dy=y0+DOOR.y*s,r=Math.max(3*dpr,s*0.7);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#14102a';ctx.fillRect(dx-r*0.7,dy-r,r*1.4,r*2);ctx.strokeRect(dx-r*0.7,dy-r,r*1.4,r*2)}
-  const px=x0+P.x*s,py=y0+P.y*s,r=Math.max(5*dpr,s*1.2);ctx.fillStyle=PAL===PALS.mono?'#ffffff':PAL.lock;ctx.strokeStyle='#000';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.globalAlpha=0.92;ctx.fillStyle='#14102a';ctx.fillRect(x0-4*dpr,y0-4*dpr,sz+8*dpr,sz+8*dpr);ctx.imageSmoothingEnabled=false;ctx.drawImage(mapImg,ox,oy,V,V,x0,y0,sz,sz);ctx.globalAlpha=1;
+  ctx.save();ctx.beginPath();ctx.rect(x0,y0,sz,sz);ctx.clip();ctx.lineWidth=Math.max(1.4*dpr,s*0.26);
+  for(const t of targets){const mono=PAL===PALS.mono;ctx.fillStyle=mono?(t.fixed?'#ffffff':'#111111'):(t.fixed?PAL.good:PAL.bad);ctx.strokeStyle=mono?(t.fixed?'#111111':'#ffffff'):'#14102a';const r=Math.max(2.6*dpr,s*0.56);ctx.beginPath();if(t.fixed){ctx.arc(X(t.x),Y(t.y),r,0,TAU)}else{ctx.rect(X(t.x)-r,Y(t.y)-r,r*2,r*2)}ctx.fill();ctx.stroke()}
+  for(const p of popups){const mx=X(p.x),my=Y(p.y),r=Math.max(2.6*dpr,s*0.52);ctx.fillStyle=PAL===PALS.mono?'#bdbdbd':PAL.badL;ctx.strokeStyle='#14102a';ctx.beginPath();ctx.moveTo(mx,my-r);ctx.lineTo(mx+r,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r,my);ctx.closePath();ctx.fill();ctx.stroke()}
+  if(DOOR){const dx=X(DOOR.x),dy=Y(DOOR.y),r=Math.max(3*dpr,s*0.7);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#14102a';ctx.fillRect(dx-r*0.7,dy-r,r*1.4,r*2);ctx.strokeRect(dx-r*0.7,dy-r,r*1.4,r*2)}
+  const B=mpBuddyHere();if(B){const r=Math.max(4.5*dpr,s*1.0);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#000';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r*0.38,0,TAU);ctx.fill()}
+  const px=X(P.x),py=Y(P.y),r=Math.max(5*dpr,s*1.2);ctx.fillStyle=PAL===PALS.mono?'#ffffff':PAL.lock;ctx.strokeStyle='#000';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
 
 /* ---------- loop ---------- */
 let last=performance.now();
@@ -1586,7 +1613,7 @@ const MODEN={chill:'Chill',classic:'Classic',hard:'Hard'};
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('a11yblaster-best')||'{}')||{}}catch(e){}
 function saveBest(){try{localStorage.setItem('a11yblaster-best',JSON.stringify(BEST))}catch(e){}}
 function bestLine(){const vPre=isIndoor()?'in:':'';const parts=[];for(const m of['chill','classic','hard']){const b=BEST[vPre+m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST[vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];const place=isIndoor()?'complex':'city';return(parts.length?`Your best ${place} times: `+parts.join(', ')+'. ':'')+(d?`Today's ${place} record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
-function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;perk={blocker:0,overUntil:-1,pulseUntil:-1};trail=null;waypoint=null;{const sd0=sd??(Date.now()%100000);if(S.district){initDistrict(sd0);if(IMG.popup)reArt()}else{DIST=null;buildWorld(sd0,null)}}doorArm=true;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns()}
+function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;perk={blocker:0,overUntil:-1,pulseUntil:-1};trail=null;waypoint=null;{const sd0=sd??(Date.now()%100000);if(S.district){initDistrict(sd0);if(IMG.popup)reArt()}else{DIST=null;buildWorld(sd0,null)}}doorArm=true;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns();mpAfterCity()}
 function pause(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();musicStop();
   $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));fillGuide('pauseGuide');const n=left(),TA=totalAll();$('pauseStat').textContent=`Fixed ${TA-n} of ${TA}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
 function resume(){if(state!=='paused')return;state='play';last=performance.now();if(musicOn&&S.music>0)musicStart(false);cv.focus()}
@@ -1664,7 +1691,7 @@ $('tLock').onclick=()=>{if(popups.length)aimPop();else{const t=focusT();if(t){tu
 function toggleSprint(){sprintLock=!sprintLock;$('tSprint').setAttribute('aria-pressed',sprintLock?'true':'false');info(sprintLock?'Sprint on.':'Sprint off.');hud()}$('tAuto').onclick=toggleAP;
 
 /* ---------- outdoor ground: 3D streets, crosswalks, plaza pavers, park grass ---------- */
-const GMAT=new Uint8Array(N*N),NGM=21;let OUT_LUT=null,OUT_FAR=0,outKey='',outImg=null,outBuf32=null;
+let GMAT=new Uint8Array(N*N);const NGM=21;let OUT_LUT=null,OUT_FAR=0,outKey='',outImg=null,outBuf32=null;
 const hn=(x,y,s)=>{let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 function roadSpan(arr,i,p){let a=p,b=p;while(a>0&&arr[a-1]===i)a--;while(b<N-1&&arr[b+1]===i)b++;return[a,b]}
 function buildGround(){GMAT.fill(14);const zb={};
@@ -1791,12 +1818,161 @@ function swapWorld(){const from=S.venue,to=otherV();if(!DIST)DIST={};
   quip(to==='indoor'?pick(["Doors open, barriers beware!","Indoor shopping trip. Shopping for barriers.","Automatic doors! See? It's not hard."]):pick(["Fresh air and fresh targets.","Back on the streets. The curbs missed me.","Out we go. The city's next."]),
     `${to==='indoor'?'Inside the indoor complex':'Back out in the city'}. ${nl} ${nl===1?'barrier':'barriers'} here${ol?`, ${ol} still ${to==='indoor'?'out in the city':'in the indoor complex'}`:''}.`);hud()}
 
+/* ---------- multiplayer: two players share one city over a direct peer connection ----------
+   One player hosts a room with a 5-character code, the other joins it. They connect through PeerJS's free
+   matchmaking server, then straight to each other. Each player runs their own game; they share the city layout,
+   positions and every barrier fixed. Anything that arrives from the other side is checked before it is used. */
+const MP={peer:null,conn:null,host:false,code:'',buddy:null,follow:false,ready:false,applying:false,sendT:0,replanT:0,seenSaid:-99,nearSaid:-99,awaySaid:-99,callT:-9,inView:false,near:false,tries:0,timer:null,winPending:false,from:'title'};
+const MPCH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPPRE='a11yblaster-';
+const MPFAIL="I couldn't reach the matchmaking service from here. Try the game's own web address, or another network.";
+const mpFin=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
+function buddyArt(){const S2=2,c=mk(160*S2,200*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);
+  const rg=g.createRadialGradient(80,188,4,80,188,64);rg.addColorStop(0,'rgba(63,240,255,.8)');rg.addColorStop(1,'rgba(63,240,255,0)');g.fillStyle=rg;g.fillRect(8,164,144,36);
+  const hd=HD.partner;if(hd&&hd.naturalWidth){const sc=Math.min(150/hd.naturalWidth,192/hd.naturalHeight),w=hd.naturalWidth*sc,h2=hd.naturalHeight*sc;g.drawImage(hd,80-w/2,196-h2,w,h2);return c}
+  g.lineJoin='round';g.lineCap='round';g.strokeStyle='#14102a';g.lineWidth=4;
+  const poly=(pts,fill)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=fill;g.fill();g.stroke()};
+  poly([58,126,78,126,76,184,58,184],'#2b2f5e');poly([82,126,102,126,102,184,84,184],'#2b2f5e');
+  poly([52,180,78,180,78,192,48,192],'#f4f4f8');poly([82,180,108,180,112,192,82,192],'#f4f4f8');
+  poly([46,66,114,66,120,132,40,132],'#16b3a6');
+  g.fillStyle='#ffd400';g.fillRect(46,100,68,8);g.strokeRect(46,100,68,8);
+  poly([46,70,32,118,42,122,54,82],'#16b3a6');poly([114,70,128,118,118,122,106,82],'#16b3a6');
+  g.fillStyle='#c68a5a';g.beginPath();g.arc(37,122,7,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(123,122,7,0,TAU);g.fill();g.stroke();
+  g.fillStyle='#c68a5a';g.fillRect(72,52,16,16);g.strokeRect(72,52,16,16);
+  g.beginPath();g.arc(80,38,21,0,TAU);g.fill();g.stroke();
+  g.fillStyle='#3a2416';g.beginPath();g.arc(80,34,21,PI*1.02,PI*1.98);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#14102a';g.beginPath();g.arc(73,40,2.6,0,TAU);g.arc(87,40,2.6,0,TAU);g.fill();g.lineWidth=2.5;g.beginPath();g.arc(80,44,7,0.15*PI,0.85*PI);g.stroke();
+  g.lineWidth=4;g.fillStyle='#ffffff';g.beginPath();g.arc(80,86,11,0,TAU);g.fill();g.stroke();try{isa(g,80,90,16,'#14102a')}catch(e){}
+  return c}
+function mpClean(t){return String(t||'').replace(/[^\p{L}\p{N} '.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16)}
+function mpName(){return mpClean(S.mpName)||'Player'}
+function mpSay(t){const el=$('mpStatus');if(el&&el.textContent!==t)el.textContent=t}
+function mpLoad(){if(window.Peer)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.async=true;s.onload=()=>window.Peer?ok():no(new Error('no Peer'));s.onerror=()=>no(new Error('blocked'));document.head.append(s)})}
+function mpCode(){const a=new Uint32Array(5);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<5;i++)a[i]=Math.floor(Math.random()*1e9)}let s='';for(const v of a)s+=MPCH[v%MPCH.length];return s}
+function mpBuddyHere(){const B=MP.buddy;return B&&MP.conn&&MP.ready&&B.live&&B.v===S.venue?B:null}
+function mpRel(B){const d=Math.round(Math.hypot(B.x-P.x,B.y-P.y)),rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a);return d<2?'right next to you':`${d} steps away at ${clockOf(rel)} o'clock, ${seen(B)?'in sight':isIndoor()?'around a wall':'behind a building'}`}
+function mpUI(){const on=!!(MP.conn&&MP.ready),el=id=>$(id);if(!el('mpHostBtn'))return;
+  el('mpHostBtn').hidden=!!MP.peer;el('mpJoinBtn').disabled=!!MP.peer;el('mpCodeIn').disabled=!!MP.peer;
+  el('mpCopyBtn').hidden=!(MP.host&&MP.code&&MP.peer);el('mpLeaveBtn').hidden=!MP.peer;el('mpPlayBtn').hidden=!on;
+  el('mpPlayBtn').textContent=state==='title'?'Play together':'Back to the game';
+  const tf=el('tFollow');if(tf){tf.hidden=!on;tf.setAttribute('aria-pressed',MP.follow?'true':'false')}
+  for(const id of['mpBtn','mpBtn2']){const b=el(id);if(b)b.textContent=on&&MP.buddy?`Playing with ${MP.buddy.name}`:'Play with a friend'}
+  mpFlag()}
+function mpFlag(){const f=$('mpflag');if(!f)return;const B=MP.buddy;if(!(MP.conn&&MP.ready&&B&&B.live)){if(f.style.display!=='none')f.style.display='none';return}f.style.display='block';
+  const t=B.v!==S.venue?`${B.name}: ${B.v==='indoor'?'in the indoor complex':'out in the city'}`:`${MP.follow?'Following':'With'} ${B.name}: ${Math.round(Math.hypot(B.x-P.x,B.y-P.y))} steps ${compassOf(Math.atan2(B.y-P.y,B.x-P.x))}`;if(f.textContent!==t)f.textContent=t}
+function mpSend(m){const c=MP.conn;if(c&&MP.ready&&c.open!==false){try{c.send(m)}catch(e){}}}
+async function mpHost(){if(MP.peer)return;mpSay('Opening a room…');try{await mpLoad()}catch(e){mpSay(MPFAIL);return}MP.host=true;MP.tries=0;mpOpenRoom()}
+function mpOpenRoom(){MP.code=mpCode();let peer;try{peer=new Peer(MPPRE+MP.code.toLowerCase())}catch(e){mpSay(MPFAIL);mpReset(true);return}MP.peer=peer;mpUI();
+  peer.on('open',()=>{mpSay(`Your room code is ${MP.code}, spelled ${MP.code.split('').join(' ')}. Ask your friend to choose Play with a friend and enter it, or send them the invite link. Waiting for them to join.`);mpUI()});
+  peer.on('connection',c=>{if(MP.conn){try{c.close()}catch(e){}return}mpBind(c)});
+  peer.on('error',e=>{const ty=e&&e.type;if(ty==='unavailable-id'&&MP.tries++<3){try{peer.destroy()}catch(_){}MP.peer=null;mpOpenRoom();return}if(ty==='peer-unavailable')return;if(MP.ready)return;mpSay(['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(ty)?MPFAIL:'The room closed. Choose Host a game to open a new one.');mpReset(true)})}
+async function mpJoin(){if(MP.peer)return;const code=($('mpCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5){mpSay('Room codes have 5 letters and numbers. Check the code and try again.');$('mpCodeIn').focus();return}
+  mpSay(`Looking for room ${code}…`);try{await mpLoad()}catch(e){mpSay(MPFAIL);return}
+  MP.host=false;MP.code=code;let peer;try{peer=new Peer()}catch(e){mpSay(MPFAIL);return}MP.peer=peer;mpUI();
+  peer.on('open',()=>{let c;try{c=peer.connect(MPPRE+code.toLowerCase(),{reliable:true})}catch(e){}if(c)mpBind(c)});
+  peer.on('error',e=>{if(MP.ready)return;const ty=e&&e.type;mpSay(ty==='peer-unavailable'?`I couldn't find room ${code}. Check the code, and that your friend still has the room open.`:MPFAIL);mpReset(true)});
+  clearTimeout(MP.timer);MP.timer=setTimeout(()=>{if(!MP.ready&&MP.peer&&!MP.host){mpSay(`No answer from room ${code}. Check the code, and that your friend still has the room open.`);mpReset(true)}},15000)}
+function mpBind(c){MP.conn=c;
+  c.on('open',()=>{MP.ready=true;clearTimeout(MP.timer);mpSend({t:'hi',name:mpName()});if(MP.host)mpSendWorld();else mpSay(`Connected to room ${MP.code}. Getting the city…`);mpUI()});
+  c.on('data',d=>{try{mpRecv(d)}catch(e){console.error(e)}});
+  c.on('close',()=>{if(MP.conn===c)mpGone()});c.on('error',()=>{})}
+function mpRecv(m){if(!m||typeof m!=='object'||typeof m.t!=='string')return;
+  if(m.t==='hi'){const nm=mpClean(m.name)||'Your partner',first=!MP.buddy;
+    if(first)MP.buddy={kind:'buddy',name:nm,type:{name:nm,k:'buddy',cat:'phys'},img:IMG.buddy||buddyArt(),x:-9,y:-9,tx:-9,ty:-9,a:0,h:1.75,z:0,r:0,v:'',live:false};else{MP.buddy.name=nm;MP.buddy.type.name=nm}
+    if(first){if(AC)SFX.streak();if(MP.host){mpSay(`${nm} joined your room. ${state==='title'?'Choose Play together.':'They are in your city now.'}`);if(state!=='title')info(`${nm} joined. They start at the plaza. Press J to hear where they are, K to follow them.`)}}
+    mpUI();return}
+  if(m.t==='w'){mpApplyWorld(m);return}
+  if(m.t==='p'){const B=MP.buddy;if(!B||!mpFin(m.x,0,N)||!mpFin(m.y,0,N)||!mpFin(m.a,-1e4,1e4))return;const v=m.v==='indoor'?'indoor':'city',was=B.v;
+    if(!B.live||v!==B.v||Math.hypot(m.x-B.x,m.y-B.y)>3){B.x=m.x;B.y=m.y}B.tx=m.x;B.ty=m.y;B.a=m.a;
+    if(B.live&&was&&was!==v)info(`${B.name} went ${v==='indoor'?'into the indoor complex':'out to the city'}.`);B.v=v;B.live=true;return}
+  if(m.t==='fix'){if(!Number.isInteger(m.id)||m.id<0||m.id>999)return;mpRemoteFix(m.v==='indoor'?'indoor':'city',m.id);return}
+  if(m.t==='call'){mpHeard();return}
+  if(m.t==='bye'){mpGone();return}}
+function mpWorld(){const fx={};fx[S.venue]=targets.filter(t=>t.fixed).map(t=>t.id);if(DIST){const o=otherV();fx[o]=DIST[o]?DIST[o].fixed.slice():[]}
+  return{t:'w',seed,venue:S.venue,district:!!DIST,size:S.size,mode:S.mode,cats:S.cats||'both',qlevel:S.qlevel,fixed:fx}}
+function mpSendWorld(){mpSend(mpWorld())}
+function mpAfterCity(){try{if(MP.conn&&MP.ready&&!MP.applying)mpSendWorld()}catch(e){}}
+function mpApplyWorld(m){if(!Number.isInteger(m.seed)||m.seed<0||m.seed>1e9)return;const one=(v,ok,d)=>ok.includes(v)?v:d,B=MP.buddy,nm=B?B.name:'Your partner',was=state,first=!MP.synced&&!MP.host;
+  MP.applying=true;try{
+    S.size=one(m.size,['classic','open'],'classic');S.mode=one(m.mode,['chill','classic','hard'],S.mode);S.cats=one(m.cats,['both','phys','web'],'both');S.qlevel=one(m.qlevel,['everyday','pro'],S.qlevel);
+    S.district=!!m.district;S.venue=S.district?'city':one(m.venue,['city','indoor'],'city');saveS();syncForm();applyS();
+    newCity(m.seed);if(IMG.popup)reArt();
+    const fx=m.fixed&&typeof m.fixed==='object'?m.fixed:{},ids=v=>Array.isArray(fx[v])?fx[v].filter(i=>Number.isInteger(i)&&i>=0&&i<1000).slice(0,400):[];
+    const here=ids(S.venue);for(const o of targets)if(here.includes(o.id)){o.fixed=true;o.hp=0;o.img=o.imgs[1]}
+    if(DIST)for(const v of['city','indoor'])if(DIST[v])DIST[v].fixed=v===S.venue?targets.filter(t=>t.fixed).map(t=>t.id):ids(v);
+  }finally{MP.applying=false}
+  MP.synced=true;hud();const place=S.district?'district':isIndoor()?'indoor complex':'city';
+  if(was==='play'||was==='paused')info(first?`You're in ${nm}'s ${place} now, at the plaza. Press J to hear where ${nm} is, K to follow them.`:`${nm} started a new ${place}, and you're in it too.`);
+  else mpSay(`You're in ${nm}'s ${place}. Choose Play together.`);
+  mpUI();if(!$('mpPlayBtn').hidden&&$('mpDlg').open)$('mpPlayBtn').focus()}
+function mpRemoteFix(v,id){const B=MP.buddy,nm=B?B.name:'Your partner';
+  if(v===S.venue){const o=targets.find(t=>t.id===id);if(!o||o.fixed)return;
+    o.fixed=true;o.shield=false;o.hp=0;o.flash=0;o.img=o.imgs[1];
+    if(wave&&wave.s===o){for(const p of popups)if(p.wave)sprites=sprites.filter(s=>s!==p);popups=popups.filter(p=>!p.wave);wave=null}
+    if(waypoint===o)waypoint=null;if(trail&&trail.t===o)trail=null;if(turnTo===o)turnTo=null;if(lockOn===o)lockOn=null;guideAdd(o.type.k);
+    if(AC)SFX.fix();burst(o,16,['#3ff0ff','#fff']);if(ap&&ap.t===o)planAP();
+    const n=left();info(`${nm} fixed the ${o.type.name}${Math.hypot(o.x-P.x,o.y-P.y)<14?' near you':''}.${n?` ${n} ${n===1?'barrier':'barriers'} left.`:''}`);hud();if(!n)MP.winPending=true;return}
+  if(DIST&&DIST[v]&&!DIST[v].fixed.includes(id)){DIST[v].fixed.push(id);const n=left();info(`${nm} fixed a barrier ${v==='indoor'?'in the indoor complex':'out in the city'}.${n?` ${n} left.`:''}`);hud();if(!n)MP.winPending=true}}
+function mpPlanFollow(){const B=MP.buddy;MP.replanT=0.6;if(!B)return;const r=findRoute(undefined,B);
+  if(!r){if(playTime-MP.awaySaid>8){MP.awaySaid=playTime;info(`I can't find a way to ${B.name} from here.`)}return}
+  if(r.path.length>1)r.path.pop();ap={t:B,path:r.path,stuck:0,lx:P.x,ly:P.y,goal:(B.y|0)*N+(B.x|0)};setAP()}
+function mpTick(dt){if(!MP.conn||!MP.ready)return;const B=MP.buddy;
+  MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=0.1;mpSend({t:'p',x:Math.round(P.x*1000)/1000,y:Math.round(P.y*1000)/1000,a:Math.round(P.a*1000)/1000,v:S.venue})}
+  if(MP.winPending&&!quiz&&state==='play'){MP.winPending=false;if(!left())setTimeout(win,1200)}
+  if(!B||!B.live){mpFlag();return}
+  const k=Math.min(1,dt*10);B.x+=(B.tx-B.x)*k;B.y+=(B.ty-B.y)*k;
+  const here=B.v===S.venue,inS=sprites.includes(B);if(here&&!inS)sprites.push(B);else if(!here&&inS)sprites=sprites.filter(s=>s!==B);
+  if(here){const d=Math.hypot(B.x-P.x,B.y-P.y),vis=d<18&&seen(B);
+    if(vis){if(!MP.inView&&playTime-MP.seenSaid>20){MP.seenSaid=playTime;if(AC)SFX.ping(clamp(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a)/(PI/2),-1,1),784,0.22,true);if(!MP.follow&&d>=2.2)info(`${B.name} is in sight, ${mpRel(B)}.`)}MP.inView=true}else if(d>20||!seen(B))MP.inView=false;
+    if(d<2.2){if(!MP.near&&playTime-MP.nearSaid>15){MP.nearSaid=playTime;info(`${B.name} is right next to you.`)}MP.near=true}else if(d>3.5)MP.near=false}
+  if(MP.follow){
+    if(ap&&ap.t!==B&&ap.t!==DOOR){MP.follow=false;mpUI()}
+    else if(!here){if(DOOR&&!wave&&!quiz){if(!ap||ap.t!==DOOR){const r=findRoute(undefined,DOOR);if(r){ap={t:DOOR,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}}}
+      else if(playTime-MP.awaySaid>12){MP.awaySaid=playTime;info(`${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.`)}}
+    else{if(ap&&ap.t===DOOR){ap=null;setAP()}const d=Math.hypot(B.x-P.x,B.y-P.y);
+      if(d<1.8){if(ap){ap=null;setAP()}if(!turnTo)rotTo(Math.atan2(B.y-P.y,B.x-P.x),dt*3)}
+      else{MP.replanT-=dt;if(!ap||(MP.replanT<=0&&ap.goal!==(B.y|0)*N+(B.x|0)))mpPlanFollow()}}}
+  mpFlag()}
+function mpFollow(on,manual){const B=MP.buddy;
+  if(on){if(!(MP.conn&&MP.ready&&B&&B.live)){info(MP.conn&&MP.ready?'Your partner has not started moving yet.':'Nobody to follow yet. Choose Play with a friend to host or join a room.');return}
+    if(wave){info('Following waits while overlay widgets attack. Press B to aim at the nearest one.');return}
+    MP.follow=true;MP.replanT=0;turnTo=null;lockOn=null;
+    if(B.v===S.venue){if(Math.hypot(B.x-P.x,B.y-P.y)>=1.8)mpPlanFollow();info(`Following ${B.name}, ${mpRel(B)}. Move yourself to stop following.`)}
+    else info(`Following ${B.name}. They are ${B.v==='indoor'?'in the indoor complex':'out in the city'}, so I'm heading for the glowing door.`)}
+  else{if(!MP.follow)return;MP.follow=false;if(ap&&(ap.t===B||ap.t===DOOR)){ap=null;setAP()}info(`Stopped following ${B?B.name:'your partner'}.`)}
+  mpUI()}
+function mpWhere(){const B=MP.buddy;if(!(MP.conn&&MP.ready&&B)){info('No partner yet. Choose Play with a friend to host or join a room.');return}
+  if(!B.live){info(`${B.name} is connected and hasn't started moving yet.`);return}
+  if(B.v!==S.venue){info(`${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.${MP.follow?'':' Press K to follow them through the glowing door.'}`);return}
+  info(`${B.name} is ${mpRel(B)}, ${compassOf(Math.atan2(B.y-P.y,B.x-P.x))} of you, at ${placeName(B.x,B.y)}.${MP.follow?'':' Press K to follow them.'}`)}
+function mpCall(){if(!(MP.conn&&MP.ready)){info('No partner yet. Choose Play with a friend to host or join a room.');return}if(playTime-MP.callT<2)return;MP.callT=playTime;mpSend({t:'call'});info(`Called ${MP.buddy?MP.buddy.name:'your partner'}. They'll hear where you are.`)}
+function mpHeard(){const B=MP.buddy;if(!B)return;if(!B.live||B.v!==S.venue){info(`${B.name} is calling you from ${B.v==='indoor'?'the indoor complex':'the city'}.`);return}
+  const rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a),pan=clamp(rel/(PI/2),-1,1),d=Math.hypot(B.x-P.x,B.y-P.y);
+  if(AC){const t=AC.currentTime,v=clamp(0.34-d*0.006,0.1,0.34);tone({f:660,type:'triangle',t:0.14,v,pan,at:t,rev:0.4});tone({f:990,type:'triangle',t:0.18,v,pan,at:t+0.16,rev:0.4})}
+  info(`${B.name} is calling you: ${mpRel(B)}.${MP.follow?'':' Press K to follow them.'}`)}
+function mpReset(keep){clearTimeout(MP.timer);const c=MP.conn,p=MP.peer;MP.conn=null;MP.peer=null;MP.ready=false;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
+  if(MP.buddy){const B=MP.buddy;sprites=sprites.filter(s=>s!==B);if(ap&&(ap.t===B||(MP.follow&&ap.t===DOOR))){ap=null;setAP()}}
+  MP.buddy=null;MP.follow=false;MP.host=false;MP.code='';MP.synced=false;MP.inView=false;MP.near=false;MP.winPending=false;if(!keep)mpSay('');mpUI()}
+function mpGone(){if(!MP.conn&&!MP.peer)return;const nm=MP.buddy?MP.buddy.name:'Your partner',was=MP.ready&&MP.buddy;mpReset(true);if(was){info(`${nm} left the game. You can keep playing on your own.`);mpSay(`${nm} left. Host or join a room to play together again.`)}}
+function mpLeave(){const had=!!(MP.conn&&MP.ready);mpSend({t:'bye'});setTimeout(()=>{mpReset(true);mpSay(had?'You left the room.':'Room closed.')},60)}
+function mpOpen(){MP.from=state==='title'?'title':'pause';$('mpNameIn').value=S.mpName||'';mpUI();$('mpDlg').showModal();(MP.conn&&MP.ready?$('mpPlayBtn'):MP.peer?$('mpCloseBtn'):$('mpNameIn')).focus()}
+function mpInvite(){try{const q=new URLSearchParams(location.search),c=(q.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return;mpOpen();$('mpCodeIn').value=c;mpSay(`Invite loaded for room ${c}. Type your name if you like, then choose Join.`);$('mpJoinBtn').focus()}catch(e){}}
+$('mpBtn').onclick=mpOpen;$('mpBtn2').onclick=mpOpen;$('mpHostBtn').onclick=mpHost;$('mpJoinBtn').onclick=mpJoin;
+$('mpCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mpJoin()}});
+$('mpNameIn').addEventListener('input',()=>{S.mpName=mpClean($('mpNameIn').value);saveS();if(MP.ready)mpSend({t:'hi',name:mpName()})});
+$('mpCopyBtn').onclick=async()=>{const u=`${challengeBase()}?room=${MP.code}`,ok=await copyText(u);mpSay(ok?`Invite link copied. Room code ${MP.code}.`:`Copy did not work here. The invite link is ${u}`)};
+$('mpLeaveBtn').onclick=mpLeave;$('mpCloseBtn').onclick=()=>$('mpDlg').close();
+$('mpPlayBtn').onclick=()=>{$('mpDlg').close();if(state==='title')startGame();else if($('pauseDlg').open){$('pauseDlg').close();relockMouse()}};
+$('mpDlg').addEventListener('close',()=>{if(state==='title')$('mpBtn').focus();else if($('pauseDlg').open)$('mpBtn2').focus()});
+$('tFollow').onclick=()=>mpFollow(!MP.follow);
+addEventListener('pagehide',()=>mpSend({t:'bye'}));
+
 /* ---------- shareable challenge links ---------- */
 function readChallenge(){try{const q=new URLSearchParams(location.search);if(!q.has('seed'))return null;const sd=parseInt(q.get('seed'),10);if(!(sd>=0&&sd<1e9))return null;const set={};
   const v=q.get('venue');if(v==='indoor'||v==='city'){set.venue=v;set.district=false}else if(v==='district'){set.venue='city';set.district=true}
-  const m=q.get('mode');if(['chill','classic','hard'].includes(m))set.mode=m;const c=q.get('cats');if(['both','phys','web'].includes(c))set.cats=c;const ql=q.get('q');if(['everyday','pro'].includes(ql))set.qlevel=ql;return{seed:sd,set}}catch(e){return null}}
+  const sz=q.get('size');if(sz==='open'||sz==='classic')set.size=sz;const m=q.get('mode');if(['chill','classic','hard'].includes(m))set.mode=m;const c=q.get('cats');if(['both','phys','web'].includes(c))set.cats=c;const ql=q.get('q');if(['everyday','pro'].includes(ql))set.qlevel=ql;return{seed:sd,set}}catch(e){return null}}
 function challengeBase(){try{const l=location;if(/^https?:$/.test(l.protocol)&&window.top===window.self&&!/claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(l.hostname))return l.origin+l.pathname}catch(e){}return'https://danielwestfall.github.io/a11yblaster/'}
-function challengeURL(){const v=DIST||S.district?'district':S.venue;return`${challengeBase()}?seed=${seed}&venue=${v}&mode=${S.mode}&cats=${S.cats||'both'}${S.qlevel==='pro'?'&q=pro':''}`}
+function challengeURL(){const v=DIST||S.district?'district':S.venue;return`${challengeBase()}?seed=${seed}&venue=${v}&mode=${S.mode}&cats=${S.cats||'both'}${S.qlevel==='pro'?'&q=pro':''}${S.size==='open'?'&size=open':''}`}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();return true}catch(err){return false}}}
 
 /* ---------- music ducking while speech plays ---------- */
@@ -1809,13 +1985,13 @@ function duckCue(t){if(!(S.sr||S.mono))return;cueUntil=Math.max(cueUntil,perform
 /* ---------- key presets ---------- */
 const KEYSETS={
   standard:{held:{ArrowUp:'fwd',KeyW:'fwd',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',ArrowRight:'right',KeyQ:'left',KeyE:'right',KeyA:'sl',KeyD:'sr',ShiftLeft:'run',ShiftRight:'run',Space:'fire',KeyF:'fire',KeyR:'lookup',PageUp:'lookup',KeyV:'lookdn',PageDown:'lookdn'},
-    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyY:'aim',KeyO:'mono',KeyX:'level',KeyI:'status',KeyM:'minimap',KeyL:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause',KeyH:'pause'},
+    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyY:'aim',KeyO:'mono',KeyX:'level',KeyI:'status',KeyM:'minimap',KeyL:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause',KeyH:'pause',KeyJ:'where',KeyK:'follow',KeyU:'call'},
     say:'Standard keys: arrows or W A S D move and turn, Space blasts, C scans, G autopilot, L opens the labeled map.'},
   left:{held:{KeyW:'fwd',KeyS:'back',KeyA:'left',KeyD:'right',KeyQ:'sl',KeyE:'sr',ShiftLeft:'run',Space:'fire',KeyR:'lookup',KeyF:'lookdn'},
-    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyX:'level',KeyV:'status',Digit1:'mono',Digit2:'aim',Digit3:'minimap',Digit4:'bigmap',Digit5:'music',Escape:'pause',Backquote:'pause',KeyH:'pause'},
+    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyX:'level',KeyV:'status',Digit1:'mono',Digit2:'aim',Digit3:'minimap',Digit4:'bigmap',Digit5:'music',Escape:'pause',Backquote:'pause',KeyH:'pause',Digit6:'where',Digit7:'follow',Digit8:'call'},
     say:'Left hand keys: W and S walk, A and D turn, Q and E step sideways, Space blasts, R and F look up and down, C scans, G autopilot, B locks on, V status, 1 monologue, 2 aim mode, 3 minimap, 4 labeled map, 5 music, Esc or the backquote key pauses.'},
   right:{held:{ArrowUp:'fwd',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',Comma:'sl',Period:'sr',ShiftRight:'run',Enter:'fire',NumpadEnter:'fire',Numpad0:'fire',PageUp:'lookup',PageDown:'lookdn'},
-    act:{KeyL:'scan',KeyU:'face',KeyJ:'lock',KeyK:'auto',Slash:'sprint',Home:'level',Semicolon:'status',KeyO:'mono',KeyY:'aim',KeyM:'minimap',Quote:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause'},
+    act:{KeyL:'scan',KeyU:'face',KeyJ:'lock',KeyK:'auto',Slash:'sprint',Home:'level',Semicolon:'status',KeyO:'mono',KeyY:'aim',KeyM:'minimap',Quote:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause',Digit7:'where',Digit8:'follow',Digit9:'call'},
     say:'Right hand keys: arrows walk and turn, comma and period step sideways, Enter blasts, Page Up and Page Down look, L scans, K autopilot, J locks on, U faces the nearest barrier, Home looks straight, semicolon status, quote opens the labeled map, P pauses.'},
   switch:{held:{Space:'fire'},act:{Enter:'smart',NumpadEnter:'smart',Escape:'pause'},
     say:'Two switches: Enter walks you to the next barrier, or aims at a pop-up when one is out. Space blasts. Autopilot starts again by itself after each fix. The standard keys still work too.'}};
@@ -1826,12 +2002,13 @@ function doAct(a){
   else if(a==='aim')cycleAim();else if(a==='mono')toggleMono();else if(a==='level'){P.pitch=0;manualT=playTime;info('Looking straight ahead.')}else if(a==='status')status();
   else if(a==='minimap'){S.map=!S.map;saveS();syncForm();info(S.map?'Map on.':'Map off.')}else if(a==='bigmap')openMap();
   else if(a==='music'){musicOn=!musicOn;if(musicOn&&S.music>0)musicStart(false);else musicStop();info(musicOn?'Music on.':'Music off.')}
+  else if(a==='where')mpWhere();else if(a==='follow')mpFollow(!MP.follow);else if(a==='call')mpCall();
   else if(a==='pause')pause();else if(a==='smart'){if(popups.length)aimPop();else if(ap){ap=null;setAP();info('Autopilot off.')}else{apUsed=true;planAP();if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}}}
 
 /* ---------- zoomable labeled map with waypoints ---------- */
 let mapZoom=1,mapFrom='play';
 function openMap(){if(state!=='play'&&state!=='paused')return;mapFrom=state==='play'?'play':'pause';if(state==='play'){state='paused';clearKeys();unlockMouse();musicStop()}
-  $('mapH').textContent=isIndoor()?'Indoor complex directory':'City map';drawBigMap();fillMapList();$('mapDlg').showModal();const f=$('mapList').querySelector('button');(f||$('mapClose')).focus()}
+  $('mapH').textContent=isIndoor()?'Indoor complex directory':'City map';drawBigMap();fillMapList();$('mapDlg').showModal();{const w=$('mapWrap'),cs=12*mapZoom;w.scrollLeft=Math.max(0,P.x*cs-w.clientWidth/2);w.scrollTop=Math.max(0,P.y*cs-w.clientHeight/2)}const f=$('mapList').querySelector('button');(f||$('mapClose')).focus()}
 function mapCellColor(x,y){const c=y*N+x,v=map[c],ind=isIndoor();if(v===9)return'#06040f';if(v)return ind?'#4a3f86':['#4a3f86','#7a4a3a','#24507a','#1f6b6b','#6a5a3a','#5a3a6a','#3a5a4a','#555'][v%8];
   const z=zoneGrid[c];if(ind)return['#d6d0f0','#e6cdf2','#cfe0f5','#f2dfbc','#e8cfa8','#c8ece6'][IA[c]]||'#d6d0f0';const m=GMAT[c];if(m<=13)return m>=8&&m<=13?'#6e6c7a':'#3d3b4a';if(m===15)return'#c48f76';if(m===16)return'#9aa0b6';if(m>=17)return m===17?'#4f9a5a':'#c9b68f';return'#b9b3c6'}
 function zoneBoxes(){const B={};for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(!zoneGrid[y*N+x]||vRoad[x]>=0||hRoad[y]>=0)continue;const k=bxOf[x]+','+byOf[y];if(!ZONES[k])continue;const b=B[k]||(B[k]={x0:x,y0:y,x1:x,y1:y,name:ZONES[k]});if(x<b.x0)b.x0=x;if(y<b.y0)b.y0=y;if(x>b.x1)b.x1=x;if(y>b.y1)b.y1=y}return Object.values(B)}
@@ -1847,6 +2024,7 @@ function drawBigMap(){const cvm=$('bigMap'),cs=12*mapZoom,d=Math.min(2,window.de
   if(DOOR){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.fillRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);g.strokeRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);lab('Door',DOOR.x*cs,DOOR.y*cs+cs*1.1,Math.round(9*mapZoom+2),0,'#3ff0ff')}
   const left0=mapTargets();targets.forEach(t=>{if(!t.fixed)return;g.fillStyle=PAL.good;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*0.3,0,TAU);g.fill()});
   left0.forEach((t,i)=>{const r=cs*0.5;g.fillStyle=t===waypoint?'#ffd400':PAL.bad;g.strokeStyle='#000';g.lineWidth=2;g.fillRect(t.x*cs-r,t.y*cs-r,r*2,r*2);g.strokeRect(t.x*cs-r,t.y*cs-r,r*2,r*2);lab(String(i+1),t.x*cs,t.y*cs,Math.round(8*mapZoom+3),0,'#fff');if(t===waypoint){g.strokeStyle='#ffd400';g.lineWidth=3;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*1.1,0,TAU);g.stroke()}});
+  {const B=mpBuddyHere();if(B){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(B.x*cs,B.y*cs,cs*0.75,0,TAU);g.fill();g.stroke();lab(B.name,B.x*cs,B.y*cs-cs*1.3,Math.round(9*mapZoom+3),0,'#3ff0ff')}}
   const r=cs*0.9;g.fillStyle=PAL===PALS.mono?'#fff':PAL.lock;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(P.x*cs+Math.cos(P.a)*r,P.y*cs+Math.sin(P.a)*r);g.lineTo(P.x*cs+Math.cos(P.a+2.5)*r*0.7,P.y*cs+Math.sin(P.a+2.5)*r*0.7);g.lineTo(P.x*cs+Math.cos(P.a-2.5)*r*0.7,P.y*cs+Math.sin(P.a-2.5)*r*0.7);g.closePath();g.fill();g.stroke();
   cvm.setAttribute('aria-label',`Map of the ${isIndoor()?'indoor complex':'city'}. You are on ${placeName(P.x,P.y)}, facing ${heading()}. ${left0.length} ${left0.length===1?'barrier':'barriers'} left here, numbered on the map and listed below.`)}
 function mapTargets(){return targets.filter(t=>!t.fixed).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))}
@@ -1854,6 +2032,7 @@ function fillMapList(){const ul=$('mapList');ul.innerHTML='';const ts=mapTargets
   const add=(label,fn,cur)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label;if(cur)b.setAttribute('aria-current','true');b.onclick=fn;li.append(b);ul.append(li)};
   ts.forEach((t,i)=>{const d=Math.round(Math.hypot(t.x-P.x,t.y-P.y)),rel=angDiff(Math.atan2(t.y-P.y,t.x-P.x),P.a);add(`${i+1}. ${t.type.name}: ${d} steps at ${clockOf(rel)} o'clock, ${placeName(t.x,t.y)}${t===waypoint?' (your waypoint)':''}`,()=>setWaypoint(t),t===waypoint)});
   if(DOOR){const d=Math.round(Math.hypot(DOOR.x-P.x,DOOR.y-P.y)),ol=otherLeft();add(`Door: the ${DOOR.type.name}, ${d} steps${ol?`, with ${ol} more ${ol===1?'barrier':'barriers'} beyond it`:''}`,()=>setWaypoint(DOOR),waypoint===DOOR)}
+  {const B=MP.buddy;if(B&&MP.conn){const here=B.v===S.venue;add(here?`Your partner ${B.name}: ${Math.round(Math.hypot(B.x-P.x,B.y-P.y))} steps at ${clockOf(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a))} o'clock, ${placeName(B.x,B.y)}. Pick to follow them.`:`Your partner ${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.`,()=>{$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();setTimeout(()=>mpFollow(true),120)},MP.follow)}}
   if(!ul.children.length){const li=document.createElement('li');li.textContent='No barriers left here.';ul.append(li)}
   $('mapListH').textContent=`Barriers left here: ${ts.length}`}
 function setWaypoint(t){waypoint=t;trail=null;refreshTrail();$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();
@@ -1913,9 +2092,9 @@ async function boot(d){
   if(!ok){P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0}
   if(ok){P.x=d.x;P.y=d.y;P.a=d.a;P.pitch=d.pitch||0;P.hp=d.hp;playTime=d.time||0;shots=d.shots||0;hits=d.hits||0;closed=d.closed||0}
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
-  hud();requestAnimationFrame(frame);regSW();
+  hud();requestAnimationFrame(frame);regSW();mpInvite();
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},IA,get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get IA(){return IA},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,get map(){return map},get hmap(){return hmap},get N(){return N},MP,mpRecv,mpFollow,mpWhere,mpCall,mpWorld,mpApplyWorld,mpHost,mpJoin,mpBuddyHere,mpTick,mpLeave,get DIST(){return DIST},get seed(){return seed},swapWorld,get DOOR(){return DOOR},startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
 }
 window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
