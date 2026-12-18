@@ -220,11 +220,11 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 
 <dialog id="quizDlg" aria-labelledby="quizH" aria-describedby="quizQ">
   <h2 id="quizH">Quick check: <span id="quizWhat"></span></h2>
-  <p id="quizQ" class="stats"></p>
+  <p id="quizQ" class="stats" tabindex="-1"></p>
   <div id="quizOpts" class="opts" role="group" aria-labelledby="quizQ"></div>
-  <p id="quizRes"></p>
+  <p id="quizRes" tabindex="-1"></p>
   <div class="row"><button id="quizGo" class="primary" type="button" aria-describedby="quizRes" hidden>Continue</button></div>
-  <p class="hint">Press 1, 2 or 3 to answer. Esc skips for now.</p>
+  <p class="hint">The answers unlock a moment after the question opens, so a stray blast can't pick one. Then press 1, 2 or 3 to answer. Esc skips for now.</p>
 </dialog>
 
 <dialog id="anthemDlg" aria-labelledby="anthemH">
@@ -718,13 +718,17 @@ function askQuiz(s){const pool=QUIZ[s.type.k];if(s.qi==null)s.qi=Math.floor(Math
   const opts=qz.a.map((t,i)=>({t,ok:i===0}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
   quiz={s,qz,opts,answered:false,right:false};state='quiz';ap=null;setAP();turnTo=null;for(const k in K)K[k]=false;if(document.pointerLockElement)document.exitPointerLock();
   $('quizWhat').textContent=s.type.name;$('quizQ').textContent=qz.q;$('quizRes').textContent='';$('quizGo').hidden=true;
-  const box=$('quizOpts');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=`${i+1}. ${o.t}`;b.onclick=()=>answerQuiz(i);box.append(b)});
-  speak(qz.q);$('quizDlg').showModal();const f=box.querySelector('button');if(f)f.focus()}
+  const box=$('quizOpts');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent=`${i+1}. ${o.t}`;b.onclick=()=>{if(quizArmed)answerQuiz(i)};box.append(b)});
+  quizReady=false;quizArmed=false;speak(qz.q);$('quizDlg').showModal();$('quizQ').focus();
+  clearTimeout(quizTimer);quizTimer=setTimeout(()=>{if(!quiz||quiz.answered)return;quizReady=true;[...box.children].forEach(b=>b.disabled=false);const f=box.querySelector('button');if(f&&document.activeElement===$('quizQ'))f.focus()},900)}
+let quizReady=false,quizArmed=false,quizTimer=0;
+/* a click or key only counts if it started after the answers unlocked */
+['pointerdown','keydown'].forEach(ev=>$('quizDlg').addEventListener(ev,e=>{if(e.repeat)return;quizArmed=quizReady}));
 function answerQuiz(i){if(!quiz||quiz.answered)return;const o=quiz.opts[i];if(!o)return;quiz.answered=true;quiz.right=o.ok;const right=quiz.opts.find(x=>x.ok);
   [...$('quizOpts').children].forEach((b,j)=>{b.disabled=true;if(quiz.opts[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('no')});
   $('quizRes').textContent=o.ok?`Correct! ${quiz.qz.why}`:`Not quite. The answer is: ${right.t}. ${quiz.qz.why} The barrier is calling in backup.`;
   if(o.ok)SFX.fix();else SFX.dmg();speak(o.ok?'Correct!':'Not quite.');
-  $('quizGo').hidden=false;$('quizGo').focus()}
+  quizReady=false;quizArmed=false;const go=$('quizGo');go.hidden=false;go.disabled=true;$('quizRes').focus();clearTimeout(quizTimer);quizTimer=setTimeout(()=>{quizReady=true;go.disabled=false;if(document.activeElement===$('quizRes'))go.focus()},500)}
 function closeQuiz(){if(!quiz)return;const q=quiz;quiz=null;state='play';last=performance.now();if(document.activeElement)cv.focus();
   if(!q.answered){q.s.hp=1;info(`Question skipped. Blast the ${q.s.type.name} again when you're ready.`);return}
   q.s.qi=(q.s.qi||0)+1;
@@ -888,9 +892,9 @@ $('againBtn').onclick=()=>{state='title';$('winDlg').close();newCity();startGame
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(anthemMode)stopAnthem()}});
 
 /* quiz */
-$('quizGo').onclick=()=>$('quizDlg').close();
+$('quizGo').onclick=()=>{if(quizArmed)$('quizDlg').close()};
 $('quizDlg').addEventListener('close',closeQuiz);
-$('quizDlg').addEventListener('keydown',e=>{if(!quiz||quiz.answered)return;const n=+e.key;if(n>=1&&n<=quiz.opts.length){e.preventDefault();answerQuiz(n-1)}});
+$('quizDlg').addEventListener('keydown',e=>{if(!quiz||quiz.answered||!quizReady||e.repeat)return;const n=+e.key;if(n>=1&&n<=quiz.opts.length){e.preventDefault();answerQuiz(n-1)}});
 
 /* anthem */
 $('lyrics').innerHTML=LYR.map(l=>`<li>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</li>`).join('');
