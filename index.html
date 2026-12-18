@@ -76,13 +76,20 @@ kbd{font:inherit;font-weight:700}
 #waveflag{color:#ff8fa3}
 #streakflag{color:var(--mint)}
 #where{font-size:14px;color:#e6e1ff;margin-top:2px}
+#walkflag{display:none;font-size:15px;font-weight:800;color:#14102a;background:#ffb347;border:2px solid #14102a;border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}#walkflag.walk{background:#fff;color:#0b6b3a}
+#keyTable{width:100%;border-collapse:collapse;font-size:16px}#keyTable th,#keyTable td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bdr)}#keyTable td:last-child{white-space:nowrap}#keyTable .nokey{color:#ffb347;font-style:italic}.keywrap{max-height:52vh;overflow:auto}
+#bossbar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(56vw,460px);text-align:center;font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 0 #000}#bossbar[hidden]{display:none}#bossbar .bb{height:12px;border:2px solid #fff;border-radius:8px;background:#000;overflow:hidden;margin-top:3px}#bossfill{display:block;height:100%;background:#e5254d;width:100%}
 #mpflag{display:none;font-size:14px;font-weight:700;color:#06040f;background:#3ff0ff;border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
 #mpDlg label{display:block;margin:8px 0}#mpDlg input{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--bdr);background:#0e0a20;color:#fff;margin-left:6px}#mpCodeIn{text-transform:uppercase;letter-spacing:.2em;width:7.5em}
 #apflag{display:none;font-size:14px;font-weight:700;color:var(--ink);background:var(--mint);border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
 #tr{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
-#msgs{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.touch #msgs{bottom:clamp(146px,23vh,192px)}
-.touch:not(.tpad) #msgs{bottom:clamp(170px,min(30vh,44vw),236px)}
+#msgs{--mb:20px;position:absolute;left:50%;bottom:var(--mb);max-height:calc(50% - 58px - var(--mb));overflow:hidden;justify-content:flex-end;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.touch #msgs{--mb:clamp(146px,23vh,192px)}
+.touch:not(.tpad) #msgs{--mb:clamp(170px,min(30vh,44vw),236px)}
+@media (orientation:landscape){.touch #msgs,.touch:not(.tpad) #msgs{--mb:max(10px,env(safe-area-inset-bottom));transform:none;width:auto;left:calc(max(8px,env(safe-area-inset-left)) + 3*clamp(48px,12.8vw,60px) + 28px);right:calc(max(8px,env(safe-area-inset-right)) + 2*clamp(52px,14.5vw,84px) + clamp(66px,18vw,96px) + 2*clamp(4px,1.4vw,8px) + 16px)}
+.touch:not(.tpad) #msgs{left:calc(max(8px,env(safe-area-inset-left)) + clamp(108px,min(36vw,34vh),164px) + 18px)}}
+@media (max-height:560px),(max-width:640px){#cap{font-size:15px;padding:6px 12px;border-width:2px;border-radius:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#think{font-size:13px;padding:3px 10px;border-radius:8px}#think.on{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #fixed{font-size:16px}#timer{font-size:13px}#where{font-size:12px}#patbar{width:96px;height:9px}#walkflag,#mpflag,#apflag,#sprintflag,#waveflag,#streakflag,#perkflag{font-size:12px}#tl{max-height:calc(50% - 46px);overflow:hidden}#msgs{gap:4px}}
 #cap{width:max-content;max-width:100%;background:rgba(20,16,42,.94);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
 #cap b{color:var(--acc)}
 #think{width:max-content;max-width:100%;background:rgba(20,16,42,.9);border:2px dashed var(--acc);border-radius:12px;padding:6px 14px;font-size:16px;font-style:italic;display:none}
@@ -150,7 +157,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 .big .hint,.big .guide div{font-size:18px}
 .big .badge{font-size:16px}
 .big #cap{font-size:25px}
-.big #where,.big #mpflag,.big #apflag,.big #sprintflag,.big #waveflag,.big #streakflag{font-size:18px}
+.big #where,.big #walkflag,.big #mpflag,.big #apflag,.big #sprintflag,.big #waveflag,.big #streakflag{font-size:18px}
 .big #fixed{font-size:26px}
 .big #timer{font-size:20px}
 .c-mono #hud,.c-mono #touch,.c-mono #title,.c-mono dialog{filter:grayscale(1)}
@@ -173,11 +180,13 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <div id="apflag">Autopilot on</div>
       <div id="sprintflag">Sprint on</div>
       <div id="mpflag"></div>
+      <div id="walkflag" role="presentation"></div>
       <div id="streakflag"></div>
       <div id="waveflag"></div>
       <div id="perkflag"></div>
     </div>
     <div id="tr"><button id="mapBtn" type="button" aria-label="Open the labeled map">Map</button><button id="pauseBtn" type="button">Pause</button></div>
+    <div id="bossbar" role="progressbar" aria-label="Boss strength" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossname"></span><div class="bb"><i id="bossfill"></i></div></div>
     <div id="msgs"><div id="think" aria-hidden="true"></div><div id="cap" aria-hidden="true"></div></div>
   </div>
 
@@ -208,7 +217,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
         <button id="dailyBtn" type="button">Race today's city</button>
         <button id="srBtn" type="button" aria-pressed="false">Screen reader mode</button>
         <button id="districtBtn" type="button">Play city + indoor district</button>
-        <button id="mpBtn" type="button">Play with a friend</button>
+        <button id="mpBtn" type="button">Play with friends</button>
         <button id="guideBtn" type="button">Field guide</button>
         <button id="installBtn" type="button" hidden>Install for offline play</button>
       </div>
@@ -237,20 +246,24 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>L</dt><dd>Open the labeled map: street and zone names, plus a list of barriers left. Pick one to set it as your waypoint, and glowing floor arrows lead the way.</dd>
           <dt>Streak perks</dt><dd>Fix 5 in a row for a Pop-Up Blocker, 10 for the Overclocked Remediator (2 blasts per fix), 15 or a right Hard mode answer for an Audit pulse that shows nearby barriers through walls.</dd>
           <dt>District</dt><dd>In the city + indoor district, walk into the glowing door to move between the street and the indoor complex. Fix both to win.</dd>
-          <dt>Play with a friend</dt><dd>Host a room and share its 5-letter code, or join one. You share one city and fix it together, each on your own device. Your partner shows up with their name over their head and as a blue dot on the maps. J says where they are, K follows them (walking keeps you in step), U calls them so they hear where you are.</dd>
+          <dt>Play with friends</dt><dd>Host a room for up to 10 players and share its 5-letter code, or join one. You share one city and fix it together, each on your own device. Teammates show up with their names over their heads and as blue dots on the maps. J says where everyone is, K follows the nearest teammate (moving yourself stops it), U calls everyone so they hear where you are. If the host leaves, the room closes and you keep playing on your own.</dd>
+          <dt>Traffic</dt><dd>Cars drive on the right, stop at red lights and stop for anyone in front of them, so you are never run over, but you do hear a horn. Stand on a corner facing the street to hear its crosswalk signal: a slow tick means wait, a fast tick and "Walk sign is on" mean go. A rumble pans toward the nearest car. Settings can make traffic calm or turn it off.</dd>
+          <dt>Boss event</dt><dd>In team games, fixing every barrier brings a boss: one huge problem, like a festival float jam, a budget freeze or an endless detour. It hums from its direction, and Scan, T and autopilot lead to it. Everyone blasts it together, and it gets tougher with more players. Settings can turn it on for solo play, or off.</dd>
           <dt>N</dt><dd>Music on or off</dd>
           <dt>P, Esc or H</dt><dd>Pause, settings and help</dd>
           <dt>Mouse</dt><dd>Click the city to aim with the mouse (left, right, up and down) and click to blast. Esc lets go.</dd>
           <dt>Touch</dt><dd>Drag the round thumbstick to walk and turn at the same time: push it up and to the right to walk forward while turning right. Drag across the city to look around. Settings can swap the thumbstick for arrow buttons, or make it step sideways instead of turning.</dd>
           <dt>Controller</dt><dd>Left stick or D-pad moves, right stick aims, right trigger or south button blasts, west scans, north locks onto pop-ups or barriers, left bumper toggles autopilot, Start pauses.</dd>
         </dl>
-        <p class="hint">Other key layouts (left hand only, right hand only, two switches) are in Settings under Keys. To play offline at a workshop, open the game from its web address and use Install for offline play, or add it to your home screen.</p>
+        <p class="hint">Other key layouts (left hand only, right hand only, two switches) are in Settings under Keys, and Customize keys lets you set any key for any action. To play offline at a workshop, open the game from its web address and use Install for offline play, or add it to your home screen.</p>
         <p class="hint">The sonar beacon pings toward the nearest barrier: it pans left or right, gets faster as you get closer, sounds low when the barrier is behind you, rises when you need to look up, falls when you need to look down, and double-pings when your blast will hit. T and autopilot aim up and down for you too.</p>
       </details>
       <details id="setWrap" open>
         <summary>Settings</summary>
         <form id="settings" onsubmit="return false">
           <label class="full">City size <select id="sSize"><option value="classic">Classic: one compact neighborhood</option><option value="open">Open world: a city four times bigger where every street connects</option></select></label>
+          <label class="full">Traffic in the outdoor city <select id="sTraffic"><option value="on">On: cars, traffic lights and talking crosswalk signals</option><option value="calm">Calm: fewer, slower cars</option><option value="off">Off: empty streets</option></select></label>
+          <label class="full">Boss event when every barrier is fixed <select id="sBoss"><option value="team">In team games</option><option value="always">Always, even playing alone</option><option value="off">Off</option></select></label>
           <label class="full">Location <select id="sVenue"><option value="city">Outdoor city: streets, plazas and parks</option><option value="indoor">Indoor complex: mall atrium, offices, food court and library</option></select></label>
           <label><input type="checkbox" id="sVoice"> Voice the hero's wisecracks</label>
           <label class="full">Voice <select id="sVoiceName"><option value="">Automatic</option></select></label>
@@ -274,7 +287,8 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label class="full"><input type="checkbox" id="sDistrict"> Connected district: glowing doors join the outdoor city and the indoor complex in one run</label>
           <label class="full">Turn speed <input type="range" id="sTurnSens" min="0.4" max="2" step="0.1"> <span id="sTurnSensVal" class="val" aria-hidden="true">1.0x</span></label>
           <label class="full">Mouse and touch look speed <input type="range" id="sMouseSens" min="0.3" max="2.5" step="0.1"> <span id="sMouseSensVal" class="val" aria-hidden="true">1.0x</span></label>
-          <label class="full">Keys <select id="sKeys"><option value="standard">Standard: arrows or W A S D</option><option value="left">Left hand only: W A S D, Space and number keys</option><option value="right">Right hand only: arrows, Enter, J K L</option><option value="switch">Two switches: Enter walks to the next barrier, Space blasts</option></select></label>
+          <label class="full">Keys <select id="sKeys"><option value="standard">Standard: arrows or W A S D</option><option value="left">Left hand only: W A S D, Space and number keys</option><option value="right">Right hand only: arrows, Enter, J K L</option><option value="switch">Two switches: Enter walks to the next barrier, Space blasts</option><option value="custom">Custom: your own keys</option></select></label>
+          <div class="full"><button type="button" id="keyBtn">Customize keys</button></div>
           <p class="hint full" id="keysHint"></p>
           <label class="full">Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
           <label class="full">Quiz questions <select id="sQLevel"><option value="everyday">Everyday: who a barrier blocks and how to fix it</option><option value="pro">Pro: adds exact ADA and WCAG measurements</option></select></label>
@@ -294,19 +308,28 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 <div id="say" class="sr" aria-live="polite" aria-atomic="true"></div>
 
 <dialog id="mpDlg" aria-labelledby="mpH">
-  <h2 id="mpH">Play with a friend</h2>
-  <p class="hint">You and a friend share one city and fix it together, each on your own phone or computer. One of you hosts and shares the room code. The other joins with it.</p>
+  <h2 id="mpH">Play with friends</h2>
+  <p class="hint">Up to 10 players share one city and fix it together, each on their own phone or computer. One player hosts and shares the room code, and everyone else joins with it. The host's device keeps everyone in step, so if the host leaves, the room closes and each player keeps playing on their own.</p>
   <label>Your name <input id="mpNameIn" maxlength="16" autocomplete="nickname"></label>
   <div class="row"><button id="mpHostBtn" class="primary" type="button">Host a game</button></div>
   <div class="row"><label>Room code <input id="mpCodeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="mpJoinBtn" type="button">Join</button></div>
   <p id="mpStatus" class="stats" role="status"></p>
+  <p id="mpRoster" class="hint"></p>
   <div class="row"><button id="mpPlayBtn" class="primary" type="button" hidden>Play together</button><button id="mpCopyBtn" type="button" hidden>Copy invite link</button><button id="mpLeaveBtn" type="button" hidden>Leave the room</button><button id="mpCloseBtn" type="button">Close</button></div>
   <p class="hint">Players connect through a free public matchmaking service, then straight to each other. Some work or school networks block that.</p>
 </dialog>
 
+<dialog id="keyDlg" aria-labelledby="keyH">
+  <h2 id="keyH">Customize keys</h2>
+  <p class="hint">Choose Change, then press the key you want. Add key gives an action a second key. If a key already does something else, it moves to the new action and I'll tell you. Escape always pauses and Tab moves around menus, so those two stay as they are.</p>
+  <p id="keyStatus" class="stats" role="status"></p>
+  <div class="keywrap"><table id="keyTable"><thead><tr><th scope="col">Action</th><th scope="col">Keys</th><th scope="col"><span class="sr">Change</span></th></tr></thead><tbody></tbody></table></div>
+  <div class="row"><button id="keyReset" type="button">Reset to Standard keys</button><button id="keyClose" class="primary" type="button">Done</button></div>
+</dialog>
+
 <dialog id="pauseDlg" aria-labelledby="pauseH">
   <h2 id="pauseH">Paused</h2>
-  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="mapBtn2" type="button">Labeled map</button><button id="mpBtn2" type="button">Play with a friend</button><button id="linkBtn" type="button">Copy challenge link</button><button id="quitBtn" type="button">Quit to title</button></div>
+  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="mapBtn2" type="button">Labeled map</button><button id="mpBtn2" type="button">Play with friends</button><button id="linkBtn" type="button">Copy challenge link</button><button id="quitBtn" type="button">Quit to title</button></div>
   <p id="pauseStat" class="stats"></p>
   <details id="pauseGuideWrap"><summary>Field guide: every barrier you have discovered</summary><div id="pauseGuide" class="guide"></div></details>
   <details><summary>Controls</summary><div id="ctlSlot"></div></details>
@@ -360,11 +383,11 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MORE=matchMedia('(prefers-contrast: more)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={size:'classic',mpName:'',venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard',tmove:'stick',stickX:'turn',voiceName:'',voiceRate:1};
+const S={boss:'team',traffic:'on',size:'classic',mpName:'',venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',qlevel:'everyday',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard',tmove:'stick',stickX:'turn',voiceName:'',voiceRate:1};
 const isIndoor=()=>S.venue==='indoor';
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sSize','size'],['sTMove','tmove'],['sStickX','stickX'],['sVoiceName','voiceName'],['sVoiceRate','voiceRate'],['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
+const SET=[['sBoss','boss'],['sTraffic','traffic'],['sSize','size'],['sTMove','tmove'],['sStickX','stickX'],['sVoiceName','voiceName'],['sVoiceRate','voiceRate'],['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sQLevel','qlevel'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
 function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}for(const[id,k]of[['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sVoiceRate','voiceRate']]){const el=$(id),v=(+S[k]||1).toFixed(1)+'x';if(el)el.setAttribute('aria-valuetext',v.replace('x',' times'));const o=$(id+'Val');if(o)o.textContent=v}}
 function syncVenueBtns(){
   const ind=isIndoor(),ib=$('indoorBtn'),db=$('dailyBtn'),sb=$('startBtn'),ab=$('againBtn'),db2=$('dailyBtn2'),sw=$('swapVenueBtn');
@@ -380,7 +403,7 @@ function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
   for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('tpad',S.tmove==='arrows');document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='voiceName')pickVoice();if(m[1]==='venue')S.district=false;saveS();if(m[1]==='size'){mapZoom=1;newCity();info(S.size==='open'?'Open world: a city four times bigger, where every street connects. The minimap follows you.':'Classic city size.')}applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='voiceName')pickVoice();if(m[1]==='venue')S.district=false;saveS();if(m[1]==='traffic'){spawnCars(seed);info(S.traffic==='off'?'Traffic off: the streets are empty.':S.traffic==='calm'?'Calm traffic: fewer, slower cars.':'Traffic on: cars stop at red lights and for anyone in front of them. Face the street from a corner to hear the crosswalk signal.')}if(m[1]==='size'){mapZoom=1;newCity();info(S.size==='open'?'Open world: a city four times bigger, where every street connects. The minimap follows you.':'Classic city size.')}applyS();if(m[1]==='keys'){buildKM();if(S.keys==='custom'&&!S.keymap){keyOpen()}else info(S.keys==='custom'?'Custom keys.':KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
 let N=47;
@@ -428,7 +451,7 @@ function genCity(sd){
       return}
     const open=dp>0&&R()<(ind?0.16:0.1),[t,hh]=bldg(R,(x0+x1)/2,(y0+y1)/2);
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=y*N+x;if(open){nook[c]=2;continue}map[c]=t;hmap[c]=hh}};
-  const blocks=[];BY.forEach(([y0,y1],j)=>BX.forEach(([x0,x1],i)=>{blocks.push({i,j,x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1});lot(x0,y0,x1,y1,0)}));
+  const blocks=[];BY.forEach(([y0,y1],j)=>BX.forEach(([x0,x1],i)=>{blocks.push({i,j,x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1});if(!ind&&x1-x0>=2&&y1-y0>=2)lot(x0+1,y0+1,x1-1,y1-1,0);else lot(x0,y0,x1,y1,0)}));/* outdoors every block keeps a sidewalk ring around its buildings */
   const clear=(b,zv=0)=>{for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++){const c=y*N+x;map[c]=0;hmap[c]=0;nook[c]=0;zoneGrid[c]=zv}};
   const dc=b=>Math.hypot((b.x0+b.x1)/2-N/2,(b.y0+b.y1)/2-N/2);
   const big=blocks.filter(b=>Math.min(b.w,b.h)>=5);const cand=(big.length?big:blocks).slice().sort((a,b)=>dc(a)-dc(b)).slice(0,4);const plaza=cand[Math.floor(R()*cand.length)];
@@ -964,8 +987,8 @@ function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.s
   for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
     if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
     IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
-  IMG.buddy=buddyArt();IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
-function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree;if(MP.buddy)MP.buddy.img=IMG.buddy}
+  IMG.buddy=buddyArt();IMG.cars=CARC.map(carArt);IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
+function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree;for(const m of MP.mates.values())m.img=IMG.buddy;for(const c of cars)c.img=carImg(c.ci)}
 function buildWorld(sd,fixedIds){
   const ind=isIndoor();
   genCity(sd);cityLook(sd);seed=sd;const R=rng(seed);sprites=[];targets=[];popups=[];particles=[];beams=[];
@@ -995,7 +1018,7 @@ function buildWorld(sd,fixedIds){
   if(fixedIds)for(const o of targets)if(fixedIds.includes(o.id)){o.fixed=true;o.hp=0;o.img=o.imgs[1]}
   if(ind)hallSigns();
   blockedCells=new Set(sprites.filter(s=>s.kind!=='popup'&&s.kind!=='sign').map(s=>((s.y|0)*N+(s.x|0))));
-  if(!ind)buildGround();placeDoor();
+  if(!ind)buildGround();placeDoor();spawnCars(sd);
 }
 let reach=new Uint8Array(N*N);
 let blockedCells=new Set();
@@ -1136,7 +1159,7 @@ function info(t){const cap=$('cap');cap.textContent=t;cap.classList.add('on');cl
 function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/0.1);for(let i=Math.min(3,n-1);i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(cell(x,y))return false}return true}
 function free(x,y,r=0.25,self){for(const[dx,dy]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(cell(x+dx,y+dy))return false;for(const s of sprites){if(s===self||!s.r||s.kind==='popup')continue;if(Math.hypot(s.x-x,s.y-y)<s.r+r)return false}return true}
 function nearestWave(){let b=null,bd=1e9;for(const p of popups){if(!p.wave)continue;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return b}
-function focusT(){return(wave&&nearestWave())||nearest()}
+function focusT(){return(wave&&nearestWave())||nearest()||(bossOn()&&BOSS.v===S.venue?BOSS:null)}
 function nearest(){let b=null,bd=1e9;for(const t of targets){if(t.fixed||t.shield)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;b=t}}return b}
 const clockOf=rel=>{let c=Math.round(rel/(PI/6));c=((c%12)+12)%12;return c===0?12:c};
 const CNAMES=['north','northeast','east','southeast','south','southwest','west','northwest'];
@@ -1153,7 +1176,7 @@ function inCone(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);if(d>18)retur
 function seen(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy)||1,ox=-dy/d*0.3,oy=dx/d*0.3;return los(P.x,P.y,t.x,t.y)||los(P.x,P.y,t.x+ox,t.y+oy)||los(P.x,P.y,t.x-ox,t.y-oy)}
 function describe(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.round(Math.hypot(dx,dy)),rel=angDiff(Math.atan2(dy,dx),P.a);const ins=seen(t),vn=ins?vNeed(t,Math.max(1,Math.hypot(dx,dy))):0;
   return `${t.type.name}, ${d} steps away at ${clockOf(rel)} o'clock${ins?', in sight':(isIndoor()?', around a wall':', behind a building')}${vn>0?', look up':vn<0?', look down':''}`}
-function scan(){if(wave){const w=nearestWave();if(w){const k=popups.filter(p=>p.wave).length;info(`Nearest overlay widget: ${describe(w)}. ${k} left.`);return}}const r=findRoute(undefined,waypoint),t=r?r.t:nearest();if(!t){info('No barriers left. The city is all yours.');return}if(r&&r.path.length&&!ap){trail={path:r.path,t:r.t,until:waypoint===r.t?1e9:playTime+45};trailRef=playTime+0.8}const n=left(),rs=r&&r.path.length&&!(seen(t)&&Math.hypot(t.x-P.x,t.y-P.y)<15)?routeSay(r):null;mono.key='';mono.t=t;mono.last=playTime;info(`Nearest: ${describe(t)}.${rs?' Route: '+rs.t+'.':''} ${n} ${n===1?'barrier':'barriers'} left.`)}
+function scan(){if(wave){const w=nearestWave();if(w){const k=popups.filter(p=>p.wave).length;info(`Nearest overlay widget: ${describe(w)}. ${k} left.`);return}}const r=findRoute(undefined,waypoint),t=r?r.t:nearest();if(!t){info('No barriers left. The city is all yours.');return}if(r&&r.path.length&&!ap){trail={path:r.path,t:r.t,until:waypoint===r.t?1e9:playTime+45};trailRef=playTime+0.8}const n=left(),rs=r&&r.path.length&&!(seen(t)&&Math.hypot(t.x-P.x,t.y-P.y)<15)?routeSay(r):null;mono.key='';mono.t=t;mono.last=playTime;info(t.kind==='boss'?`Boss: ${describe(t)}, ${t.hp} of ${t.max} strength left.${rs?' Route: '+rs.t+'.':''}`:`Nearest: ${describe(t)}.${rs?' Route: '+rs.t+'.':''} ${n} ${n===1?'barrier':'barriers'} left.`)}
 function status(){const n=left(),TA=totalAll();info(`Fixed ${TA-n} of ${TA}.${DIST&&otherLeft()?` ${otherLeft()} of those left are ${S.venue==='indoor'?'out in the city':'in the indoor complex'}.`:''} Time ${fmtSay(playTime)}. Patience ${Math.round(P.hp)}. Facing ${heading()} on ${placeName(P.x,P.y)}.`)}
 
 /* ---------- inner monologue and aim modes ---------- */
@@ -1213,15 +1236,15 @@ function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S
 /* ---------- autopilot ---------- */
 const DIR4=[[1,0],[0,1],[-1,0],[0,-1]];
 function findRoute(sc,only){
-  const goal=new Map();if(only&&(only.kind==='door'||only.kind==='buddy'))goal.set((only.y|0)*N+(only.x|0),only);else for(const t of (only&&!only.fixed?[only]:targets)){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
+  const goal=new Map();if(only&&(only.kind==='door'||only.kind==='buddy'))goal.set((only.y|0)*N+(only.x|0),only);else for(const t of (only&&!only.fixed?[only]:(bossOn()&&BOSS.v===S.venue&&!targets.some(q=>!q.fixed&&!q.shield))?[BOSS]:targets)){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
   if(!goal.size&&DOOR&&!targets.some(t=>!t.fixed&&!t.shield))goal.set((DOOR.y|0)*N+(DOOR.x|0),DOOR);
   // fewest steps first, then fewest turns, so spoken directions stay simple
   const s=sc??(P.y|0)*N+(P.x|0),st=s*5+((Math.round(P.a/(PI/2))%4)+4)%4,dist=new Float32Array(N*N*5).fill(1e9),prev=new Int32Array(N*N*5).fill(-1);dist[st]=0;
   const hk=[0],hv=[st];const push=(k,v)=>{let i=hk.length;hk.push(k);hv.push(v);while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;[hk[p],hk[i]]=[hk[i],hk[p]];[hv[p],hv[i]]=[hv[i],hv[p]];i=p}};
   const pop=()=>{const k=hk[0],v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hk.length&&hk[a]<hk[m])m=a;if(b<hk.length&&hk[b]<hk[m])m=b;if(m===i)break;[hk[m],hk[i]]=[hk[i],hk[m]];[hv[m],hv[i]]=[hv[i],hv[m]];i=m}}return[k,v]};
-  let found=-1;
+  let found=-1;const cc=carCells();
   while(hk.length){const[k,id]=pop();if(k>dist[id])continue;const c=(id/5)|0,dd=id%5;if(goal.has(c)){found=id;break}const x=c%N,y=(c/N)|0;
-    for(let j=0;j<4;j++){const[dx,dy]=DIR4[j],n=(y+dy)*N+x+dx;if(map[n]||(blockedCells.has(n)&&!goal.has(n)))continue;const nk=k+10+(dd<4&&dd!==j?(j===(dd+2)%4?8:4):0),ni=n*5+j;if(nk<dist[ni]){dist[ni]=nk;prev[ni]=id;push(nk,ni)}}}
+    for(let j=0;j<4;j++){const[dx,dy]=DIR4[j],n=(y+dy)*N+x+dx;if(map[n]||((blockedCells.has(n)||cc.has(n))&&!goal.has(n)))continue;const nk=k+10+(dd<4&&dd!==j?(j===(dd+2)%4?8:4):0),ni=n*5+j;if(nk<dist[ni]){dist[ni]=nk;prev[ni]=id;push(nk,ni)}}}
   if(found<0)return null;
   const path=[];for(let id=found;id!==st&&id>=0;id=prev[id]){const c=(id/5)|0;path.unshift({x:c%N+0.5,y:((c/N)|0)+0.5})}
   return{t:goal.get(found/5|0),path,s};
@@ -1241,14 +1264,14 @@ function apStep(dt){
 function fire(){
   if(cool>0)return;cool=0.3;shots++;SFX.blast();recoil=1;
   let best=null,bs=1e9;
-  let shielded=null;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'))continue;if(!inCone(s))continue;if(s.shield){shielded=s;continue}const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<bs){bs=sc;best=s}}
+  let shielded=null;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'||(s.kind==='boss'&&s.hp>0)))continue;if(!inCone(s))continue;if(s.shield){shielded=s;continue}const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<bs){bs=sc;best=s}}
   if(lockOn&&sprites.includes(lockOn)&&inCone(lockOn))best=lockOn;
   beams.push({t:0.14,s:best});
   if(best)hit(best);else if(shielded&&playTime-shieldT>2){shieldT=playTime;info(`The ${shielded.type.name} is shielded. Blast the overlay widgets first.`)}
 }
 function burst(s,n,cols){const m=S.reduced?Math.ceil(n/2):n;for(let i=0;i<m;i++)particles.push({x:s.x+(Math.random()-0.5)*0.4,y:s.y+(Math.random()-0.5)*0.4,z:zc(s),vx:(Math.random()-0.5)*2.4,vy:(Math.random()-0.5)*2.4,vz:1+Math.random()*2.5,c:pick(cols),l:0.9+Math.random()*0.6})}
 function hit(s){
-  hits++;const pan=clamp(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a)/(PI/2),-1,1);
+  hits++;const pan=clamp(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a)/(PI/2),-1,1);if(s.kind==='boss'){bossHit(s,pan);return}
   if(s.kind==='popup'){popups=popups.filter(p=>p!==s);sprites=sprites.filter(p=>p!==s);closed++;SFX.pop(pan);burst(s,14,s.wave?['#1f6feb','#ffd400','#fff']:['#ff2e88','#fff']);
     if(s.wave&&wave){const k=popups.filter(p=>p.wave).length;if(!k)endWave();else quip(pick(Q.wave),`${k} overlay ${k===1?'widget':'widgets'} left.`);return}
     if(Math.random()<0.6)quip(pick(Q.pop));return}
@@ -1264,7 +1287,7 @@ function fixTarget(s,line){
   if(!nh&&ol)extra+=` This side is clear! ${ol} ${ol===1?'barrier':'barriers'} left ${S.venue==='indoor'?'out in the city':'in the indoor complex'}. Head for the glowing door.`;else if(n)extra+=` ${n}${n===1?' barrier':' barriers'} left.`;
   if(isNew)extra+=' New field guide entry.';
   quip(line,extra);grantPerks();
-  mpSend({t:'fix',v:S.venue,id:s.id});
+  mpSend({t:'fix',v:S.venue,id:s.id,from:MP.myId});
   if(!n)setTimeout(win,1400);
   else if(S.keys==='switch'&&nh)setTimeout(()=>{if(state==='play'&&!ap&&!wave&&!quiz){planAP();if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}},1600);
 }
@@ -1381,6 +1404,7 @@ function update(dt){
   for(const p of popups){const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);p.bite-=dt;p.zb+=((d<3?0.45:p.z0)-p.zb)*Math.min(1,dt*1.5);p.z=S.reduced?p.zb:p.zb+Math.sin(tNow*3+p.ph)*0.08;
     if(d<14&&d>0.55){const sp=(slow?0.8:1.25)*(p.wave?1.45:1)*dt/d,nx=p.x+dx*sp,ny=p.y+dy*sp;if(!cell(nx,p.y))p.x=nx;if(!cell(p.x,ny))p.y=ny}
     if(d<0.7&&p.bite<=0){p.bite=S.mode==='chill'?3:1.2;p.x-=dx/d*0.7;p.y-=dy/d*0.7;if(cell(p.x,p.y)){p.x+=dx/d*0.7;p.y+=dy/d*0.7}if(S.mode!=='chill')hurt(p.wave?10:12,p);else info('A pop-up is in your face. Blast it!')}}
+  trafficTick(dt);bossTick(dt);
   if(playTime-lastDmg>3)P.hp=Math.min(100,P.hp+5*dt);if(P.hp>60)lowSaid=false;
   for(const q of particles){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vz-=6*dt;if(q.z<0){q.z=0;q.vz*=-0.3;q.vx*=0.6;q.vy*=0.6}}
   particles=particles.filter(q=>q.l>0);for(const b of beams)b.t-=dt;beams=beams.filter(b=>b.t>0);
@@ -1541,11 +1565,11 @@ function render(){
     const xs=Math.max(0,Math.ceil(x0)),xe=Math.min(W-1,Math.floor(x0+ww));let vis=false,vx0=W,vx1=-1;const cw=img.width/ww;
     for(let x=xs;x<=xe;x++){if(ty>=zbuf[x])continue;vis=true;if(x<vx0)vx0=x;if(x>vx1)vx1=x;ctx.drawImage(img,Math.min(img.width-1,(x-x0)*cw),0,Math.max(1,cw),img.height,x*kx,top*ky,kx+0.7,hh*ky)}
     if(vis&&s.flash>0&&!S.reduced){ctx.save();ctx.globalAlpha=Math.min(0.45,s.flash*1.8);ctx.fillStyle=PAL.lock;ctx.fillRect(vx0*kx,top*ky,(vx1-vx0+1)*kx,hh*ky);ctx.restore()}
-    if(vis&&((s.kind==='target'||s.kind==='door')&&ty<(S.contrast?14:10)||s.kind==='buddy'))labels.push({s,x:scx*kx,y:top*ky,ty})}
+    if(vis&&((s.kind==='target'||s.kind==='door')&&ty<(S.contrast?14:10)||s.kind==='buddy'||(s.kind==='boss'&&s.hp>0)))labels.push({s,x:scx*kx,y:top*ky,ty})}
   drawPulse(W,H,half,dirX,dirY,plX,plY,inv);
   for(const q of particles){const sx=q.x-P.x,sy=q.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty<0.2)continue;const x=Math.round(W/2*(1+tx/ty));if(x<0||x>=W||ty>=zbuf[x])continue;const unit=H/ty,y=half+unit/2-unit*q.z,sz=Math.max(2,unit*0.05*kx);ctx.fillStyle=q.c;ctx.fillRect(x*kx-sz/2,y*ky-sz/2,sz,sz)}
   const fs=Math.round(13*dpr*(S.contrast?1.2:1)*(S.big?1.35:1));ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const L of labels){const t=L.s.kind==='buddy'?L.s.name:L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.kind==='buddy'?'#3ff0ff':L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
+  for(const L of labels){const t=L.s.kind==='boss'?`${L.s.name} ${L.s.hp}/${L.s.max}`:L.s.kind==='buddy'?L.s.name:L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;let y=Math.max(fs,L.y-fs);{const cx=cv.width/2,cy=cv.height/2,R=34*cv.height/600+fs*0.9;if(Math.abs(L.x-cx)<w/2+R&&Math.abs(y-cy)<R)y=Math.max(fs,cy-R-fs*0.2)}ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.kind==='buddy'?'#3ff0ff':L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
   if(state==='title')return;
   const CW=cv.width,CH=cv.height,u=CH/600;
   const sway=S.reduced?0:Math.sin(walk*0.5)*7*u*((K.fwd||K.back||ap)?1:0),rk=S.reduced?0:recoil*20*u;
@@ -1559,7 +1583,7 @@ function render(){
     ctx.fillStyle=`rgba(255,212,0,${0.75*al})`;ctx.beginPath();ctx.arc(bx0,by0,18*u,0,TAU);ctx.fill();ctx.fillStyle=`rgba(52,224,161,${al})`;ctx.beginPath();ctx.arc(ex,ey,13*u,0,TAU);ctx.fill()}
   if(hasHDGun){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(HD.gun,gx,gy,gw,gh);ctx.restore()}
   else drawGun(mx,my,u);
-  let lockT=null,lockSc=1e9;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'))continue;if(!inCone(s))continue;const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<lockSc){lockSc=sc;lockT=s}}
+  let lockT=null,lockSc=1e9;for(const s of sprites){if(!((s.kind==='target'&&!s.fixed)||s.kind==='popup'||(s.kind==='boss'&&s.hp>0)))continue;if(!inCone(s))continue;const d=Math.hypot(s.x-P.x,s.y-P.y),sc=Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.a))*6+d*0.05;if(sc<lockSc){lockSc=sc;lockT=s}}
   const lock=!!lockT;
   ctx.strokeStyle='#000';ctx.lineWidth=5*u;ctx.beginPath();ctx.arc(CW/2,CH/2,10*u,0,TAU);ctx.stroke();ctx.strokeStyle=lock?PAL.lock:'#fff';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(CW/2,CH/2,10*u,0,TAU);ctx.stroke();ctx.fillStyle=lock?PAL.lock:'#fff';ctx.fillRect(CW/2-2*u,CH/2-2*u,4*u,4*u);
   if(lock){ctx.lineCap='round';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.strokeStyle='#000';ctx.lineWidth=7*u;ctx.beginPath();ctx.moveTo(CW/2+a*15*u,CH/2+b*15*u);ctx.lineTo(CW/2+a*25*u,CH/2+b*25*u);ctx.stroke();ctx.strokeStyle=PAL.lock;ctx.lineWidth=3.5*u;ctx.stroke()}
@@ -1591,7 +1615,7 @@ function drawMap(){const sz=Math.round(Math.min(cv.width,cv.height)*0.3),x0=cv.w
   for(const t of targets){const mono=PAL===PALS.mono;ctx.fillStyle=mono?(t.fixed?'#ffffff':'#111111'):(t.fixed?PAL.good:PAL.bad);ctx.strokeStyle=mono?(t.fixed?'#111111':'#ffffff'):'#14102a';const r=Math.max(2.6*dpr,s*0.56);ctx.beginPath();if(t.fixed){ctx.arc(X(t.x),Y(t.y),r,0,TAU)}else{ctx.rect(X(t.x)-r,Y(t.y)-r,r*2,r*2)}ctx.fill();ctx.stroke()}
   for(const p of popups){const mx=X(p.x),my=Y(p.y),r=Math.max(2.6*dpr,s*0.52);ctx.fillStyle=PAL===PALS.mono?'#bdbdbd':PAL.badL;ctx.strokeStyle='#14102a';ctx.beginPath();ctx.moveTo(mx,my-r);ctx.lineTo(mx+r,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r,my);ctx.closePath();ctx.fill();ctx.stroke()}
   if(DOOR){const dx=X(DOOR.x),dy=Y(DOOR.y),r=Math.max(3*dpr,s*0.7);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#14102a';ctx.fillRect(dx-r*0.7,dy-r,r*1.4,r*2);ctx.strokeRect(dx-r*0.7,dy-r,r*1.4,r*2)}
-  const B=mpBuddyHere();if(B){const r=Math.max(4.5*dpr,s*1.0);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#000';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r*0.38,0,TAU);ctx.fill()}
+  for(const B of mpHere()){const r=Math.max(4.5*dpr,s*1.0);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#000';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(X(B.x),Y(B.y),r*0.38,0,TAU);ctx.fill()}
   const px=X(P.x),py=Y(P.y),r=Math.max(5*dpr,s*1.2);ctx.fillStyle=PAL===PALS.mono?'#ffffff':PAL.lock;ctx.strokeStyle='#000';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
 
 /* ---------- loop ---------- */
@@ -1613,12 +1637,12 @@ const MODEN={chill:'Chill',classic:'Classic',hard:'Hard'};
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('a11yblaster-best')||'{}')||{}}catch(e){}
 function saveBest(){try{localStorage.setItem('a11yblaster-best',JSON.stringify(BEST))}catch(e){}}
 function bestLine(){const vPre=isIndoor()?'in:':'';const parts=[];for(const m of['chill','classic','hard']){const b=BEST[vPre+m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST[vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];const place=isIndoor()?'complex':'city';return(parts.length?`Your best ${place} times: `+parts.join(', ')+'. ':'')+(d?`Today's ${place} record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
-function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;perk={blocker:0,overUntil:-1,pulseUntil:-1};trail=null;waypoint=null;{const sd0=sd??(Date.now()%100000);if(S.district){initDistrict(sd0);if(IMG.popup)reArt()}else{DIST=null;buildWorld(sd0,null)}}doorArm=true;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns();mpAfterCity()}
+function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;perk={blocker:0,overUntil:-1,pulseUntil:-1};trail=null;waypoint=null;{const sd0=sd??(Date.now()%100000);if(S.district){initDistrict(sd0);if(IMG.popup)reArt()}else{DIST=null;buildWorld(sd0,null)}}doorArm=true;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns();bossClear();mpAfterCity()}
 function pause(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();musicStop();
   $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));fillGuide('pauseGuide');const n=left(),TA=totalAll();$('pauseStat').textContent=`Fixed ${TA-n} of ${TA}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
 function resume(){if(state!=='paused')return;state='play';last=performance.now();if(musicOn&&S.music>0)musicStart(false);cv.focus()}
 function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<totalAll()&&left()>0)?'Keep blasting':(isIndoor()?'Start indoor complex':'Start blasting');syncVenueBtns();$('startBtn').focus()}
-function win(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();
+function win(){if(state!=='play')return;if(bossGate())return;state='paused';clearKeys();unlockMouse();
   const acc=shots?Math.round(hits/shots*100):0,dist=!!DIST,ind=isIndoor()&&!dist,vPre=dist?'dist:':ind?'in:':'',place=dist?'district':ind?'complex':'city',TA=totalAll();
   $('winH').textContent=dist?'Whole district certified accessible!':ind?'Indoor complex certified accessible!':'City certified accessible!';
   const T=playTime,mk2=vPre+S.mode+(S.cats&&S.cats!=='both'?':'+S.cats:'')+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} ${place} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} ${place} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} ${place} time is ${fmt(prev)}.`;
@@ -1818,12 +1842,13 @@ function swapWorld(){const from=S.venue,to=otherV();if(!DIST)DIST={};
   quip(to==='indoor'?pick(["Doors open, barriers beware!","Indoor shopping trip. Shopping for barriers.","Automatic doors! See? It's not hard."]):pick(["Fresh air and fresh targets.","Back on the streets. The curbs missed me.","Out we go. The city's next."]),
     `${to==='indoor'?'Inside the indoor complex':'Back out in the city'}. ${nl} ${nl===1?'barrier':'barriers'} here${ol?`, ${ol} still ${to==='indoor'?'out in the city':'in the indoor complex'}`:''}.`);hud()}
 
-/* ---------- multiplayer: two players share one city over a direct peer connection ----------
-   One player hosts a room with a 5-character code, the other joins it. They connect through PeerJS's free
-   matchmaking server, then straight to each other. Each player runs their own game; they share the city layout,
-   positions and every barrier fixed. Anything that arrives from the other side is checked before it is used. */
-const MP={peer:null,conn:null,host:false,code:'',buddy:null,follow:false,ready:false,applying:false,sendT:0,replanT:0,seenSaid:-99,nearSaid:-99,awaySaid:-99,callT:-9,inView:false,near:false,tries:0,timer:null,winPending:false,from:'title'};
-const MPCH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPPRE='a11yblaster-';
+/* ---------- multiplayer: up to 10 players share one city ----------
+   One player hosts a room with a 5-character code and the others join it. Everyone connects to the host
+   through PeerJS's free matchmaking server, and the host's game passes positions, fixes, calls and the
+   traffic along to everyone. If the host leaves, the room closes and each player keeps playing alone.
+   Anything that arrives from another player is checked before it is used. */
+const MP={peer:null,conn:null,host:false,code:'',myId:-1,mates:new Map(),links:new Map(),nextId:1,follow:false,followId:-1,ready:false,applying:false,sendT:0,replanT:0,seenSaid:{},nearSaid:{},awaySaid:-99,callT:-9,inView:{},near:{},tries:0,timer:null,winPending:false,synced:false,rostered:false};
+const MPMAX=10,MPCH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPPRE='a11yblaster-';
 const MPFAIL="I couldn't reach the matchmaking service from here. Try the game's own web address, or another network.";
 const mpFin=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
 function buddyArt(){const S2=2,c=mk(160*S2,200*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);
@@ -1848,64 +1873,97 @@ function mpName(){return mpClean(S.mpName)||'Player'}
 function mpSay(t){const el=$('mpStatus');if(el&&el.textContent!==t)el.textContent=t}
 function mpLoad(){if(window.Peer)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.async=true;s.onload=()=>window.Peer?ok():no(new Error('no Peer'));s.onerror=()=>no(new Error('blocked'));document.head.append(s)})}
 function mpCode(){const a=new Uint32Array(5);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<5;i++)a[i]=Math.floor(Math.random()*1e9)}let s='';for(const v of a)s+=MPCH[v%MPCH.length];return s}
-function mpBuddyHere(){const B=MP.buddy;return B&&MP.conn&&MP.ready&&B.live&&B.v===S.venue?B:null}
-function mpRel(B){const d=Math.round(Math.hypot(B.x-P.x,B.y-P.y)),rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a);return d<2?'right next to you':`${d} steps away at ${clockOf(rel)} o'clock, ${seen(B)?'in sight':isIndoor()?'around a wall':'behind a building'}`}
-function mpUI(){const on=!!(MP.conn&&MP.ready),el=id=>$(id);if(!el('mpHostBtn'))return;
+const mpOn=()=>MP.ready&&(MP.host?MP.links.size>0:!!MP.conn);
+function mpMate(id,name){let m=MP.mates.get(id);const nm=mpClean(name)||'Player '+(id+1);if(!m){m={kind:'buddy',id,name:nm,type:{name:nm,k:'buddy',cat:'phys'},img:IMG.buddy||buddyArt(),x:-9,y:-9,tx:-9,ty:-9,a:0,h:1.75,z:0,r:0,v:'',live:false};MP.mates.set(id,m)}else{m.name=nm;m.type.name=nm}return m}
+function mpDrop(id){const m=MP.mates.get(id);if(!m)return null;MP.mates.delete(id);sprites=sprites.filter(s=>s!==m);if(MP.followId===id){if(ap&&ap.t===m){ap=null;setAP()}MP.follow=false;MP.followId=-1}return m}
+function mpLive(){return[...MP.mates.values()].filter(m=>m.live)}
+function mpHere(){return mpOn()?mpLive().filter(m=>m.v===S.venue):[]}
+function mpBuddyHere(){return mpHere()[0]||null}
+const mpDist=m=>Math.hypot(m.x-P.x,m.y-P.y);
+function mpNearest(){const L=mpLive();if(!L.length)return null;const h=L.filter(m=>m.v===S.venue);return(h.length?h:L).sort((a,b)=>mpDist(a)-mpDist(b))[0]}
+const mpFollowT=()=>MP.follow?MP.mates.get(MP.followId)||null:null;
+function mpRel(B){const d=Math.round(mpDist(B)),rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a);return d<2?'right next to you':`${d} steps away at ${clockOf(rel)} o'clock, ${seen(B)?'in sight':isIndoor()?'around a wall':'behind a building'}`}
+const mpWhereOf=m=>m.v==='indoor'?'in the indoor complex':'out in the city';
+function mpUI(){const on=mpOn(),el=id=>$(id);if(!el('mpHostBtn'))return;const n=MP.mates.size;
   el('mpHostBtn').hidden=!!MP.peer;el('mpJoinBtn').disabled=!!MP.peer;el('mpCodeIn').disabled=!!MP.peer;
   el('mpCopyBtn').hidden=!(MP.host&&MP.code&&MP.peer);el('mpLeaveBtn').hidden=!MP.peer;el('mpPlayBtn').hidden=!on;
+  el('mpLeaveBtn').textContent=MP.host?'Close the room':'Leave the room';
   el('mpPlayBtn').textContent=state==='title'?'Play together':'Back to the game';
   const tf=el('tFollow');if(tf){tf.hidden=!on;tf.setAttribute('aria-pressed',MP.follow?'true':'false')}
-  for(const id of['mpBtn','mpBtn2']){const b=el(id);if(b)b.textContent=on&&MP.buddy?`Playing with ${MP.buddy.name}`:'Play with a friend'}
+  const first=[...MP.mates.values()][0];for(const id of['mpBtn','mpBtn2']){const b=el(id);if(b)b.textContent=on&&n?(n===1?`Playing with ${first.name}`:`Playing with ${n} friends`):'Play with friends'}
+  const rl=el('mpRoster');if(rl){const names=[`${mpName()} (you${MP.host?', host':''})`,...[...MP.mates.values()].map(m=>m.name+(m.id===0?' (host)':''))];rl.textContent=MP.peer&&(n||MP.host)?`In this room (${names.length} of ${MPMAX}): ${names.join(', ')}.`:''}
   mpFlag()}
-function mpFlag(){const f=$('mpflag');if(!f)return;const B=MP.buddy;if(!(MP.conn&&MP.ready&&B&&B.live)){if(f.style.display!=='none')f.style.display='none';return}f.style.display='block';
-  const t=B.v!==S.venue?`${B.name}: ${B.v==='indoor'?'in the indoor complex':'out in the city'}`:`${MP.follow?'Following':'With'} ${B.name}: ${Math.round(Math.hypot(B.x-P.x,B.y-P.y))} steps ${compassOf(Math.atan2(B.y-P.y,B.x-P.x))}`;if(f.textContent!==t)f.textContent=t}
-function mpSend(m){const c=MP.conn;if(c&&MP.ready&&c.open!==false){try{c.send(m)}catch(e){}}}
-async function mpHost(){if(MP.peer)return;mpSay('Opening a room…');try{await mpLoad()}catch(e){mpSay(MPFAIL);return}MP.host=true;MP.tries=0;mpOpenRoom()}
+function mpFlag(){const f=$('mpflag');if(!f)return;const T=mpFollowT()||mpNearest();if(!(mpOn()&&T)){if(f.style.display!=='none')f.style.display='none';return}f.style.display='block';const more=MP.mates.size-1;
+  const t=(T.v!==S.venue?`${T.name}: ${mpWhereOf(T)}`:`${MP.follow?'Following':'With'} ${T.name}: ${Math.round(mpDist(T))} steps ${compassOf(Math.atan2(T.y-P.y,T.x-P.x))}`)+(more>0?` (+${more})`:'');if(f.textContent!==t)f.textContent=t}
+function mpSendTo(c,m){if(c&&c.open!==false){try{c.send(m)}catch(e){}}}
+function mpSend(m){if(!MP.ready)return;if(MP.host){for(const L of MP.links.values())if(L.ready)mpSendTo(L.c,m)}else mpSendTo(MP.conn,m)}
+function mpSendOthers(m,except){for(const[id,L]of MP.links)if(id!==except&&L.ready)mpSendTo(L.c,m)}
+function mpRoster(){if(!MP.host)return;const l=[[0,mpName()],...[...MP.links].filter(([,L])=>L.named).map(([id,L])=>[id,L.name])];for(const[id,L]of MP.links)if(L.ready)mpSendTo(L.c,{t:'roster',you:id,l})}
+async function mpHost(){if(MP.peer)return;mpSay('Opening a room…');try{await mpLoad()}catch(e){mpSay(MPFAIL);return}MP.host=true;MP.myId=0;MP.tries=0;mpOpenRoom()}
 function mpOpenRoom(){MP.code=mpCode();let peer;try{peer=new Peer(MPPRE+MP.code.toLowerCase())}catch(e){mpSay(MPFAIL);mpReset(true);return}MP.peer=peer;mpUI();
-  peer.on('open',()=>{mpSay(`Your room code is ${MP.code}, spelled ${MP.code.split('').join(' ')}. Ask your friend to choose Play with a friend and enter it, or send them the invite link. Waiting for them to join.`);mpUI()});
-  peer.on('connection',c=>{if(MP.conn){try{c.close()}catch(e){}return}mpBind(c)});
-  peer.on('error',e=>{const ty=e&&e.type;if(ty==='unavailable-id'&&MP.tries++<3){try{peer.destroy()}catch(_){}MP.peer=null;mpOpenRoom();return}if(ty==='peer-unavailable')return;if(MP.ready)return;mpSay(['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(ty)?MPFAIL:'The room closed. Choose Host a game to open a new one.');mpReset(true)})}
+  peer.on('open',()=>{MP.ready=true;mpSay(`Your room code is ${MP.code}, spelled ${MP.code.split('').join(' ')}. Up to ${MPMAX-1} friends can join: they choose Play with friends and enter it, or open the invite link. You can start playing while they join.`);mpUI()});
+  peer.on('connection',c=>mpLink(c));
+  peer.on('error',e=>{const ty=e&&e.type;if(ty==='unavailable-id'&&MP.tries++<3){try{peer.destroy()}catch(_){}MP.peer=null;mpOpenRoom();return}if(ty==='peer-unavailable')return;if(MP.links.size)return;mpSay(['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(ty)?MPFAIL:'The room closed. Choose Host a game to open a new one.');mpReset(true)})}
+function mpLink(c){const id=MP.nextId++,L={c,id,name:'',named:false,ready:false};
+  c.on('open',()=>{if(MP.links.size>=MPMAX-1){mpSendTo(c,{t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},300);return}L.ready=true;MP.links.set(id,L)});
+  c.on('data',d=>{if(!MP.links.has(id))return;try{mpRecv(d,L)}catch(e){console.error(e)}});
+  c.on('close',()=>mpUnlink(id));c.on('error',()=>{})}
+function mpUnlink(id,quiet){const L=MP.links.get(id);if(!L)return;MP.links.delete(id);try{L.c.close()}catch(e){}const m=mpDrop(id);mpRoster();if(m&&!quiet){info(`${m.name} left the game.`);mpSay(`${m.name} left. ${MP.links.size?`${MP.links.size+1} players in the room.`:'Waiting for friends to join.'}`)}mpUI()}
 async function mpJoin(){if(MP.peer)return;const code=($('mpCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){mpSay('Room codes have 5 letters and numbers. Check the code and try again.');$('mpCodeIn').focus();return}
   mpSay(`Looking for room ${code}…`);try{await mpLoad()}catch(e){mpSay(MPFAIL);return}
   MP.host=false;MP.code=code;let peer;try{peer=new Peer()}catch(e){mpSay(MPFAIL);return}MP.peer=peer;mpUI();
-  peer.on('open',()=>{let c;try{c=peer.connect(MPPRE+code.toLowerCase(),{reliable:true})}catch(e){}if(c)mpBind(c)});
+  peer.on('open',()=>{let c;try{c=peer.connect(MPPRE+code.toLowerCase(),{reliable:true})}catch(e){}if(!c)return;MP.conn=c;
+    c.on('open',()=>{MP.ready=true;clearTimeout(MP.timer);mpSendTo(c,{t:'hi',name:mpName()});mpSay(`Connected to room ${code}. Getting the city…`);mpUI()});
+    c.on('data',d=>{try{mpRecv(d)}catch(e){console.error(e)}});c.on('close',()=>{if(MP.conn===c)mpGone()});c.on('error',()=>{})});
   peer.on('error',e=>{if(MP.ready)return;const ty=e&&e.type;mpSay(ty==='peer-unavailable'?`I couldn't find room ${code}. Check the code, and that your friend still has the room open.`:MPFAIL);mpReset(true)});
-  clearTimeout(MP.timer);MP.timer=setTimeout(()=>{if(!MP.ready&&MP.peer&&!MP.host){mpSay(`No answer from room ${code}. Check the code, and that your friend still has the room open.`);mpReset(true)}},15000)}
-function mpBind(c){MP.conn=c;
-  c.on('open',()=>{MP.ready=true;clearTimeout(MP.timer);mpSend({t:'hi',name:mpName()});if(MP.host)mpSendWorld();else mpSay(`Connected to room ${MP.code}. Getting the city…`);mpUI()});
-  c.on('data',d=>{try{mpRecv(d)}catch(e){console.error(e)}});
-  c.on('close',()=>{if(MP.conn===c)mpGone()});c.on('error',()=>{})}
-function mpRecv(m){if(!m||typeof m!=='object'||typeof m.t!=='string')return;
-  if(m.t==='hi'){const nm=mpClean(m.name)||'Your partner',first=!MP.buddy;
-    if(first)MP.buddy={kind:'buddy',name:nm,type:{name:nm,k:'buddy',cat:'phys'},img:IMG.buddy||buddyArt(),x:-9,y:-9,tx:-9,ty:-9,a:0,h:1.75,z:0,r:0,v:'',live:false};else{MP.buddy.name=nm;MP.buddy.type.name=nm}
-    if(first){if(AC)SFX.streak();if(MP.host){mpSay(`${nm} joined your room. ${state==='title'?'Choose Play together.':'They are in your city now.'}`);if(state!=='title')info(`${nm} joined. They start at the plaza. Press J to hear where they are, K to follow them.`)}}
-    mpUI();return}
-  if(m.t==='w'){mpApplyWorld(m);return}
-  if(m.t==='p'){const B=MP.buddy;if(!B||!mpFin(m.x,0,N)||!mpFin(m.y,0,N)||!mpFin(m.a,-1e4,1e4))return;const v=m.v==='indoor'?'indoor':'city',was=B.v;
-    if(!B.live||v!==B.v||Math.hypot(m.x-B.x,m.y-B.y)>3){B.x=m.x;B.y=m.y}B.tx=m.x;B.ty=m.y;B.a=m.a;
-    if(B.live&&was&&was!==v)info(`${B.name} went ${v==='indoor'?'into the indoor complex':'out to the city'}.`);B.v=v;B.live=true;return}
-  if(m.t==='fix'){if(!Number.isInteger(m.id)||m.id<0||m.id>999)return;mpRemoteFix(m.v==='indoor'?'indoor':'city',m.id);return}
-  if(m.t==='call'){mpHeard();return}
+  clearTimeout(MP.timer);MP.timer=setTimeout(()=>{if(!MP.rostered&&MP.peer&&!MP.host){mpSay(`No answer from room ${code}. Check the code, and that your friend still has the room open.`);mpReset(true)}},15000)}
+const mpPos=(m,x,y,a,v)=>{if(!mpFin(x,0,N)||!mpFin(y,0,N)||!mpFin(a,-1e4,1e4))return;v=v==='indoor'?'indoor':'city';const was=m.v;
+  if(!m.live||v!==m.v||Math.hypot(x-m.x,y-m.y)>3){m.x=x;m.y=y}m.tx=x;m.ty=y;m.a=a;if(m.live&&was&&was!==v)info(`${m.name} went ${v==='indoor'?'into the indoor complex':'out to the city'}.`);m.v=v;m.live=true};
+// L is the link a message came in on when this game is the host; guests only hear from the host.
+function mpRecv(m,L){if(!m||typeof m!=='object'||typeof m.t!=='string')return;
+  if(L){// ---- host side
+    if(m.t==='hi'){const nm=mpClean(m.name)||'Player '+(L.id+1),first=!L.named;L.name=nm;L.named=true;mpMate(L.id,nm);mpRoster();
+      if(first){mpSendTo(L.c,mpWorld());if(bossOn())mpSendTo(L.c,bossMsg());if(AC)SFX.streak();const n=MP.links.size+1;mpSay(`${nm} joined. ${n} players in the room.${state==='title'?' Choose Play together when everyone is in.':''}`);if(state!=='title')info(`${nm} joined. They start at the plaza. Press J to hear where everyone is.`)}
+      mpUI();return}
+    if(!L.named)return;const me=MP.mates.get(L.id);
+    if(m.t==='p'){if(me)mpPos(me,m.x,m.y,m.a,m.v);return}
+    if(m.t==='fix'){if(!Number.isInteger(m.id)||m.id<0||m.id>999)return;const v=m.v==='indoor'?'indoor':'city';mpRemoteFix(v,m.id,L.id);mpSendOthers({t:'fix',v,id:m.id,from:L.id},L.id);return}
+    if(m.t==='call'){mpHeard(L.id);mpSendOthers({t:'call',from:L.id},L.id);return}
+    if(m.t==='bh'){bossDamage(1,L.id);return}
+    if(m.t==='w'){if(mpApplyWorld(m,L.id))mpSendOthers(mpWorld(),L.id);return}
+    if(m.t==='bye'){mpUnlink(L.id);return}
+    return}
+  // ---- guest side
+  if(m.t==='roster'){if(!Array.isArray(m.l)||m.l.length>MPMAX||!Number.isInteger(m.you))return;const keep=new Set(),first=!MP.rostered;MP.myId=m.you;
+    for(const e of m.l){if(!Array.isArray(e)||!Number.isInteger(e[0])||e[0]<0||e[0]>999||e[0]===m.you)continue;const had=MP.mates.has(e[0]),mt=mpMate(e[0],e[1]);keep.add(e[0]);if(!had&&!first){if(AC)SFX.streak();info(`${mt.name} joined. They start at the plaza.`)}}
+    for(const id of[...MP.mates.keys()])if(!keep.has(id)){const gone=mpDrop(id);if(gone)info(`${gone.name} left the game.`)}
+    MP.rostered=true;mpUI();return}
+  if(m.t==='w'){mpApplyWorld(m,0);return}
+  if(m.t==='ps'){if(!Array.isArray(m.l)||m.l.length>MPMAX)return;for(const e of m.l){if(!Array.isArray(e)||e[0]===MP.myId)continue;const mt=MP.mates.get(e[0]);if(mt)mpPos(mt,e[1],e[2],e[3],e[4])}return}
+  if(m.t==='fix'){if(!Number.isInteger(m.id)||m.id<0||m.id>999)return;mpRemoteFix(m.v==='indoor'?'indoor':'city',m.id,m.from);return}
+  if(m.t==='call'){mpHeard(m.from);return}
+  if(m.t==='cars'){carRecv(m);return}
+  if(m.t==='boss'||m.t==='bs'||m.t==='bd'){bossRecv(m);return}
+  if(m.t==='full'){const c=MP.conn;MP.conn=null;mpReset(true);try{c&&c.close()}catch(e){}mpSay(`That room is full. ${MPMAX} players is the most.`);return}
   if(m.t==='bye'){mpGone();return}}
 function mpWorld(){const fx={};fx[S.venue]=targets.filter(t=>t.fixed).map(t=>t.id);if(DIST){const o=otherV();fx[o]=DIST[o]?DIST[o].fixed.slice():[]}
-  return{t:'w',seed,venue:S.venue,district:!!DIST,size:S.size,mode:S.mode,cats:S.cats||'both',qlevel:S.qlevel,fixed:fx}}
-function mpSendWorld(){mpSend(mpWorld())}
-function mpAfterCity(){try{if(MP.conn&&MP.ready&&!MP.applying)mpSendWorld()}catch(e){}}
-function mpApplyWorld(m){if(!Number.isInteger(m.seed)||m.seed<0||m.seed>1e9)return;const one=(v,ok,d)=>ok.includes(v)?v:d,B=MP.buddy,nm=B?B.name:'Your partner',was=state,first=!MP.synced&&!MP.host;
+  return{t:'w',boss:S.boss,traffic:S.traffic,seed,venue:S.venue,district:!!DIST,size:S.size,mode:S.mode,cats:S.cats||'both',qlevel:S.qlevel,fixed:fx,trafT:Math.round(trafT*100)/100}}
+function mpAfterCity(){try{if(mpOn()&&!MP.applying)mpSend(mpWorld())}catch(e){}}
+function mpApplyWorld(m,fromId){if(!Number.isInteger(m.seed)||m.seed<0||m.seed>1e9)return false;const one=(v,ok,d)=>ok.includes(v)?v:d,who=MP.mates.get(fromId),nm=who?who.name:'The host',was=state,first=!MP.synced&&!MP.host;
   MP.applying=true;try{
-    S.size=one(m.size,['classic','open'],'classic');S.mode=one(m.mode,['chill','classic','hard'],S.mode);S.cats=one(m.cats,['both','phys','web'],'both');S.qlevel=one(m.qlevel,['everyday','pro'],S.qlevel);
+    S.boss=one(m.boss,['team','always','off'],S.boss);S.traffic=one(m.traffic,['on','calm','off'],S.traffic);S.size=one(m.size,['classic','open'],'classic');S.mode=one(m.mode,['chill','classic','hard'],S.mode);S.cats=one(m.cats,['both','phys','web'],'both');S.qlevel=one(m.qlevel,['everyday','pro'],S.qlevel);
     S.district=!!m.district;S.venue=S.district?'city':one(m.venue,['city','indoor'],'city');saveS();syncForm();applyS();
-    newCity(m.seed);if(IMG.popup)reArt();
+    newCity(m.seed);if(IMG.popup)reArt();if(mpFin(m.trafT,0,1e7))trafT=m.trafT;
     const fx=m.fixed&&typeof m.fixed==='object'?m.fixed:{},ids=v=>Array.isArray(fx[v])?fx[v].filter(i=>Number.isInteger(i)&&i>=0&&i<1000).slice(0,400):[];
     const here=ids(S.venue);for(const o of targets)if(here.includes(o.id)){o.fixed=true;o.hp=0;o.img=o.imgs[1]}
     if(DIST)for(const v of['city','indoor'])if(DIST[v])DIST[v].fixed=v===S.venue?targets.filter(t=>t.fixed).map(t=>t.id):ids(v);
   }finally{MP.applying=false}
   MP.synced=true;hud();const place=S.district?'district':isIndoor()?'indoor complex':'city';
-  if(was==='play'||was==='paused')info(first?`You're in ${nm}'s ${place} now, at the plaza. Press J to hear where ${nm} is, K to follow them.`:`${nm} started a new ${place}, and you're in it too.`);
-  else mpSay(`You're in ${nm}'s ${place}. Choose Play together.`);
-  mpUI();if(!$('mpPlayBtn').hidden&&$('mpDlg').open)$('mpPlayBtn').focus()}
-function mpRemoteFix(v,id){const B=MP.buddy,nm=B?B.name:'Your partner';
+  if(was==='play'||was==='paused')info(first?`You're in ${nm}'s ${place} now, at the plaza. Press J to hear where everyone is, K to follow the nearest player.`:`${nm} started a new ${place}, and everyone is in it.`);
+  else mpSay(`You're in ${first?nm+"'s":'the room\'s'} ${place}. Choose Play together.`);
+  mpUI();if(!$('mpPlayBtn').hidden&&$('mpDlg').open&&first)$('mpPlayBtn').focus();return true}
+function mpRemoteFix(v,id,fromId){const who=MP.mates.get(fromId),nm=who?who.name:'A teammate';
   if(v===S.venue){const o=targets.find(t=>t.id===id);if(!o||o.fixed)return;
     o.fixed=true;o.shield=false;o.hp=0;o.flash=0;o.img=o.imgs[1];
     if(wave&&wave.s===o){for(const p of popups)if(p.wave)sprites=sprites.filter(s=>s!==p);popups=popups.filter(p=>!p.wave);wave=null}
@@ -1913,59 +1971,241 @@ function mpRemoteFix(v,id){const B=MP.buddy,nm=B?B.name:'Your partner';
     if(AC)SFX.fix();burst(o,16,['#3ff0ff','#fff']);if(ap&&ap.t===o)planAP();
     const n=left();info(`${nm} fixed the ${o.type.name}${Math.hypot(o.x-P.x,o.y-P.y)<14?' near you':''}.${n?` ${n} ${n===1?'barrier':'barriers'} left.`:''}`);hud();if(!n)MP.winPending=true;return}
   if(DIST&&DIST[v]&&!DIST[v].fixed.includes(id)){DIST[v].fixed.push(id);const n=left();info(`${nm} fixed a barrier ${v==='indoor'?'in the indoor complex':'out in the city'}.${n?` ${n} left.`:''}`);hud();if(!n)MP.winPending=true}}
-function mpPlanFollow(){const B=MP.buddy;MP.replanT=0.6;if(!B)return;const r=findRoute(undefined,B);
+function mpPlanFollow(){const B=mpFollowT();MP.replanT=0.6;if(!B)return;const r=findRoute(undefined,B);
   if(!r){if(playTime-MP.awaySaid>8){MP.awaySaid=playTime;info(`I can't find a way to ${B.name} from here.`)}return}
   if(r.path.length>1)r.path.pop();ap={t:B,path:r.path,stuck:0,lx:P.x,ly:P.y,goal:(B.y|0)*N+(B.x|0)};setAP()}
-function mpTick(dt){if(!MP.conn||!MP.ready)return;const B=MP.buddy;
-  MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=0.1;mpSend({t:'p',x:Math.round(P.x*1000)/1000,y:Math.round(P.y*1000)/1000,a:Math.round(P.a*1000)/1000,v:S.venue})}
+function mpTick(dt){if(!mpOn())return;
+  MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=0.1;const me=[MP.myId,Math.round(P.x*1000)/1000,Math.round(P.y*1000)/1000,Math.round(P.a*1000)/1000,S.venue];
+    if(MP.host){const all=[me,...[...MP.mates.values()].filter(m=>m.live).map(m=>[m.id,Math.round(m.tx*1000)/1000,Math.round(m.ty*1000)/1000,Math.round(m.a*1000)/1000,m.v])];
+      for(const[id,L]of MP.links)if(L.ready)mpSendTo(L.c,{t:'ps',l:all.filter(e=>e[0]!==id)});if(!isIndoor()&&cars.length)mpSend(carSnap())}
+    else mpSendTo(MP.conn,{t:'p',x:me[1],y:me[2],a:me[3],v:S.venue})}
   if(MP.winPending&&!quiz&&state==='play'){MP.winPending=false;if(!left())setTimeout(win,1200)}
-  if(!B||!B.live){mpFlag();return}
-  const k=Math.min(1,dt*10);B.x+=(B.tx-B.x)*k;B.y+=(B.ty-B.y)*k;
-  const here=B.v===S.venue,inS=sprites.includes(B);if(here&&!inS)sprites.push(B);else if(!here&&inS)sprites=sprites.filter(s=>s!==B);
-  if(here){const d=Math.hypot(B.x-P.x,B.y-P.y),vis=d<18&&seen(B);
-    if(vis){if(!MP.inView&&playTime-MP.seenSaid>20){MP.seenSaid=playTime;if(AC)SFX.ping(clamp(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a)/(PI/2),-1,1),784,0.22,true);if(!MP.follow&&d>=2.2)info(`${B.name} is in sight, ${mpRel(B)}.`)}MP.inView=true}else if(d>20||!seen(B))MP.inView=false;
-    if(d<2.2){if(!MP.near&&playTime-MP.nearSaid>15){MP.nearSaid=playTime;info(`${B.name} is right next to you.`)}MP.near=true}else if(d>3.5)MP.near=false}
-  if(MP.follow){
+  const k=Math.min(1,dt*10);
+  for(const B of MP.mates.values()){if(!B.live)continue;B.x+=(B.tx-B.x)*k;B.y+=(B.ty-B.y)*k;
+    const here=B.v===S.venue,inS=sprites.includes(B);if(here&&!inS)sprites.push(B);else if(!here&&inS)sprites=sprites.filter(s=>s!==B);if(!here)continue;
+    const d=mpDist(B),vis=d<18&&seen(B),id=B.id;
+    if(vis){if(!MP.inView[id]&&playTime-(MP.seenSaid[id]??-99)>20){MP.seenSaid[id]=playTime;if(AC)SFX.ping(clamp(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a)/(PI/2),-1,1),784,0.22,true);if(!MP.follow&&d>=2.2)info(`${B.name} is in sight, ${mpRel(B)}.`)}MP.inView[id]=true}else if(d>20||!seen(B))MP.inView[id]=false;
+    if(d<2.2){if(!MP.near[id]&&playTime-(MP.nearSaid[id]??-99)>15){MP.nearSaid[id]=playTime;info(`${B.name} is right next to you.`)}MP.near[id]=true}else if(d>3.5)MP.near[id]=false}
+  const B=mpFollowT();
+  if(MP.follow&&!B){MP.follow=false;mpUI()}
+  if(B){const here=B.v===S.venue;
     if(ap&&ap.t!==B&&ap.t!==DOOR){MP.follow=false;mpUI()}
     else if(!here){if(DOOR&&!wave&&!quiz){if(!ap||ap.t!==DOOR){const r=findRoute(undefined,DOOR);if(r){ap={t:DOOR,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}}}
-      else if(playTime-MP.awaySaid>12){MP.awaySaid=playTime;info(`${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.`)}}
-    else{if(ap&&ap.t===DOOR){ap=null;setAP()}const d=Math.hypot(B.x-P.x,B.y-P.y);
+      else if(playTime-MP.awaySaid>12){MP.awaySaid=playTime;info(`${B.name} is ${mpWhereOf(B)}.`)}}
+    else{if(ap&&ap.t===DOOR){ap=null;setAP()}const d=mpDist(B);
       if(d<1.8){if(ap){ap=null;setAP()}if(!turnTo)rotTo(Math.atan2(B.y-P.y,B.x-P.x),dt*3)}
       else{MP.replanT-=dt;if(!ap||(MP.replanT<=0&&ap.goal!==(B.y|0)*N+(B.x|0)))mpPlanFollow()}}}
   mpFlag()}
-function mpFollow(on,manual){const B=MP.buddy;
-  if(on){if(!(MP.conn&&MP.ready&&B&&B.live)){info(MP.conn&&MP.ready?'Your partner has not started moving yet.':'Nobody to follow yet. Choose Play with a friend to host or join a room.');return}
+function mpFollow(on,manual){
+  if(on){const B=mpNearest();if(!B){info(mpOn()?'Nobody has started moving yet.':'Nobody to follow yet. Choose Play with friends to host or join a room.');return}
     if(wave){info('Following waits while overlay widgets attack. Press B to aim at the nearest one.');return}
-    MP.follow=true;MP.replanT=0;turnTo=null;lockOn=null;
-    if(B.v===S.venue){if(Math.hypot(B.x-P.x,B.y-P.y)>=1.8)mpPlanFollow();info(`Following ${B.name}, ${mpRel(B)}. Move yourself to stop following.`)}
-    else info(`Following ${B.name}. They are ${B.v==='indoor'?'in the indoor complex':'out in the city'}, so I'm heading for the glowing door.`)}
-  else{if(!MP.follow)return;MP.follow=false;if(ap&&(ap.t===B||ap.t===DOOR)){ap=null;setAP()}info(`Stopped following ${B?B.name:'your partner'}.`)}
+    MP.follow=true;MP.followId=B.id;MP.replanT=0;turnTo=null;lockOn=null;
+    if(B.v===S.venue){if(mpDist(B)>=1.8)mpPlanFollow();info(`Following ${B.name}, ${mpRel(B)}. Move yourself to stop following.`)}
+    else info(`Following ${B.name}. They are ${mpWhereOf(B)}, so I'm heading for the glowing door.`)}
+  else{if(!MP.follow)return;const B=mpFollowT();MP.follow=false;MP.followId=-1;if(ap&&(ap.t===B||ap.t===DOOR)){ap=null;setAP()}info(`Stopped following ${B?B.name:'your teammate'}.`)}
   mpUI()}
-function mpWhere(){const B=MP.buddy;if(!(MP.conn&&MP.ready&&B)){info('No partner yet. Choose Play with a friend to host or join a room.');return}
-  if(!B.live){info(`${B.name} is connected and hasn't started moving yet.`);return}
-  if(B.v!==S.venue){info(`${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.${MP.follow?'':' Press K to follow them through the glowing door.'}`);return}
-  info(`${B.name} is ${mpRel(B)}, ${compassOf(Math.atan2(B.y-P.y,B.x-P.x))} of you, at ${placeName(B.x,B.y)}.${MP.follow?'':' Press K to follow them.'}`)}
-function mpCall(){if(!(MP.conn&&MP.ready)){info('No partner yet. Choose Play with a friend to host or join a room.');return}if(playTime-MP.callT<2)return;MP.callT=playTime;mpSend({t:'call'});info(`Called ${MP.buddy?MP.buddy.name:'your partner'}. They'll hear where you are.`)}
-function mpHeard(){const B=MP.buddy;if(!B)return;if(!B.live||B.v!==S.venue){info(`${B.name} is calling you from ${B.v==='indoor'?'the indoor complex':'the city'}.`);return}
-  const rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a),pan=clamp(rel/(PI/2),-1,1),d=Math.hypot(B.x-P.x,B.y-P.y);
+function mpFollowId(id){const B=MP.mates.get(id);if(!B||!B.live)return;MP.follow=false;mpFollow(true);if(MP.followId!==id){MP.followId=id;MP.replanT=0;if(ap&&ap.t.kind==='buddy'){ap=null;setAP()}info(`Following ${B.name}, ${B.v===S.venue?mpRel(B):mpWhereOf(B)}.`)}mpUI()}
+function mpWhere(){if(!mpOn()||!MP.mates.size){info('No teammates yet. Choose Play with friends to host or join a room.');return}
+  const L=[...MP.mates.values()].sort((a,b)=>(a.v===S.venue?0:1)-(b.v===S.venue?0:1)||mpDist(a)-mpDist(b)),parts=L.slice(0,4).map(m=>!m.live?`${m.name} hasn't started moving yet`:m.v!==S.venue?`${m.name} is ${mpWhereOf(m)}`:`${m.name} is ${mpRel(m)}, at ${placeName(m.x,m.y)}`);
+  info(`${L.length>1?`${L.length} teammates. `:''}${parts.join('. ')}${L.length>4?`. ${L.length-4} more are further away`:''}.${MP.follow?'':' Press K to follow the nearest.'}`)}
+function mpCall(){if(!mpOn()){info('No teammates yet. Choose Play with friends to host or join a room.');return}if(playTime-MP.callT<2)return;MP.callT=playTime;mpSend(MP.host?{t:'call',from:0}:{t:'call'});info(`Called ${MP.mates.size===1?[...MP.mates.values()][0].name:'your teammates'}. They'll hear where you are.`)}
+function mpHeard(fromId){const B=MP.mates.get(fromId);if(!B)return;if(!B.live||B.v!==S.venue){info(`${B.name} is calling you from ${B.v==='indoor'?'the indoor complex':'the city'}.`);return}
+  const rel=angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a),pan=clamp(rel/(PI/2),-1,1),d=mpDist(B);
   if(AC){const t=AC.currentTime,v=clamp(0.34-d*0.006,0.1,0.34);tone({f:660,type:'triangle',t:0.14,v,pan,at:t,rev:0.4});tone({f:990,type:'triangle',t:0.18,v,pan,at:t+0.16,rev:0.4})}
-  info(`${B.name} is calling you: ${mpRel(B)}.${MP.follow?'':' Press K to follow them.'}`)}
-function mpReset(keep){clearTimeout(MP.timer);const c=MP.conn,p=MP.peer;MP.conn=null;MP.peer=null;MP.ready=false;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
-  if(MP.buddy){const B=MP.buddy;sprites=sprites.filter(s=>s!==B);if(ap&&(ap.t===B||(MP.follow&&ap.t===DOOR))){ap=null;setAP()}}
-  MP.buddy=null;MP.follow=false;MP.host=false;MP.code='';MP.synced=false;MP.inView=false;MP.near=false;MP.winPending=false;if(!keep)mpSay('');mpUI()}
-function mpGone(){if(!MP.conn&&!MP.peer)return;const nm=MP.buddy?MP.buddy.name:'Your partner',was=MP.ready&&MP.buddy;mpReset(true);if(was){info(`${nm} left the game. You can keep playing on your own.`);mpSay(`${nm} left. Host or join a room to play together again.`)}}
-function mpLeave(){const had=!!(MP.conn&&MP.ready);mpSend({t:'bye'});setTimeout(()=>{mpReset(true);mpSay(had?'You left the room.':'Room closed.')},60)}
-function mpOpen(){MP.from=state==='title'?'title':'pause';$('mpNameIn').value=S.mpName||'';mpUI();$('mpDlg').showModal();(MP.conn&&MP.ready?$('mpPlayBtn'):MP.peer?$('mpCloseBtn'):$('mpNameIn')).focus()}
+  info(`${B.name} is calling you: ${mpRel(B)}.${MP.follow?'':' Press K to follow the nearest teammate.'}`)}
+function mpReset(keep){clearTimeout(MP.timer);const c=MP.conn,p=MP.peer,links=[...MP.links.values()];MP.conn=null;MP.peer=null;MP.ready=false;MP.links.clear();
+  for(const L of links)try{L.c.close()}catch(e){}try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
+  for(const id of[...MP.mates.keys()])mpDrop(id);if(ap&&ap.t===DOOR&&MP.follow){ap=null;setAP()}
+  MP.follow=false;MP.followId=-1;MP.host=false;MP.code='';MP.myId=-1;MP.nextId=1;MP.synced=false;MP.rostered=false;MP.inView={};MP.near={};MP.winPending=false;if(!keep)mpSay('');mpUI()}
+function mpGone(){if(!MP.conn&&!MP.peer)return;const host=MP.mates.get(0),nm=host?host.name:'The host',was=MP.rostered;mpReset(true);if(BOSS){bossClear();if(state==='play'&&!left())setTimeout(win,1500)}
+  if(was){info(`${nm} closed the room, so the game is just yours now. Keep playing, or join another room.`);mpSay(`${nm}, the host, left, so the room closed. Host or join a room to play together again.`)}}
+function mpLeave(){const had=mpOn(),host=MP.host;mpSend({t:'bye'});setTimeout(()=>{mpReset(true);mpSay(had?(host?'You closed the room.':'You left the room.'):'Room closed.')},60)}
+function mpOpen(){MP.from=state==='title'?'title':'pause';$('mpNameIn').value=S.mpName||'';mpUI();$('mpDlg').showModal();(mpOn()&&MP.mates.size?$('mpPlayBtn'):MP.peer?$('mpCloseBtn'):$('mpNameIn')).focus()}
 function mpInvite(){try{const q=new URLSearchParams(location.search),c=(q.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return;mpOpen();$('mpCodeIn').value=c;mpSay(`Invite loaded for room ${c}. Type your name if you like, then choose Join.`);$('mpJoinBtn').focus()}catch(e){}}
 $('mpBtn').onclick=mpOpen;$('mpBtn2').onclick=mpOpen;$('mpHostBtn').onclick=mpHost;$('mpJoinBtn').onclick=mpJoin;
 $('mpCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mpJoin()}});
-$('mpNameIn').addEventListener('input',()=>{S.mpName=mpClean($('mpNameIn').value);saveS();if(MP.ready)mpSend({t:'hi',name:mpName()})});
+$('mpNameIn').addEventListener('input',()=>{S.mpName=mpClean($('mpNameIn').value);saveS();if(MP.host)mpRoster();else if(MP.ready)mpSendTo(MP.conn,{t:'hi',name:mpName()});mpUI()});
 $('mpCopyBtn').onclick=async()=>{const u=`${challengeBase()}?room=${MP.code}`,ok=await copyText(u);mpSay(ok?`Invite link copied. Room code ${MP.code}.`:`Copy did not work here. The invite link is ${u}`)};
 $('mpLeaveBtn').onclick=mpLeave;$('mpCloseBtn').onclick=()=>$('mpDlg').close();
 $('mpPlayBtn').onclick=()=>{$('mpDlg').close();if(state==='title')startGame();else if($('pauseDlg').open){$('pauseDlg').close();relockMouse()}};
 $('mpDlg').addEventListener('close',()=>{if(state==='title')$('mpBtn').focus();else if($('pauseDlg').open)$('mpBtn2').focus()});
 $('tFollow').onclick=()=>mpFollow(!MP.follow);
 addEventListener('pagehide',()=>mpSend({t:'bye'}));
+
+/* ---------- traffic: cars on the outdoor streets, traffic lights and talking crosswalk signals ----------
+   Cars keep to the right-hand lane of each street, stop at red lights, stop for anyone in front of them
+   (and turn around if they wait too long), and turn around at dead ends. In a two-player game the host's
+   game drives the cars and sends them to the partner, so both see the same traffic. */
+let cars=[],trafT=0,carAudT=0,carWarnT=-9,carHonkT=-9,carWaitSaid=-9,hostCarsAt=-9,crossKey='',crossCand='',crossCandT=0,crossTickT=0;
+const CARC=['#e5254d','#1f6feb','#ffd400','#34e0a1','#f4f4f8','#7a4adf','#ff8a3d'];
+function carArt(col){const S2=2,c=mk(200*S2,150*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);g.lineJoin='round';g.strokeStyle='#14102a';g.lineWidth=4;
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(100,142,92,8,0,0,TAU);g.fill();
+  g.fillStyle='#1a1726';g.fillRect(26,112,30,32);g.fillRect(144,112,30,32);g.strokeRect(26,112,30,32);g.strokeRect(144,112,30,32);
+  g.fillStyle=col;g.beginPath();g.moveTo(50,14);g.lineTo(150,14);g.lineTo(166,52);g.lineTo(34,52);g.closePath();g.fill();g.stroke();
+  const wg=g.createLinearGradient(0,18,0,50);wg.addColorStop(0,'#cfefff');wg.addColorStop(1,'#5aa7d6');g.fillStyle=wg;g.beginPath();g.moveTo(56,20);g.lineTo(144,20);g.lineTo(156,48);g.lineTo(44,48);g.closePath();g.fill();
+  g.fillStyle=col;rr(g,18,50,164,70,14);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.18)';g.fillRect(24,56,152,8);
+  g.fillStyle='#2b2740';rr(g,70,84,60,20,5);g.fill();g.strokeStyle='#5a5670';g.lineWidth=2;for(let x=78;x<128;x+=8){g.beginPath();g.moveTo(x,86);g.lineTo(x,102);g.stroke()}
+  g.strokeStyle='#14102a';g.lineWidth=3;for(const x of[42,158]){g.fillStyle='#fff7c2';g.beginPath();g.arc(x,82,11,0,TAU);g.fill();g.stroke()}
+  g.fillStyle='#d0ccdc';rr(g,16,108,168,12,5);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(82,110,36,10);try{txt(g,'A11Y',100,115,8,'#14102a',800)}catch(e){}
+  return c}
+function carImg(i){if(!IMG.cars)IMG.cars=CARC.map(carArt);return IMG.cars[i%IMG.cars.length]}
+function roadBand(arr,i){let a=-1,b=-1;for(let k=0;k<N;k++)if(arr[k]===i){if(a<0)a=k;b=k}return[a,b]}
+const isRoad=c=>vRoad[c%N]>=0||hRoad[(c/N)|0]>=0,isCross=(x,y)=>vRoad[x]>=0&&hRoad[y]>=0;
+function carPos(c){if(c.ax==='v'){c.x=c.L;c.y=c.p}else{c.x=c.p;c.y=c.L}}
+function spawnCars(sd){for(const c of cars)sprites=sprites.filter(s=>s!==c);cars=[];hostCarsAt=-9;if(isIndoor()||S.traffic==='off')return;
+  const R=rng((sd|0)*131+7),lanes=[];
+  for(const[ax,arr]of[['v',vRoad],['h',hRoad]]){const seen=new Set();for(let k=1;k<N-1;k++){const i=arr[k];if(i<0||seen.has(i))continue;seen.add(i);const[a,b]=roadBand(arr,i);
+    if(a===b)lanes.push({ax,L:a+0.5,dir:R()<0.5?1:-1,other:a+0.5});else{lanes.push({ax,L:a+0.5,dir:ax==='v'?1:-1,other:b+0.5});lanes.push({ax,L:b+0.5,dir:ax==='v'?-1:1,other:a+0.5})}}}
+  const want=Math.round((N>60?44:16)*(S.traffic==='calm'?0.5:1));
+  for(let tries=0;tries<want*30&&cars.length<want;tries++){const ln=lanes[Math.floor(R()*lanes.length)],k=1+Math.floor(R()*(N-2)),x=ln.ax==='v'?ln.L|0:k,y=ln.ax==='v'?k:ln.L|0,c0=y*N+x;
+    if(map[c0]||blockedCells.has(c0)||isCross(x,y)||Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<5)continue;
+    if(cars.some(o=>o.ax===ln.ax&&Math.abs(o.L-ln.L)<0.1&&Math.abs(o.p-(k+0.5))<4))continue;
+    const c={kind:'car',name:'a car',ax:ln.ax,L:ln.L,other:ln.other,dir:ln.dir,p:k+0.5,x:0,y:0,tx:0,ty:0,h:1.0,z:0,r:0.42,ci:cars.length%CARC.length,wait:0,why:'',moving:true};c.img=carImg(c.ci);carPos(c);c.tx=c.x;c.ty=c.y;cars.push(c)}
+  for(const c of cars)sprites.push(c)}
+function lightPhase(){return((trafT%14)+14)%14}
+function carGreen(ax){const m=lightPhase();return ax==='v'?m<6:(m>=7&&m<13)}
+// Walk signals: crossing a north-south street means walking with the east-west traffic, and the other way round.
+function walkOn(crossAx){const m=lightPhase();return crossAx==='v'?(m>=7&&m<11.5):(m<4.5)}
+function walkLeft(crossAx){const m=lightPhase();return crossAx==='v'?(m>=7&&m<13):(m<6)}
+function carPeople(){const out=[{x:P.x,y:P.y,me:true}];for(const B of mpHere())out.push({x:B.tx,y:B.ty});return out}
+function carStep(c,dt,ppl){const sp=(S.traffic==='calm'?1.3:2.2)*dt,cur=Math.floor(c.p),nc=cur+c.dir,center=cur+0.5,x=c.ax==='v'?(c.L|0):nc,y=c.ax==='v'?nc:(c.L|0);
+  let why='';const out=nc<1||nc>N-2,cell=out?-1:y*N+x;
+  if(out||map[cell]||blockedCells.has(cell))why='end';
+  else if(!carGreen(c.ax)&&!isCross(x,y)&&!isCross(c.ax==='v'?x:cur,c.ax==='v'?cur:y)&&isCross(c.ax==='v'?x:nc+c.dir,c.ax==='v'?nc+c.dir:y))why='light';// stop line: keep the crosswalk next to the junction clear
+  for(const q of ppl){const along=((c.ax==='v'?q.y:q.x)-c.p)*c.dir,lat=Math.abs((c.ax==='v'?q.x:q.y)-c.L);if(lat<0.8&&along>-0.2&&along<2.4){why='person';c.who=q;break}}
+  if(!why)for(const o of cars){if(o===c||o.ax!==c.ax||Math.abs(o.L-c.L)>0.1)continue;const d=(o.p-c.p)*c.dir;if(d>0&&d<1.5){why='car';break}}
+  if(!why){c.p+=c.dir*sp;c.wait=0;c.why='';c.moving=true;carPos(c);return}
+  // move up to the middle of this cell, then wait (or turn around at a dead end)
+  const toC=(center-c.p)*c.dir;if(why!=='person'&&why!=='car'&&toC>0.001){c.p+=c.dir*Math.min(sp,toC);c.moving=true;carPos(c);return}
+  c.moving=false;c.why=why;c.wait+=dt;
+  if(why==='end'||(why==='person'&&c.wait>3.5)||(why==='car'&&c.wait>6)){const L2=c.other;if(Math.abs(L2-c.L)>0.1){const clear=!cars.some(o=>o!==c&&o.ax===c.ax&&Math.abs(o.L-L2)<0.1&&Math.abs(o.p-c.p)<1.3)&&!ppl.some(q=>Math.abs((c.ax==='v'?q.x:q.y)-L2)<0.8&&Math.abs((c.ax==='v'?q.y:q.x)-c.p)<1.2);if(!clear)return;c.other=c.L;c.L=L2}
+    c.dir*=-1;c.p=center;c.wait=0;carPos(c)}}
+function carCells(){const s=new Set();for(const c of cars)if(!c.moving)s.add((c.y|0)*N+(c.x|0));return s}
+function trafficTick(dt){trafT+=dt;if(!cars.length||isIndoor()){crossFlag(null);return}
+  const ppl=carPeople(),H=MP.mates.get(0),follow=!MP.host&&!!MP.conn&&MP.ready&&!!H&&H.v==='city'&&performance.now()-hostCarsAt<1200;
+  if(follow){const k=Math.min(1,dt*10);for(const c of cars){c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}}
+  else for(const c of cars)carStep(c,dt,ppl);
+  // sounds: the nearest car coming toward you, a horn when one waits for you, and a spoken warning in the road
+  carAudT-=dt;let near=null,nd=1e9;for(const c of cars){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<nd){nd=d;near=c}}
+  if(near&&AC&&carAudT<=0&&nd<9&&near.moving){carAudT=clamp(0.25+nd*0.05,0.25,0.7);const pan=clamp(angDiff(Math.atan2(near.y-P.y,near.x-P.x),P.a)/(PI/2),-1,1),toward=((near.ax==='v'?P.y:P.x)-near.p)*near.dir>0,v=clamp(0.16-nd*0.014,0.02,0.16)*(S.traffic==='calm'?0.6:1);
+    tone({f:toward?82:70,f2:toward?96:62,type:'sawtooth',t:0.26,v,lp:420,pan})}
+  const mine=cars.find(c=>!c.moving&&c.why==='person'&&c.who&&c.who.me);
+  if(mine&&mine.wait>1.2&&playTime-carHonkT>4){carHonkT=playTime;if(AC){const t=AC.currentTime,pan=clamp(angDiff(Math.atan2(mine.y-P.y,mine.x-P.x),P.a)/(PI/2),-1,1);tone({f:392,type:'square',t:0.22,v:0.12,lp:1600,pan,at:t});tone({f:494,type:'square',t:0.22,v:0.1,lp:1600,pan,at:t})}
+    if(playTime-carWaitSaid>8){carWaitSaid=playTime;info(`A car is waiting for you, ${clockOf(angDiff(Math.atan2(mine.y-P.y,mine.x-P.x),P.a))} o'clock. Step out of the street.`)}}
+  const onRoad=isRoad((P.y|0)*N+(P.x|0));
+  if(onRoad&&(S.sr||S.compass||S.mono)&&playTime-carWarnT>5){for(const c of cars){if(!c.moving)continue;const along=((c.ax==='v'?P.y:P.x)-c.p)*c.dir,lat=Math.abs((c.ax==='v'?P.x:P.y)-c.L);if(lat<1.2&&along>2.4&&along<6){carWarnT=playTime;const rel=angDiff(Math.atan2(c.y-P.y,c.x-P.x),P.a);info(`Car coming from ${Math.abs(rel)<0.6?'ahead':Math.abs(rel)>2.5?'behind you':rel<0?'your left':'your right'}.`);break}}}
+  crossTick(dt)}
+/* Accessible pedestrian signal: stand on a corner facing the street to hear its locator tick, and a rapid tick
+   with "Walk sign is on" when it is safe to cross. */
+function crossTick(dt){const cx=P.x|0,cy=P.y|0,c0=cy*N+cx;let info2=null;
+  if(!map[c0]&&!isRoad(c0)){const q=Math.round(P.a/(PI/2)),d=((q%4)+4)%4,dx=[1,0,-1,0][d],dy=[0,1,0,-1][d],fx=cx+dx,fy=cy+dy;
+    if(fx>0&&fy>0&&fx<N-1&&fy<N-1&&!map[fy*N+fx]){const ax=dx?'v':'h',ok=ax==='v'?vRoad[fx]>=0&&hRoad[fy]<0:hRoad[fy]>=0&&vRoad[fx]<0;
+      if(ok){let near=false;for(let k=-2;k<=2&&!near;k++)if(ax==='v'?(hRoad[clamp(fy+k,0,N-1)]>=0):(vRoad[clamp(fx+k,0,N-1)]>=0))near=true;
+        if(near){const nm=ax==='v'?vNames()[vRoad[fx]%vNames().length]:hNames()[hRoad[fy]%hNames().length];info2={ax,nm}}}}}
+  const key=info2?info2.ax+info2.nm+(walkOn(info2.ax)?'W':walkLeft(info2.ax)?'F':'S'):'';
+  if(key!==crossCand){crossCand=key;crossCandT=0}else crossCandT+=dt;
+  if(crossCandT>0.35&&key!==crossKey){const was=crossKey;crossKey=key;if(info2){const st=key.slice(-1);if(st==='W')info(`Walk sign is on to cross ${info2.nm}.`);else if(st==='S'&&(!was||was.slice(0,-1)!==key.slice(0,-1)))info(`Wait to cross ${info2.nm}. I'll tell you when the walk sign is on.`);else if(st==='S')info(`Wait. Don't start crossing ${info2.nm}.`)}}
+  crossFlag(info2);
+  if(info2&&AC){crossTickT-=dt;if(crossTickT<=0){const w=walkOn(info2.ax);crossTickT=w?0.14:1;noise({t:0.012,v:w?0.12:0.07,f:w?3200:2400,type:'highpass'})}}}
+function crossFlag(c){const f=$('walkflag');if(!f)return;if(!c){if(f.style.display!=='none')f.style.display='none';return}const w=walkOn(c.ax),t=w?`WALK: cross ${c.nm}`:`WAIT to cross ${c.nm}`;f.style.display='block';f.classList.toggle('walk',w);if(f.textContent!==t)f.textContent=t}
+function carSnap(){return{t:'cars',tt:Math.round(trafT*100)/100,c:cars.map(c=>[Math.round(c.x*100)/100,Math.round(c.y*100)/100,c.moving?1:0])}}
+function carRecv(m){if(isIndoor()||!Array.isArray(m.c)||m.c.length>90||!mpFin(m.tt,0,1e7))return;hostCarsAt=performance.now();trafT=m.tt;
+  if(cars.length!==m.c.length){for(const c of cars)sprites=sprites.filter(s=>s!==c);cars=m.c.map((v,i)=>({kind:'car',name:'a car',ax:'v',L:0,other:0,dir:1,p:0,x:0,y:0,tx:0,ty:0,h:1.0,z:0,r:0.42,ci:i%CARC.length,img:carImg(i),wait:0,moving:true}));for(const c of cars)sprites.push(c)}
+  m.c.forEach((v,i)=>{if(!Array.isArray(v)||!mpFin(v[0],0,N)||!mpFin(v[1],0,N))return;const c=cars[i];if(Math.hypot(v[0]-c.x,v[1]-c.y)>2.5){c.x=v[0];c.y=v[1]}c.tx=v[0];c.ty=v[1];c.moving=!!v[2]})}
+
+/* ---------- custom keys: rebind any action, two keys each, saved with the settings ---------- */
+const KEYACT=[['fwd','Walk forward',1],['back','Walk back',1],['left','Turn left',1],['right','Turn right',1],['sl','Step left',1],['sr','Step right',1],['run','Sprint while held',1],['fire','Blast',1],['lookup','Look up',1],['lookdn','Look down',1],
+  ['scan','Scan for the nearest barrier'],['face','Face the nearest barrier'],['lock','Aim at a pop-up'],['auto','Autopilot on or off'],['sprint','Sprint on or off'],['aim','Change the aim mode'],['mono','Inner monologue on or off'],['level','Look straight ahead'],['status','Status'],['minimap','Minimap on or off'],['bigmap','Labeled map'],['music','Music on or off'],['pause','Pause, settings and help'],['where','Where are my teammates'],['follow','Follow the nearest teammate'],['call','Call my teammates']];
+const KEYFIXED=new Set(['Escape','Tab']);
+function keyName(c){const m={Space:'Space',Enter:'Enter',NumpadEnter:'Keypad Enter',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ArrowUp:'Up arrow',ArrowDown:'Down arrow',ArrowLeft:'Left arrow',ArrowRight:'Right arrow',PageUp:'Page Up',PageDown:'Page Down',Home:'Home',End:'End',Comma:'Comma',Period:'Period',Slash:'Slash',Semicolon:'Semicolon',Quote:'Quote',Backquote:'Backquote',BracketLeft:'Left bracket',BracketRight:'Right bracket',Backslash:'Backslash',Minus:'Minus',Equal:'Equals',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',ControlLeft:'Left Control',ControlRight:'Right Control',AltLeft:'Left Alt',AltRight:'Right Alt',CapsLock:'Caps Lock'};
+  if(m[c])return m[c];let r;if((r=/^Key([A-Z])$/.exec(c)))return r[1];if((r=/^Digit(\d)$/.exec(c)))return r[1];if((r=/^Numpad(.+)$/.exec(c)))return 'Keypad '+r[1];if(/^F\d+$/.test(c))return c;return c}
+function keyMapNow(){if(S.keys==='custom'&&S.keymap&&S.keymap.held&&S.keymap.act)return{held:{...S.keymap.held},act:{...S.keymap.act}};const k=KEYSETS[S.keys]||KEYSETS.standard;return S.keys==='switch'?{held:{...KEYSETS.standard.held,...k.held},act:{...KEYSETS.standard.act,...k.act}}:{held:{...k.held},act:{...k.act}}}
+function keysOf(map,a,held){const t=held?map.held:map.act;return Object.keys(t).filter(c=>t[c]===a&&!KEYFIXED.has(c))}
+let keyEdit=null,keyDraft=null;
+function keyTable(){const tb=$('keyTable').tBodies[0];tb.innerHTML='';
+  for(const[a,label,held]of KEYACT){const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td'),tdb=document.createElement('td');th.scope='row';th.textContent=label;
+    const ks=keysOf(keyDraft,a,held);td.textContent=ks.length?ks.map(keyName).join(', '):'No key';if(!ks.length)td.className='nokey';
+    const b1=document.createElement('button'),b2=document.createElement('button');b1.type=b2.type='button';b1.textContent='Change';b2.textContent='Add key';
+    b1.setAttribute('aria-label',`Change the key for ${label}`);b2.setAttribute('aria-label',`Add another key for ${label}`);b2.disabled=ks.length>=3;
+    b1.onclick=()=>keyStart(a,label,!!held,true,b1);b2.onclick=()=>keyStart(a,label,!!held,false,b2);tdb.append(b1,' ',b2);tr.append(th,td,tdb);tb.append(tr)}}
+function keySay(t){const s=$('keyStatus');s.textContent='';setTimeout(()=>s.textContent=t,30)}
+function keyStart(a,label,held,replace,btn){keyEdit={a,label,held,replace,btn};btn.textContent='Press a key';btn.setAttribute('aria-label',`Press the new key for ${label}, or Escape to cancel`);keySay(`Press the key you want for ${label}. Escape cancels.`)}
+function keyCapture(e){if(!keyEdit||!$('keyDlg').open)return;e.preventDefault();e.stopPropagation();const{a,label,held,replace,btn}=keyEdit,c=e.code;
+  if(c==='Escape'){keyEdit=null;keyTable();keySay('Cancelled. Nothing changed.');focusRow(a,replace);return}
+  if(!c||KEYFIXED.has(c)){keySay('Tab moves around menus and Escape always pauses, so pick another key.');return}
+  const was=keyDraft.held[c]||keyDraft.act[c],tbl=held?keyDraft.held:keyDraft.act;
+  if(replace)for(const k of Object.keys(tbl))if(tbl[k]===a)delete tbl[k];
+  delete keyDraft.held[c];delete keyDraft.act[c];tbl[c]=a;keyEdit=null;keySave();keyTable();
+  let msg=`${keyName(c)} now does ${label}.`;if(was&&was!==a){const other=KEYACT.find(r=>r[0]===was),left=keysOf(keyDraft,was,other&&other[2]);msg+=` It used to do ${other?other[1]:was}, ${left.length?`which still has ${left.map(keyName).join(', ')}`:'which has no key now'}.`}
+  keySay(msg);focusRow(a,replace)}
+function focusRow(a,replace){const i=KEYACT.findIndex(r=>r[0]===a),row=$('keyTable').tBodies[0].rows[i];if(row){const b=row.querySelectorAll('button')[replace?0:1];if(b&&!b.disabled)b.focus();else row.querySelector('button').focus()}}
+function keySave(){S.keys='custom';S.keymap={held:{...keyDraft.held},act:{...keyDraft.act,Escape:'pause'}};saveS();syncForm();buildKM()}
+function keyOpen(){keyDraft=keyMapNow();keyEdit=null;keyTable();$('keyStatus').textContent='';$('keyDlg').showModal();$('keyTable').tBodies[0].rows[0].querySelector('button').focus()}
+document.addEventListener('keydown',keyCapture,true);
+$('keyBtn').onclick=keyOpen;$('keyClose').onclick=()=>$('keyDlg').close();
+$('keyReset').onclick=()=>{S.keys='standard';delete S.keymap;saveS();syncForm();buildKM();keyDraft=keyMapNow();keyTable();keySay('Back to the Standard keys.')};
+$('keyDlg').addEventListener('close',()=>{keyEdit=null;const b=$('keyBtn');if(b)b.focus()});
+
+/* ---------- team boss event: when every barrier is fixed in a team game, one big problem takes over the plaza ----------
+   Everyone blasts it together. The host's game keeps its strength and tells everyone, so all players see the same fight.
+   Its strength grows with the number of players. It hums from its direction, and Scan, T and autopilot all lead to it. */
+let BOSS=null,bossWaitT=-99,bossSkip=false,bossSendT=0,bossMinT=0,bossDroneT=0,bossSaid=1,bossHitsFrom={};
+const BOSSES={
+  festival:{name:'Festival Float Jam',short:'float',minion:'Crowd fence',desc:'A giant parade float and a maze of crowd fences block every sidewalk and curb ramp in the plaza.',done:'The festival reopens with a step-free route, a captioned stage and a quiet room.',col:['#ff2e88','#ffd400','#3ff0ff']},
+  budget:{name:'Budget Freeze Committee',short:'committee',minion:'Red tape form',desc:'City officials froze the money for accessibility fixes behind a tower of red tape.',done:'The budget is back, with accessibility written into every project.',col:['#e5254d','#f4f4f8','#7a4adf']},
+  detour:{name:'Endless Detour Machine',short:'machine',minion:'Detour sign',desc:'A road works zone sends everyone the long way around, with no accessible route.',done:'The work zone now has a level, signed, accessible detour.',col:['#ff8a3d','#14102a','#ffd400']}};
+function bossArt(k){const S2=2,c=mk(320*S2,360*S2),g=c.getContext('2d');if(!g)return c;g.scale(S2,S2);const B=BOSSES[k],[a,b,d]=B.col;g.lineJoin='round';g.lineCap='round';g.strokeStyle='#14102a';g.lineWidth=6;
+  const box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h)};
+  const eyes=(cx,cy,s)=>{g.fillStyle='#fff';g.beginPath();g.ellipse(cx-s,cy,s*0.7,s*0.55,0,0,TAU);g.ellipse(cx+s,cy,s*0.7,s*0.55,0,0,TAU);g.fill();g.stroke();g.fillStyle='#14102a';g.beginPath();g.arc(cx-s,cy+2,s*0.28,0,TAU);g.arc(cx+s,cy+2,s*0.28,0,TAU);g.fill();g.lineWidth=7;g.beginPath();g.moveTo(cx-s*1.7,cy-s*0.9);g.lineTo(cx-s*0.3,cy-s*0.5);g.moveTo(cx+s*1.7,cy-s*0.9);g.lineTo(cx+s*0.3,cy-s*0.5);g.stroke();g.lineWidth=6};
+  if(k==='festival'){for(let i=0;i<5;i++){const x=40+i*60;g.strokeStyle='#14102a';g.beginPath();g.moveTo(x,120);g.lineTo(x+10,40);g.stroke();g.fillStyle=[a,b,d,a,b][i];g.beginPath();g.ellipse(x+10,34,20,26,0,0,TAU);g.fill();g.stroke()}
+    box(20,120,280,170,a);for(let i=0;i<7;i++){g.fillStyle=i%2?b:d;g.beginPath();g.moveTo(20+i*40,120);g.lineTo(40+i*40,150);g.lineTo(60+i*40,120);g.fill()}
+    eyes(160,200,26);g.fillStyle='#14102a';g.beginPath();g.ellipse(160,250,40,14,0,0,PI);g.fill();
+    for(let i=0;i<4;i++){box(10+i*78,296,70,48,'#c9c3db');g.strokeStyle='#14102a';for(let j=1;j<4;j++){g.beginPath();g.moveTo(10+i*78+j*17,296);g.lineTo(10+i*78+j*17,344);g.stroke()}}
+    for(const x of[60,260]){g.fillStyle='#1a1726';g.beginPath();g.arc(x,292,22,0,TAU);g.fill();g.stroke()}}
+  else if(k==='budget'){for(let i=0;i<9;i++)box(60+(i%2)*8,40+i*30,200,28,i%3===1?'#fffbe8':'#f4f4f8');
+    g.strokeStyle=a;g.lineWidth=14;g.beginPath();g.moveTo(40,60);g.lineTo(280,300);g.moveTo(280,60);g.lineTo(40,300);g.stroke();g.lineWidth=6;g.strokeStyle='#14102a';
+    eyes(164,150,24);box(110,206,108,34,'#14102a');g.fillStyle=a;g.font='800 22px sans-serif';g.textAlign='center';g.fillText('DENIED',164,231);
+    g.fillStyle=a;g.beginPath();g.arc(250,320,26,0,TAU);g.fill();g.stroke();box(30,310,90,40,d);try{txt(g,'BUDGET $0',75,330,12,'#fff',800)}catch(e){}}
+  else{box(30,80,260,200,a);for(let i=0;i<6;i++){g.fillStyle=i%2?b:'#fff';g.beginPath();g.moveTo(30+i*44,280);g.lineTo(74+i*44,280);g.lineTo(52+i*44,318);g.closePath();g.fill()}
+    for(const x of[70,250]){g.fillStyle=d;g.beginPath();g.arc(x,60,18,0,TAU);g.fill();g.stroke()}eyes(160,160,28);
+    box(70,212,180,40,'#14102a');g.fillStyle=d;g.beginPath();g.moveTo(90,232);g.lineTo(150,218);g.lineTo(150,246);g.closePath();g.fill();g.beginPath();g.moveTo(230,232);g.lineTo(170,218);g.lineTo(170,246);g.closePath();g.fill();
+    for(const x of[60,160,260]){g.fillStyle='#1a1726';g.beginPath();g.arc(x,320,24,0,TAU);g.fill();g.stroke()}}
+  return c}
+const bossOn=()=>!!(BOSS&&BOSS.hp>0);
+function bossGate(){if(bossSkip||S.boss==='off')return false;const team=mpOn()&&MP.mates.size>0;if(!team&&S.boss!=='always')return false;
+  if(BOSS)return BOSS.hp>0;if(!team||MP.host)bossStart();else if(playTime-bossWaitT>30){bossWaitT=playTime;info('Every barrier is fixed. Wait for it. Something big is heading your way.')}return true}
+function bossSpot(){const zb=zoneBoxes(),pick=zb.find(b=>/Civic Square|Food Court/.test(b.name))||zb.find(b=>/Plaza|Atrium/.test(b.name))||zb[0];
+  if(pick){const cx=Math.floor((pick.x0+pick.x1)/2),cy=Math.floor((pick.y0+pick.y1)/2);for(let r=0;r<5;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=cx+dx,y=cy+dy,c=y*N+x;if(x>1&&y>1&&x<N-2&&y<N-2&&!map[c]&&!blockedCells.has(c)&&reach[c]&&Math.hypot(x+0.5-FOUNT.x,y+0.5-FOUNT.y)>2.5)return{x:x+0.5,y:y+0.5}}}
+  return{x:SPAWN.x+3,y:SPAWN.y}}
+function bossMsg(){return{t:'boss',k:BOSS.k,x:BOSS.x,y:BOSS.y,v:BOSS.v,hp:BOSS.hp,max:BOSS.max}}
+function bossStart(){const keys=Object.keys(BOSSES),k=keys[(seed+(isIndoor()?1:0))%keys.length],p=bossSpot(),n=mpOn()?MP.mates.size+1:1,max=30+30*n;
+  bossSpawn({k,x:p.x,y:p.y,v:S.venue,hp:max,max});if(mpOn())mpSend(bossMsg())}
+function bossSpawn(m){const k=BOSSES[m.k]?m.k:'festival',B=BOSSES[k];if(!mpFin(m.x,0,N)||!mpFin(m.y,0,N)||!mpFin(m.max,1,2000)||!mpFin(m.hp,0,2000))return;bossClear(true);
+  if(!IMG['boss_'+k])IMG['boss_'+k]=bossArt(k);
+  BOSS={kind:'boss',k,name:B.name,type:{name:B.name,k:'boss',cat:'web',fixed:'cleared'},x:m.x,y:m.y,v:m.v==='indoor'?'indoor':'city',hp:Math.round(m.hp),max:Math.round(m.max),h:3.3,z:0,r:0.9,img:IMG['boss_'+k],zone:[0.2,3.1],flash:0,fixed:false};
+  bossSaid=1;bossMinT=6;bossDroneT=0;bossHitsFrom={};if(BOSS.v===S.venue){sprites.push(BOSS);blockedCells.add((BOSS.y|0)*N+(BOSS.x|0))}
+  ap=null;setAP();waypoint=null;trail=null;if(AC){SFX.alert();const t=AC.currentTime;tone({f:55,f2:41,type:'sawtooth',t:1.2,v:0.3,lp:500,at:t,rev:0.6});tone({f:110,f2:82,type:'square',t:1.0,v:0.12,lp:900,at:t+0.1,rev:0.6})}
+  const here=BOSS.v===S.venue,where=here?`It's ${Math.round(Math.hypot(BOSS.x-P.x,BOSS.y-P.y))} steps away at ${clockOf(angDiff(Math.atan2(BOSS.y-P.y,BOSS.x-P.x),P.a))} o'clock, at ${placeName(BOSS.x,BOSS.y)}.`:`It's ${BOSS.v==='indoor'?'in the indoor complex':'out in the city'}, through the glowing door.`;
+  quip(pick(['Oh no. Oh no no no.','Everybody, eyes up. Boss fight!','That is the biggest barrier I have ever seen.']),`Boss event! ${B.name}. ${B.desc} ${mpOn()?'Everyone blast it together.':'Blast it to finish the job.'} ${where} Press G to walk there, or T to face it.`);
+  bossBar();hud()}
+function bossClear(quiet){if(BOSS){sprites=sprites.filter(s=>s!==BOSS);blockedCells.delete((BOSS.y|0)*N+(BOSS.x|0));if(ap&&ap.t===BOSS){ap=null;setAP()}if(turnTo===BOSS)turnTo=null;if(lockOn===BOSS)lockOn=null}BOSS=null;if(!quiet)bossSkip=false;bossBar()}
+function bossBar(){const b=$('bossbar');if(!b)return;if(!bossOn()){b.hidden=true;return}b.hidden=false;const pc=Math.round(BOSS.hp/BOSS.max*100);$('bossname').textContent=`${BOSS.name}: ${BOSS.hp} of ${BOSS.max}`;$('bossfill').style.width=pc+'%';const r5=Math.round(pc/5)*5;if(b.getAttribute('aria-valuenow')!=r5){b.setAttribute('aria-valuenow',r5);b.setAttribute('aria-valuetext',`${BOSS.name}, ${pc} percent left`)}}
+function bossHit(s,pan){s.flash=0.18;SFX.hit(2);burst(s,10,BOSSES[s.k].col);if(!mpOn()||MP.host)bossDamage(1,MP.myId);else mpSendTo(MP.conn,{t:'bh'});
+  if(!s.said){s.said=true;quip(pick(["It's huge, but we've got this.","Chip, chip, chip away!","Teamwork makes the ramp work."]))}}
+function bossDamage(n,from){if(!bossOn())return;if(from!==MP.myId){const now=performance.now(),h=bossHitsFrom[from]||(bossHitsFrom[from]=[]);while(h.length&&now-h[0]>1000)h.shift();if(h.length>=5)return;h.push(now)}
+  BOSS.hp=Math.max(0,BOSS.hp-n);bossBar();bossNote();if(BOSS.hp<=0){if(mpOn())mpSend({t:'bd'});bossDown()}}
+function bossNote(){const f=BOSS.hp/BOSS.max;for(const[th,t]of[[0.75,'down to three quarters'],[0.5,'down to half'],[0.25,'down to a quarter']])if(f<=th&&bossSaid>th){bossSaid=th;info(`${BOSS.name} is ${t}. Keep going!`);if(AC)SFX.streak();break}}
+function bossDown(){if(!BOSS)return;const B=BOSSES[BOSS.k];BOSS.hp=0;BOSS.fixed=true;burst(BOSS,60,['#34e0a1','#ffd400','#ff2e88','#1f6feb','#fff']);if(AC){SFX.fix();setTimeout(()=>SFX.streak(),300)}
+  quip(pick(['TEAM WIN!','We did it. Together. Obviously.','Barrier-free and fabulous.']),`${B.name} is cleared. ${B.done}`);bossSkip=true;const s=BOSS;setTimeout(()=>{if(BOSS===s){bossClear(true);bossSkip=true;if(state==='play'&&!left())win()}},2600);bossBar()}
+function bossTick(dt){if(!BOSS)return;const here=BOSS.v===S.venue,inS=sprites.includes(BOSS);if(here&&!inS&&BOSS.hp>0)sprites.push(BOSS);else if(!here&&inS)sprites=sprites.filter(s=>s!==BOSS);
+  if(BOSS.flash>0)BOSS.flash=Math.max(0,BOSS.flash-dt);if(!bossOn())return;
+  if(MP.host&&mpOn()){bossSendT-=dt;if(bossSendT<=0){bossSendT=0.25;mpSend({t:'bs',hp:BOSS.hp})}}
+  if(!here)return;const d=Math.hypot(BOSS.x-P.x,BOSS.y-P.y),rel=angDiff(Math.atan2(BOSS.y-P.y,BOSS.x-P.x),P.a),pan=clamp(rel/(PI/2),-1,1);
+  bossDroneT-=dt;if(bossDroneT<=0&&AC){bossDroneT=clamp(0.6+d*0.04,0.6,1.6);tone({f:48+28*(BOSS.hp/BOSS.max),f2:40,type:'sawtooth',t:0.45,v:clamp(0.24-d*0.006,0.05,0.24)*(Math.abs(rel)>PI/2?0.6:1),lp:380,pan})}
+  bossMinT-=dt;if(bossMinT<=0){bossMinT=S.mode==='chill'?14:10;if(d<16){const B=BOSSES[BOSS.k];let made=0;for(let i=0;i<40&&made<2;i++){const a=Math.random()*TAU,r=2.5+Math.random()*2.5,x=Math.floor(BOSS.x+Math.cos(a)*r)+0.5,y=Math.floor(BOSS.y+Math.sin(a)*r)+0.5,c=(y|0)*N+(x|0);if(x<1||y<1||x>=N-1||y>=N-1||map[c]||!reach[c]||blockedCells.has(c))continue;
+      const z0=0.4+Math.random()*1.2,p={kind:'popup',type:{name:B.minion},img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:1.5};popups.push(p);sprites.push(p);made++}
+      if(made)info(`The ${B.short} sends ${made===1?'a':made} ${B.minion.toLowerCase()}${made===1?'':'s'} after you. Press B to aim at the nearest.`)}}}
+function bossRecv(m){if(m.t==='boss'){bossSpawn(m);return}if(!BOSS)return;if(m.t==='bs'){if(mpFin(m.hp,0,2000)&&m.hp<BOSS.hp){BOSS.hp=Math.round(m.hp);bossBar();bossNote()}return}if(m.t==='bd'){bossDown()}}
 
 /* ---------- shareable challenge links ---------- */
 function readChallenge(){try{const q=new URLSearchParams(location.search);if(!q.has('seed'))return null;const sd=parseInt(q.get('seed'),10);if(!(sd>=0&&sd<1e9))return null;const set={};
@@ -1996,7 +2236,7 @@ const KEYSETS={
   switch:{held:{Space:'fire'},act:{Enter:'smart',NumpadEnter:'smart',Escape:'pause'},
     say:'Two switches: Enter walks you to the next barrier, or aims at a pop-up when one is out. Space blasts. Autopilot starts again by itself after each fix. The standard keys still work too.'}};
 let KM={},ACT={};
-function buildKM(){const k=KEYSETS[S.keys]||KEYSETS.standard;if(S.keys==='switch'){KM={...KEYSETS.standard.held,...k.held};ACT={...KEYSETS.standard.act,...k.act}}else{KM={...k.held};ACT={...k.act}}const h=$('keysHint');if(h)h.textContent=k.say}
+function buildKM(){if(S.keys==='custom'&&S.keymap&&S.keymap.held&&S.keymap.act){KM={...S.keymap.held};ACT={...S.keymap.act,Escape:'pause'};const h=$('keysHint');if(h)h.textContent='Custom keys. Choose Customize keys to see or change them.';return}if(S.keys==='custom')S.keys='standard';const k=KEYSETS[S.keys]||KEYSETS.standard;if(S.keys==='switch'){KM={...KEYSETS.standard.held,...k.held};ACT={...KEYSETS.standard.act,...k.act}}else{KM={...k.held};ACT={...k.act}}const h=$('keysHint');if(h)h.textContent=k.say}
 function doAct(a){
   if(a==='scan')scan();else if(a==='face'){const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}else if(a==='lock')aimPop();else if(a==='auto')toggleAP();else if(a==='sprint')toggleSprint();
   else if(a==='aim')cycleAim();else if(a==='mono')toggleMono();else if(a==='level'){P.pitch=0;manualT=playTime;info('Looking straight ahead.')}else if(a==='status')status();
@@ -2024,7 +2264,7 @@ function drawBigMap(){const cvm=$('bigMap'),cs=12*mapZoom,d=Math.min(2,window.de
   if(DOOR){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.fillRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);g.strokeRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);lab('Door',DOOR.x*cs,DOOR.y*cs+cs*1.1,Math.round(9*mapZoom+2),0,'#3ff0ff')}
   const left0=mapTargets();targets.forEach(t=>{if(!t.fixed)return;g.fillStyle=PAL.good;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*0.3,0,TAU);g.fill()});
   left0.forEach((t,i)=>{const r=cs*0.5;g.fillStyle=t===waypoint?'#ffd400':PAL.bad;g.strokeStyle='#000';g.lineWidth=2;g.fillRect(t.x*cs-r,t.y*cs-r,r*2,r*2);g.strokeRect(t.x*cs-r,t.y*cs-r,r*2,r*2);lab(String(i+1),t.x*cs,t.y*cs,Math.round(8*mapZoom+3),0,'#fff');if(t===waypoint){g.strokeStyle='#ffd400';g.lineWidth=3;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*1.1,0,TAU);g.stroke()}});
-  {const B=mpBuddyHere();if(B){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(B.x*cs,B.y*cs,cs*0.75,0,TAU);g.fill();g.stroke();lab(B.name,B.x*cs,B.y*cs-cs*1.3,Math.round(9*mapZoom+3),0,'#3ff0ff')}}
+  {for(const B of mpHere()){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(B.x*cs,B.y*cs,cs*0.75,0,TAU);g.fill();g.stroke();lab(B.name,B.x*cs,B.y*cs-cs*1.3,Math.round(9*mapZoom+3),0,'#3ff0ff')}}
   const r=cs*0.9;g.fillStyle=PAL===PALS.mono?'#fff':PAL.lock;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(P.x*cs+Math.cos(P.a)*r,P.y*cs+Math.sin(P.a)*r);g.lineTo(P.x*cs+Math.cos(P.a+2.5)*r*0.7,P.y*cs+Math.sin(P.a+2.5)*r*0.7);g.lineTo(P.x*cs+Math.cos(P.a-2.5)*r*0.7,P.y*cs+Math.sin(P.a-2.5)*r*0.7);g.closePath();g.fill();g.stroke();
   cvm.setAttribute('aria-label',`Map of the ${isIndoor()?'indoor complex':'city'}. You are on ${placeName(P.x,P.y)}, facing ${heading()}. ${left0.length} ${left0.length===1?'barrier':'barriers'} left here, numbered on the map and listed below.`)}
 function mapTargets(){return targets.filter(t=>!t.fixed).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))}
@@ -2032,7 +2272,7 @@ function fillMapList(){const ul=$('mapList');ul.innerHTML='';const ts=mapTargets
   const add=(label,fn,cur)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label;if(cur)b.setAttribute('aria-current','true');b.onclick=fn;li.append(b);ul.append(li)};
   ts.forEach((t,i)=>{const d=Math.round(Math.hypot(t.x-P.x,t.y-P.y)),rel=angDiff(Math.atan2(t.y-P.y,t.x-P.x),P.a);add(`${i+1}. ${t.type.name}: ${d} steps at ${clockOf(rel)} o'clock, ${placeName(t.x,t.y)}${t===waypoint?' (your waypoint)':''}`,()=>setWaypoint(t),t===waypoint)});
   if(DOOR){const d=Math.round(Math.hypot(DOOR.x-P.x,DOOR.y-P.y)),ol=otherLeft();add(`Door: the ${DOOR.type.name}, ${d} steps${ol?`, with ${ol} more ${ol===1?'barrier':'barriers'} beyond it`:''}`,()=>setWaypoint(DOOR),waypoint===DOOR)}
-  {const B=MP.buddy;if(B&&MP.conn){const here=B.v===S.venue;add(here?`Your partner ${B.name}: ${Math.round(Math.hypot(B.x-P.x,B.y-P.y))} steps at ${clockOf(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a))} o'clock, ${placeName(B.x,B.y)}. Pick to follow them.`:`Your partner ${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}.`,()=>{$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();setTimeout(()=>mpFollow(true),120)},MP.follow)}}
+  if(mpOn())for(const B of MP.mates.values()){if(!B.live)continue;const here=B.v===S.venue;add(here?`Teammate ${B.name}: ${Math.round(Math.hypot(B.x-P.x,B.y-P.y))} steps at ${clockOf(angDiff(Math.atan2(B.y-P.y,B.x-P.x),P.a))} o'clock, ${placeName(B.x,B.y)}. Pick to follow them.`:`Teammate ${B.name} is ${B.v==='indoor'?'in the indoor complex':'out in the city'}. Pick to follow them.`,()=>{$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();setTimeout(()=>mpFollowId(B.id),120)},MP.follow&&MP.followId===B.id)}
   if(!ul.children.length){const li=document.createElement('li');li.textContent='No barriers left here.';ul.append(li)}
   $('mapListH').textContent=`Barriers left here: ${ts.length}`}
 function setWaypoint(t){waypoint=t;trail=null;refreshTrail();$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();
@@ -2094,7 +2334,7 @@ async function boot(d){
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
   hud();requestAnimationFrame(frame);regSW();mpInvite();
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get IA(){return IA},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,get map(){return map},get hmap(){return hmap},get N(){return N},MP,mpRecv,mpFollow,mpWhere,mpCall,mpWorld,mpApplyWorld,mpHost,mpJoin,mpBuddyHere,mpTick,mpLeave,get DIST(){return DIST},get seed(){return seed},swapWorld,get DOOR(){return DOOR},startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get IA(){return IA},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,get map(){return map},get hmap(){return hmap},get N(){return N},get BOSS(){return BOSS},bossStart,bossGate,get cars(){return cars},trafficTick,spawnCars,walkOn,carGreen,get trafT(){return trafT},set trafT(v){trafT=v},crossTick,MP,mpRecv,mpFollow,mpFollowId,mpHere,mpOn,mpWhere,mpCall,mpWorld,mpApplyWorld,mpHost,mpJoin,mpBuddyHere,mpTick,mpLeave,get DIST(){return DIST},get seed(){return seed},swapWorld,get DOOR(){return DOOR},startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,pickQuiz,QUIZ,QPRO,TYPES,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
 }
 window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
