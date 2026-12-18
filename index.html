@@ -7,6 +7,9 @@
 <meta name="description" content="A11y-blaster is a lighthearted first-person accessibility blaster game set in an open city. Blast stairs-only entrances, low-contrast billboards, and pop-up ads into accessible designs with spatial sonar, autopilot, screen reader mode, and touch or controller support.">
 <meta name="claude:search" content="A11y-blaster is a lighthearted first-person blaster game set in an open city and indoor public complex. The player roams streets, malls and offices blasting inaccessible barriers and badly built web pages into accessible versions while the hero cracks jokes. Includes spatial sonar, autopilot, wayfinding arrows, tactical map, field guide, touch controls, gamepad support and screen reader announcements.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314102a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffd400' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2334e0a1'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14102a">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
@@ -63,7 +66,7 @@ kbd{font:inherit;font-weight:700}
 #hud{position:absolute;inset:0;pointer-events:none;display:none}
 .playing #hud{display:block}
 .box{background:rgba(20,16,42,.85);border-radius:12px;padding:8px 14px}
-#tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));max-width:calc(100% - 140px)}
+#tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));max-width:calc(100% - 210px)}
 #fixed{font-family:Bungee,sans-serif;font-size:22px;color:var(--acc);line-height:1.2}
 #pat{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:4px}
 #patbar{width:130px;height:12px;border:2px solid #fff;border-radius:8px;overflow:hidden;background:#000}
@@ -74,7 +77,7 @@ kbd{font:inherit;font-weight:700}
 #streakflag{color:var(--mint)}
 #where{font-size:14px;color:#e6e1ff;margin-top:2px}
 #apflag{display:none;font-size:14px;font-weight:700;color:var(--ink);background:var(--mint);border-radius:6px;padding:0 8px;margin-top:4px;width:max-content}
-#pauseBtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));pointer-events:auto}
+#tr{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
 #msgs{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,660px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .touch #msgs{bottom:clamp(146px,23vh,192px)}
 #cap{width:max-content;max-width:100%;background:rgba(20,16,42,.94);border:3px solid var(--acc);border-radius:14px;padding:10px 18px;font-size:19px;opacity:0;transition:opacity .25s}
@@ -107,6 +110,22 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 .guide{display:grid;gap:8px;margin:10px 0}
 .guide div{background:var(--ink2);border:1px solid var(--bdr);border-radius:10px;padding:8px 12px;font-size:15px}
 .guide b{color:var(--acc)}
+.guide h3{margin:10px 0 0;font-size:17px}
+.guide .gcard{display:flex;gap:12px;align-items:flex-start}
+.guide .gcard.locked{opacity:.85;font-style:italic}
+.guide .gimgs{display:flex;gap:4px;flex-shrink:0}
+.guide .gimgs img{width:72px;height:90px;border-radius:6px;background:#0c0920;border:1px solid var(--bdr)}
+.guide .cite{display:inline-block;margin-top:4px;color:#9fe8ff;font-size:14px}
+.guide .gtop progress{width:100%;height:14px;accent-color:#34e0a1}
+#mapDlg,#guideDlg{width:min(96vw,920px)}
+#mapWrap{overflow:auto;max-height:56vh;border:2px solid var(--bdr);border-radius:10px;background:#06040f}
+#bigMap{display:block}
+.mlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.mlist button{width:100%;text-align:left;font-size:16px}
+.mlist button[aria-current=true]{border-color:#ffd400}
+#perkflag{color:#9fe8ff;font-weight:700}
+.big #perkflag{font-size:18px}
+.hc .guide .cite,.hc #perkflag{color:#fff}
 .hc #cap{border-width:4px;background:#000}
 .hc .box,.hc #title .panel,.hc dialog,.hc .guide div{background:#000;border:2px solid #fff}
 .hc #fixed,.hc h1,.hc h2,.hc dl.keys dt,.hc .stats b,.hc #winBest,.hc .val,.hc .guide b{color:#ffff00}
@@ -131,7 +150,7 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 </head>
 <body>
 <div id="stage">
-  <canvas id="cv" tabindex="0" role="application" aria-roledescription="game" aria-label="A11y-blaster city view. Arrow keys or W A S D move, Space blasts, C scans for the nearest barrier and the route to it, G turns on autopilot, Y changes the aim mode, O turns the inner monologue on or off, H opens help."></canvas>
+  <canvas id="cv" tabindex="0" role="application" aria-roledescription="game" aria-label="A11y-blaster city view. Arrow keys or W A S D move, Space blasts, C scans for the nearest barrier and the route to it, G turns on autopilot, Y changes the aim mode, O turns the inner monologue on or off, L opens the labeled map, H opens help."></canvas>
 
   <div id="hud">
     <div id="tl" class="box">
@@ -143,8 +162,9 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
       <div id="sprintflag">Sprint on</div>
       <div id="streakflag"></div>
       <div id="waveflag"></div>
+      <div id="perkflag"></div>
     </div>
-    <button id="pauseBtn" type="button">Pause</button>
+    <div id="tr"><button id="mapBtn" type="button" aria-label="Open the labeled map">Map</button><button id="pauseBtn" type="button">Pause</button></div>
     <div id="msgs"><div id="think" aria-hidden="true"></div><div id="cap" aria-hidden="true"></div></div>
   </div>
 
@@ -172,8 +192,12 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
         <button id="indoorBtn" type="button">Play indoor complex</button>
         <button id="dailyBtn" type="button">Race today's city</button>
         <button id="srBtn" type="button" aria-pressed="false">Screen reader mode</button>
+        <button id="districtBtn" type="button">Play city + indoor district</button>
+        <button id="guideBtn" type="button">Field guide</button>
+        <button id="installBtn" type="button" hidden>Install for offline play</button>
       </div>
       <p class="hint" id="venueHint">Roam the outdoor sunset city or step inside the public complex — a skylit shopping mall, office tower, food court, transit concourse and library full of everyday barriers to fix.</p>
+      <p class="hint" id="chalLine" hidden></p>
       <p class="hint" id="bestLine"></p>
       <p class="hint" id="srLine">Using a screen reader? Turn on Screen reader mode. You only turn left and right, and Ally thinks out loud with directions to the next barrier.</p>
       <details>
@@ -193,13 +217,17 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <dt>G</dt><dd>Autopilot: walk to the nearest barrier and face it</dd>
           <dt>I</dt><dd>Status: score, time, patience and where you are</dd>
           <dt>Hard mode</dt><dd>The last blast on each barrier asks a quick question. A wrong answer sends overlay widgets after you, and you have to blast them all to try again.</dd>
-          <dt>M</dt><dd>Show or hide the map</dd>
+          <dt>M</dt><dd>Show or hide the minimap</dd>
+          <dt>L</dt><dd>Open the labeled map: street and zone names, plus a list of barriers left. Pick one to set it as your waypoint, and glowing floor arrows lead the way.</dd>
+          <dt>Streak perks</dt><dd>Fix 5 in a row for a Pop-Up Blocker, 10 for the Overclocked Remediator (2 blasts per fix), 15 or a right Hard mode answer for an Audit pulse that shows nearby barriers through walls.</dd>
+          <dt>District</dt><dd>In the city + indoor district, walk into the glowing door to move between the street and the indoor complex. Fix both to win.</dd>
           <dt>N</dt><dd>Music on or off</dd>
           <dt>P, Esc or H</dt><dd>Pause, settings and help</dd>
           <dt>Mouse</dt><dd>Click the city to aim with the mouse (left, right, up and down) and click to blast. Esc lets go.</dd>
           <dt>Touch</dt><dd>Use the on-screen buttons, or drag across the city to turn and look up or down.</dd>
           <dt>Controller</dt><dd>Left stick or D-pad moves, right stick aims, right trigger or south button blasts, west scans, north locks onto pop-ups or barriers, left bumper toggles autopilot, Start pauses.</dd>
         </dl>
+        <p class="hint">Other key layouts (left hand only, right hand only, two switches) are in Settings under Keys. To play offline at a workshop, open the game from its web address and use Install for offline play, or add it to your home screen.</p>
         <p class="hint">The sonar beacon pings toward the nearest barrier: it pans left or right, gets faster as you get closer, sounds low when the barrier is behind you, rises when you need to look up, falls when you need to look down, and double-pings when your blast will hit. T and autopilot aim up and down for you too.</p>
       </details>
       <details id="setWrap" open>
@@ -218,6 +246,13 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
           <label><input type="checkbox" id="sTimer"> Speed-run timer</label>
           <label><input type="checkbox" id="sCompass"> Compass tones and warnings: a tone for each direction as you turn, and a heads-up before you walk into something</label>
           <label><input type="checkbox" id="sSnap"> Turn in 45-degree steps: each tap of left or right turns to the next compass direction</label>
+          <label><input type="checkbox" id="sArrows"> Glowing floor arrows along the route from Scan, autopilot and waypoints</label>
+          <label><input type="checkbox" id="sDuck"> Lower the music while speech and announcements play</label>
+          <label class="full"><input type="checkbox" id="sDistrict"> Connected district: glowing doors join the outdoor city and the indoor complex in one run</label>
+          <label class="full">Turn speed <input type="range" id="sTurnSens" min="0.4" max="2" step="0.1"> <span id="sTurnSensVal" class="val" aria-hidden="true">1.0x</span></label>
+          <label class="full">Mouse and touch look speed <input type="range" id="sMouseSens" min="0.3" max="2.5" step="0.1"> <span id="sMouseSensVal" class="val" aria-hidden="true">1.0x</span></label>
+          <label class="full">Keys <select id="sKeys"><option value="standard">Standard: arrows or W A S D</option><option value="left">Left hand only: W A S D, Space and number keys</option><option value="right">Right hand only: arrows, Enter, J K L</option><option value="switch">Two switches: Enter walks to the next barrier, Space blasts</option></select></label>
+          <p class="hint full" id="keysHint"></p>
           <label class="full">Barriers and questions <select id="sCats"><option value="both">Both built environment and web</option><option value="phys">Built environment only</option><option value="web">Web only</option></select></label>
           <label class="full">Mode <select id="sMode"><option value="chill">Chill: pop-ups can't hurt you</option><option value="classic">Classic: pop-ups drain patience</option><option value="hard">Hard: pop-ups bite and each barrier ends with a quiz</option></select></label>
           <label class="full">Aim <select id="sAimMode"><option value="free">Free: you aim up and down</option><option value="auto">Auto: up and down aims itself</option><option value="flat">Left and right only (best with a screen reader)</option></select></label>
@@ -236,9 +271,9 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
 
 <dialog id="pauseDlg" aria-labelledby="pauseH">
   <h2 id="pauseH">Paused</h2>
-  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="quitBtn" type="button">Quit to title</button></div>
+  <div class="row"><button id="resumeBtn" class="primary" type="button">Resume</button><button id="mapBtn2" type="button">Labeled map</button><button id="linkBtn" type="button">Copy challenge link</button><button id="quitBtn" type="button">Quit to title</button></div>
   <p id="pauseStat" class="stats"></p>
-  <details id="pauseGuideWrap"><summary>Field guide: barriers fixed so far</summary><div id="pauseGuide" class="guide"></div></details>
+  <details id="pauseGuideWrap"><summary>Field guide: every barrier you have discovered</summary><div id="pauseGuide" class="guide"></div></details>
   <details><summary>Controls</summary><div id="ctlSlot"></div></details>
   <details open><summary>Settings</summary><div id="setSlot"></div></details>
 </dialog>
@@ -250,6 +285,22 @@ dialog::backdrop{background:rgba(10,6,24,.72)}
   <p>Every barrier is fixed. Everybody's in. Heck yes.</p>
   <div class="row"><button id="roamBtn" class="primary" type="button">Keep roaming</button><button id="againBtn" type="button">Play a new city</button><button id="swapVenueBtn" type="button">Play indoor complex</button><button id="dailyBtn2" type="button">Race today's city</button><button id="copyBtn" type="button">Copy summary</button></div>
   <details id="winGuideWrap"><summary>Field guide: what you fixed and why it matters</summary><div id="winGuide" class="guide"></div></details>
+</dialog>
+
+<dialog id="mapDlg" aria-labelledby="mapH">
+  <h2 id="mapH">City map</h2>
+  <p class="hint">Pick a barrier to make it your waypoint. Scan, autopilot, the inner monologue and the floor arrows then lead you there. Plus and minus zoom.</p>
+  <div class="row"><button id="mapClose" class="primary" type="button">Back to the game</button><button id="mapZoomIn" type="button">Zoom in</button><button id="mapZoomOut" type="button">Zoom out</button><button id="mapClear" type="button">Clear waypoint</button></div>
+  <div id="mapWrap"><canvas id="bigMap" role="img" aria-label="Map"></canvas></div>
+  <h3 id="mapListH">Barriers left here</h3>
+  <ul id="mapList" class="mlist" aria-labelledby="mapListH"></ul>
+</dialog>
+
+<dialog id="guideDlg" aria-labelledby="guideH">
+  <h2 id="guideH">Barrier field guide</h2>
+  <p class="hint">Every barrier you fix is saved here with its before and after, why it matters and the WCAG 2.2 or ADA Standards section behind it.</p>
+  <div id="guideAll" class="guide"></div>
+  <div class="row"><button id="guideClose" class="primary" type="button">Close</button></div>
 </dialog>
 
 <dialog id="quizDlg" aria-labelledby="quizH" aria-describedby="quizQ">
@@ -274,17 +325,17 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MORE=matchMedia('(prefers-contrast: more)').matches;
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',compass:false,snap:false};
+const S={venue:'city',voice:true,sonar:true,aim:true,map:true,reduced:RM,contrast:MORE,touch:COARSE,mode:'chill',speed:'normal',timer:true,colors:'standard',big:false,aimMode:'free',mono:false,sr:false,music:0.6,sfx:0.8,cats:'both',compass:false,snap:false,arrows:true,duck:true,district:false,turnSens:1,mouseSens:1,keys:'standard'};
 const isIndoor=()=>S.venue==='indoor';
 try{Object.assign(S,JSON.parse(localStorage.getItem('a11yblaster-settings')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('a11yblaster-settings',JSON.stringify(S))}catch(e){}};
-const SET=[['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sCompass','compass'],['sSnap','snap']];
-function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}}
+const SET=[['sVenue','venue'],['sVoice','voice'],['sSonar','sonar'],['sAim','aim'],['sMap','map'],['sReduced','reduced'],['sContrast','contrast'],['sTouch','touch'],['sMode','mode'],['sSpeed','speed'],['sTimer','timer'],['sColors','colors'],['sBig','big'],['sAimMode','aimMode'],['sMono','mono'],['sMusic','music'],['sSfx','sfx'],['sCats','cats'],['sCompass','compass'],['sSnap','snap'],['sArrows','arrows'],['sDuck','duck'],['sDistrict','district'],['sTurnSens','turnSens'],['sMouseSens','mouseSens'],['sKeys','keys']];
+function syncSliders(){for(const[id,k]of[['sMusic','music'],['sSfx','sfx']]){const el=$(id),v=Math.round((+S[k]||0)*100)+'%';if(el)el.setAttribute('aria-valuetext',v);const o=$(id+'Val');if(o)o.textContent=v}for(const[id,k]of[['sTurnSens','turnSens'],['sMouseSens','mouseSens']]){const el=$(id),v=(+S[k]||1).toFixed(1)+'x';if(el)el.setAttribute('aria-valuetext',v.replace('x',' times'));const o=$(id+'Val');if(o)o.textContent=v}}
 function syncVenueBtns(){
   const ind=isIndoor(),ib=$('indoorBtn'),db=$('dailyBtn'),sb=$('startBtn'),ab=$('againBtn'),db2=$('dailyBtn2'),sw=$('swapVenueBtn');
   if(ib)ib.textContent=ind?'Play outdoor city':'Play indoor complex';
   if(db)db.textContent=ind?"Race today's complex":"Race today's city";
-  if(sb&&!(left()<targets.length&&left()>0&&shots+closed>0))sb.textContent=ind?'Start indoor complex':'Start blasting';
+  if(sb&&!(left()<totalAll()&&left()>0&&shots+closed>0))sb.textContent=ind?'Start indoor complex':'Start blasting';
   if(ab)ab.textContent=ind?'New indoor complex':'Play a new city';
   if(db2)db2.textContent=ind?"Race today's complex":"Race today's city";
   if(sw)sw.textContent=ind?'Play outdoor city':'Play indoor complex';
@@ -294,7 +345,7 @@ function applyS(){const np=PALS[S.colors]||PALS.standard;if(np!==PAL){PAL=np;if(
   cv.style.filter=S.colors==='mono'?'grayscale(1) contrast(1.15)':S.colors==='dim'?'brightness(0.8) saturate(0.8)':'';
   for(const c of['mono','dim','redgreen','blueyellow'])document.body.classList.toggle('c-'+c,S.colors===c);document.body.classList.toggle('big',!!S.big);$('timer').hidden=!S.timer;document.body.classList.toggle('touch',!!S.touch);document.body.classList.toggle('hc',!!S.contrast);const sb=$('srBtn');if(sb){sb.setAttribute('aria-pressed',S.sr?'true':'false');sb.textContent=S.sr?'Screen reader mode: on':'Screen reader mode'}if(!S.mono){const th=$('think');if(th)th.classList.remove('on')}syncSliders();syncVenueBtns();setVols()}
 $('srBtn').onclick=()=>setSR(!S.sr);
-$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();saveS();applyS();if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('settings').addEventListener('input',e=>{const m=SET.find(s=>s[0]===e.target.id);if(!m)return;const el=e.target;S[m[1]]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(m[1]==='mono')monoReset();if(m[1]==='venue')S.district=false;saveS();applyS();if(m[1]==='keys'){buildKM();info(KEYSETS[S.keys].say)}if(m[1]==='duck')duckUpd();if(m[1]==='district'){syncForm();if(IMG.popup)reArt();newCity();info(S.district?'Connected district on: find the glowing door to move between the city and the indoor complex.':'Connected district off.')}if(m[1]==='venue'){if(IMG.popup)reArt();newCity();$('bestLine').textContent=bestLine();info(isIndoor()?'Switched to Indoor Public Complex: Grand Atrium Mall, offices, food court, transit concourse and library.':'Switched to Outdoor City: sunset streets, Inclusion Plaza and Universal Design Park.')}if(m[1]==='cats'){newCity();info(S.cats==='web'?'New layout with web and digital barriers only.':S.cats==='phys'?'New layout with built environment barriers only.':'New layout with both built environment and digital barriers.')}if(m[1]==='voice'&&!S.voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
 /* ---------- world ---------- */
 const N=47;
@@ -867,6 +918,7 @@ function buildWorld(sd,fixedIds){
     targets.push(o);sprites.push(o)}
   if(fixedIds)for(const o of targets)if(fixedIds.includes(o.id)){o.fixed=true;o.hp=0;o.img=o.imgs[1]}
   blockedCells=new Set(sprites.filter(s=>s.kind!=='popup').map(s=>((s.y|0)*N+(s.x|0))));
+  if(!ind)buildGround();placeDoor();
 }
 let reach=new Uint8Array(N*N);
 let blockedCells=new Set();
@@ -878,7 +930,8 @@ let mousePitch=0;
 let quiz=null,wave=null,sprintLock=false,apUsed=false,daily=false,quizRight=0,quizWrong=0,shieldT=0,streak=0,bestStreak=0,dmgDir=0,lastSummary='';
 let state='title',playTime=0,shots=0,hits=0,closed=0,cool=0,dmgT=0,lastDmg=-9,walk=0,recoil=0,mouseTurn=0,popT=6,sonarT=0,bumpT=0,hudT=0,lowSaid=false,ap=null,turnTo=null,lockOn=null,snapT=null,snapTo=null,snapReq=0,cmpU=null,cmpMoved=0,cmpQuiet=0,aheadKey='',aheadT=-9,musicOn=true,tNow=0;
 const K={};
-const left=()=>targets.filter(t=>!t.fixed).length;
+const leftHere=()=>targets.filter(t=>!t.fixed).length,left=()=>leftHere()+otherLeft();
+let DIST=null,DOOR=null,doorArm=true,trail=null,trailRef=0,waypoint=null,perk={blocker:0,overUntil:-1,pulseUntil:-1};
 
 /* ---------- audio (Studio Stereo Synthwave Engine) ---------- */
 let AC=null,master,musicG,sfxG,revNode,musicRevG,sfxRevG,noiseBuf,duckFactor=1;
@@ -986,10 +1039,10 @@ function musicStop(){clearInterval(mTimer);mTimer=null}
 let voice=null;
 function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/(male|daniel|alex|fred|david|guy|aaron|arthur)/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,rate=1.08){if(!S.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=rate;u.pitch=0.75;u.volume=clamp(S.sfx+0.2,0,1);if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function speak(t,rate=1.08){if(!S.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onstart=()=>{speaking=true;duckUpd()};u.onend=u.onerror=()=>{speaking=false;duckUpd()};speaking=true;cueUntil=Math.max(cueUntil,performance.now()+800);duckUpd();u.rate=rate;u.pitch=0.75;u.volume=clamp(S.sfx+0.2,0,1);if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 let capTimer=null,sayTimer=null;
 let lastSayT=-9;
-function announce(t){lastSayT=playTime;const el=$('say');el.textContent='';clearTimeout(sayTimer);sayTimer=setTimeout(()=>el.textContent=t,60)}
+function announce(t){lastSayT=playTime;duckCue(t);const el=$('say');el.textContent='';clearTimeout(sayTimer);sayTimer=setTimeout(()=>el.textContent=t,60)}
 function quip(line,extra='',voiceIt=true){const cap=$('cap');cap.innerHTML='';const b=document.createElement('b');b.textContent='Ally: ';cap.append(b,document.createTextNode(line));if(extra){cap.append(document.createElement('br'),document.createTextNode(extra))}
   cap.classList.add('on');clearTimeout(capTimer);capTimer=setTimeout(()=>cap.classList.remove('on'),4200);announce(line+(extra?' '+extra:''));if(voiceIt)speak(line)}
 function info(t){const cap=$('cap');cap.textContent=t;cap.classList.add('on');clearTimeout(capTimer);capTimer=setTimeout(()=>cap.classList.remove('on'),4200);announce(t)}
@@ -1015,8 +1068,8 @@ function inCone(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);if(d>18)retur
 function seen(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy)||1,ox=-dy/d*0.3,oy=dx/d*0.3;return los(P.x,P.y,t.x,t.y)||los(P.x,P.y,t.x+ox,t.y+oy)||los(P.x,P.y,t.x-ox,t.y-oy)}
 function describe(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.round(Math.hypot(dx,dy)),rel=angDiff(Math.atan2(dy,dx),P.a);const ins=seen(t),vn=ins?vNeed(t,Math.max(1,Math.hypot(dx,dy))):0;
   return `${t.type.name}, ${d} steps away at ${clockOf(rel)} o'clock${ins?', in sight':(isIndoor()?', around a wall':', behind a building')}${vn>0?', look up':vn<0?', look down':''}`}
-function scan(){if(wave){const w=nearestWave();if(w){const k=popups.filter(p=>p.wave).length;info(`Nearest overlay widget: ${describe(w)}. ${k} left.`);return}}const r=findRoute(),t=r?r.t:nearest();if(!t){info('No barriers left. The city is all yours.');return}const n=left(),rs=r&&r.path.length&&!(seen(t)&&Math.hypot(t.x-P.x,t.y-P.y)<15)?routeSay(r):null;mono.key='';mono.t=t;mono.last=playTime;info(`Nearest: ${describe(t)}.${rs?' Route: '+rs.t+'.':''} ${n} ${n===1?'barrier':'barriers'} left.`)}
-function status(){const n=left();info(`Fixed ${targets.length-n} of ${targets.length}. Time ${fmtSay(playTime)}. Patience ${Math.round(P.hp)}. Facing ${heading()} on ${placeName(P.x,P.y)}.`)}
+function scan(){if(wave){const w=nearestWave();if(w){const k=popups.filter(p=>p.wave).length;info(`Nearest overlay widget: ${describe(w)}. ${k} left.`);return}}const r=findRoute(undefined,waypoint),t=r?r.t:nearest();if(!t){info('No barriers left. The city is all yours.');return}if(r&&r.path.length&&!ap){trail={path:r.path,t:r.t,until:waypoint===r.t?1e9:playTime+45};trailRef=playTime+0.8}const n=left(),rs=r&&r.path.length&&!(seen(t)&&Math.hypot(t.x-P.x,t.y-P.y)<15)?routeSay(r):null;mono.key='';mono.t=t;mono.last=playTime;info(`Nearest: ${describe(t)}.${rs?' Route: '+rs.t+'.':''} ${n} ${n===1?'barrier':'barriers'} left.`)}
+function status(){const n=left(),TA=totalAll();info(`Fixed ${TA-n} of ${TA}.${DIST&&otherLeft()?` ${otherLeft()} of those left are ${S.venue==='indoor'?'out in the city':'in the indoor complex'}.`:''} Time ${fmtSay(playTime)}. Patience ${Math.round(P.hp)}. Facing ${heading()} on ${placeName(P.x,P.y)}.`)}
 
 /* ---------- inner monologue and aim modes ---------- */
 let mono={hold:0,t:null,route:null,rt:0,cell:-1,key:'',last:-9,lined:null,apT:-9,popT:-9,place:'',placeT:-9};
@@ -1049,10 +1102,10 @@ function monoTick(dt){
     mono.lined=null;const a=aimSay(w,d,rel);if(a.key!==mono.key&&think(a.t.replace('The Overlay widget','An overlay widget')))mono.key=a.key;return}
   if(S.mode!=='chill'&&playTime-mono.popT>6){for(const p of popups){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<3&&!inCone(p)){const rel=angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.a);if(think(`Pop-up closing in at ${clockOf(rel)} o'clock.`)){mono.popT=playTime;mono.key=''}return}}}
   let c0=(P.y|0)*N+(P.x|0);if(mono.cell>=0&&c0!==mono.cell){const ox=mono.cell%N,oy=(mono.cell/N)|0,ex=Math.max(ox-P.x,P.x-(ox+1),0),ey=Math.max(oy-P.y,P.y-(oy+1),0);if(Math.max(ex,ey)<0.2&&!map[mono.cell])c0=mono.cell}
-  if(mono.rt<=0||mono.cell!==c0||!mono.route||mono.route.t.fixed||mono.route.t.shield){mono.rt=0.5;mono.cell=c0;mono.route=findRoute(c0)}
+  if(mono.rt<=0||mono.cell!==c0||!mono.route||mono.route.t.fixed||mono.route.t.shield){mono.rt=0.5;mono.cell=c0;mono.route=findRoute(c0,waypoint)}
   const r=mono.route;if(!r)return;const t=r.t,dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy),rel=angDiff(Math.atan2(dy,dx),P.a);
   if(t!==mono.t){const rs=r.path.length&&!(seen(t)&&d<15)?routeSay(r):null,a=rs?null:aimSay(t,d,rel);if(think(`Next up, the ${t.type.name}, ${stepsW(Math.round(d))} away. ${rs?'Route: '+rs.t+'.':a.t}`,playTime-lastSayT>1&&(!mono.t||playTime-mono.last>1.2))){mono.t=t;mono.lined=null;mono.key=rs?rs.key:a.key;mono.seg=rs?rs.seg:''}return}
-  if(inCone(t)){if(mono.lined!==t){mono.lined=t;think(`Got the ${t.type.name} lined up. Blast it!`,true)}return}
+  if(inCone(t)){if(mono.lined!==t){mono.lined=t;think(t.kind==='door'?`The ${t.type.name} is straight ahead. Walk forward to go through.`:`Got the ${t.type.name} lined up. Blast it!`,true)}return}
   if(mono.lined===t){mono.lined=null;mono.key=''}
   const close=!r.path.length||(seen(t)&&d<15);
   const m=close?aimSay(t,d,rel):routeSay(r);if(!m)return;
@@ -1074,20 +1127,21 @@ function setSR(on){if(on===S.sr)return;if(on){S.srPrev={aimMode:S.aimMode,mono:S
 
 /* ---------- autopilot ---------- */
 const DIR4=[[1,0],[0,1],[-1,0],[0,-1]];
-function findRoute(sc){
-  const goal=new Map();for(const t of targets){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
+function findRoute(sc,only){
+  const goal=new Map();if(only&&only.kind==='door')goal.set((only.y|0)*N+(only.x|0),only);else for(const t of (only&&!only.fixed?[only]:targets)){if(t.fixed||t.shield)continue;const tx=t.x|0,ty=t.y|0,r0=t.type.cat==='web'?2:1,r1=t.type.cat==='web'?3:1;for(let dy=-r1;dy<=r1;dy++)for(let dx=-r1;dx<=r1;dx++){const ch=Math.max(Math.abs(dx),Math.abs(dy));if(ch<r0||ch>r1)continue;const gx=tx+dx,gy=ty+dy;if(gx<1||gy<1||gx>N-2||gy>N-2)continue;const c=gy*N+gx;if(!map[c]&&!blockedCells.has(c)&&!goal.has(c)&&los(tx+dx+0.5,ty+dy+0.5,t.x,t.y))goal.set(c,t)}}
+  if(!goal.size&&DOOR&&!targets.some(t=>!t.fixed&&!t.shield))goal.set((DOOR.y|0)*N+(DOOR.x|0),DOOR);
   // fewest steps first, then fewest turns, so spoken directions stay simple
   const s=sc??(P.y|0)*N+(P.x|0),st=s*5+((Math.round(P.a/(PI/2))%4)+4)%4,dist=new Float32Array(N*N*5).fill(1e9),prev=new Int32Array(N*N*5).fill(-1);dist[st]=0;
   const hk=[0],hv=[st];const push=(k,v)=>{let i=hk.length;hk.push(k);hv.push(v);while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;[hk[p],hk[i]]=[hk[i],hk[p]];[hv[p],hv[i]]=[hv[i],hv[p]];i=p}};
   const pop=()=>{const k=hk[0],v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hk.length&&hk[a]<hk[m])m=a;if(b<hk.length&&hk[b]<hk[m])m=b;if(m===i)break;[hk[m],hk[i]]=[hk[i],hk[m]];[hv[m],hv[i]]=[hv[i],hv[m]];i=m}}return[k,v]};
   let found=-1;
   while(hk.length){const[k,id]=pop();if(k>dist[id])continue;const c=(id/5)|0,dd=id%5;if(goal.has(c)){found=id;break}const x=c%N,y=(c/N)|0;
-    for(let j=0;j<4;j++){const[dx,dy]=DIR4[j],n=(y+dy)*N+x+dx;if(map[n]||blockedCells.has(n))continue;const nk=k+10+(dd<4&&dd!==j?(j===(dd+2)%4?8:4):0),ni=n*5+j;if(nk<dist[ni]){dist[ni]=nk;prev[ni]=id;push(nk,ni)}}}
+    for(let j=0;j<4;j++){const[dx,dy]=DIR4[j],n=(y+dy)*N+x+dx;if(map[n]||(blockedCells.has(n)&&!goal.has(n)))continue;const nk=k+10+(dd<4&&dd!==j?(j===(dd+2)%4?8:4):0),ni=n*5+j;if(nk<dist[ni]){dist[ni]=nk;prev[ni]=id;push(nk,ni)}}}
   if(found<0)return null;
   const path=[];for(let id=found;id!==st&&id>=0;id=prev[id]){const c=(id/5)|0;path.unshift({x:c%N+0.5,y:((c/N)|0)+0.5})}
   return{t:goal.get(found/5|0),path,s};
 }
-function planAP(){const r=findRoute();if(!r){ap=null;setAP();info('Autopilot found no reachable barrier.');return}ap={t:r.t,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}
+function planAP(){const r=findRoute(undefined,waypoint);if(!r){ap=null;setAP();info('Autopilot found no reachable barrier.');return}ap={t:r.t,path:r.path,stuck:0,lx:P.x,ly:P.y};setAP()}
 function setAP(){$('apflag').style.display=ap?'block':'none';$('tAuto').setAttribute('aria-pressed',ap?'true':'false')}
 function toggleAP(){if(ap){ap=null;setAP();info('Autopilot off.');return}if(wave){info('Autopilot waits while overlay widgets attack. Press B to aim at the nearest one.');return}planAP();if(ap)apUsed=true;if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}
 function rotTo(target,rate){const d=angDiff(target,P.a);P.a+=clamp(d,-rate,rate);return angDiff(target,P.a)}
@@ -1095,7 +1149,7 @@ function apStep(dt){
   if(ap.t.fixed){planAP();if(!ap)return 0}
   if(ap.path.length){const w=ap.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<0.22){ap.path.shift();if(!ap.path.length&&free(w.x,w.y)){P.x=w.x;P.y=w.y}return 0}
     const d=rotTo(Math.atan2(w.y-P.y,w.x-P.x),dt*5);ap.stuck+=dt;if(ap.stuck>1.2){if(Math.hypot(P.x-ap.lx,P.y-ap.ly)<0.3)planAP();else{ap.stuck=0;ap.lx=P.x;ap.ly=P.y}}return Math.abs(d)<0.5?1:0}
-  const d=rotTo(Math.atan2(ap.t.y-P.y,ap.t.x-P.x),dt*5),pd=pitchTo(needPitch(ap.t,Math.hypot(ap.t.x-P.x,ap.t.y-P.y)),dt*2.5);if(Math.abs(d)<0.03&&Math.abs(pd)<0.02){const t=ap.t;ap=null;setAP();info(`Arrived. ${t.type.name} right in front of you. Blast it!`)}return 0;
+  const d=rotTo(Math.atan2(ap.t.y-P.y,ap.t.x-P.x),dt*5),pd=pitchTo(needPitch(ap.t,Math.hypot(ap.t.x-P.x,ap.t.y-P.y)),dt*2.5);if(Math.abs(d)<0.03&&Math.abs(pd)<0.02){const t=ap.t;ap=null;setAP();if(t.kind==='door'&&!wave&&!quiz){swapWorld();return 0}info(t.kind==='door'?`The ${t.type.name} is right in front of you. Walk forward to go through.`:`Arrived. ${t.type.name} right in front of you. Blast it!`)}return 0;
 }
 
 /* ---------- combat ---------- */
@@ -1113,15 +1167,20 @@ function hit(s){
   if(s.kind==='popup'){popups=popups.filter(p=>p!==s);sprites=sprites.filter(p=>p!==s);closed++;SFX.pop(pan);burst(s,14,s.wave?['#1f6feb','#ffd400','#fff']:['#ff2e88','#fff']);
     if(s.wave&&wave){const k=popups.filter(p=>p.wave).length;if(!k)endWave();else quip(pick(Q.wave),`${k} overlay ${k===1?'widget':'widgets'} left.`);return}
     if(Math.random()<0.6)quip(pick(Q.pop));return}
-  s.hp--;s.flash=0.22;SFX.hit(3-s.hp);burst(s,8,['#ffd400','#fff']);
+  s.hp-=(s.hp===3&&playTime<perk.overUntil)?2:1;s.flash=0.22;SFX.hit(3-s.hp);burst(s,8,['#ffd400','#fff']);
   if(s.hp>0){if(!s.said){s.said=true;quip(pick(s.type.q))}return}
   if(S.mode==='hard'&&QUIZ[s.type.k]){s.hp=1;askQuiz(s);return}
   fixTarget(s,pick(Q.fix));
 }
 function fixTarget(s,line){
   s.fixed=true;s.shield=false;s.hp=0;s.flash=0;s.img=s.imgs[1];streak++;if(streak>bestStreak)bestStreak=streak;SFX.fix();if(streak>=5&&streak%5===0)setTimeout(()=>SFX.streak(),260);burst(s,30,['#34e0a1','#ffd400','#ff2e88','#1f6feb','#fff']);
-  const n=left();quip(line,`Fixed: ${s.type.name} is now a ${s.type.fixed}. ${n?n+(n===1?' barrier':' barriers')+' left.':''}`);
+  const isNew=guideAdd(s.type.k);if(waypoint===s)waypoint=null;if(trail&&trail.t===s)trail=null;
+  const n=left(),nh=leftHere(),ol=otherLeft();let extra=`Fixed: ${s.type.name} is now a ${s.type.fixed}.`;
+  if(!nh&&ol)extra+=` This side is clear! ${ol} ${ol===1?'barrier':'barriers'} left ${S.venue==='indoor'?'out in the city':'in the indoor complex'}. Head for the glowing door.`;else if(n)extra+=` ${n}${n===1?' barrier':' barriers'} left.`;
+  if(isNew)extra+=' New field guide entry.';
+  quip(line,extra);grantPerks();
   if(!n)setTimeout(win,1400);
+  else if(S.keys==='switch'&&nh)setTimeout(()=>{if(state==='play'&&!ap&&!wave&&!quiz){planAP();if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}},1600);
 }
 let usedQ=new Set();
 function pickQuiz(k,cat){const own=(QUIZ[k]||[]).map((q,i)=>[k,i]).filter(([a,i])=>!usedQ.has(a+':'+i));let pool=own;
@@ -1145,7 +1204,7 @@ function answerQuiz(i){if(!quiz||quiz.answered||!quizReady)return;const o=quiz.o
   quizReady=false;quizArmed=false;const go=$('quizGo');go.hidden=false;go.setAttribute('aria-disabled','true');go.focus();clearTimeout(quizTimer);quizTimer=setTimeout(()=>{quizReady=true;go.removeAttribute('aria-disabled')},500)}
 function closeQuiz(){if(!quiz)return;const q=quiz;quiz=null;state='play';last=performance.now();if(document.activeElement)cv.focus();
   if(!q.answered){q.s.hp=1;info(`Question skipped. Blast the ${q.s.type.name} again when you're ready.`);return}
-  if(q.right){quizRight++;fixTarget(q.s,pick(Q.right))}else{quizWrong++;streak=0;startWave(q.s)}}
+  if(q.right){quizRight++;fixTarget(q.s,pick(Q.right));setTimeout(auditPulse,3400)}else{quizWrong++;streak=0;startWave(q.s)}}
 function startWave(s){s.shield=true;s.hp=2;ap=null;setAP();const n=S.speed==='slow'?3:4;let made=0;
   for(let i=0;i<120&&made<n;i++){const a=Math.random()*TAU,r=3+Math.random()*3.5,x=Math.floor(P.x+Math.cos(a)*r)+0.5,y=Math.floor(P.y+Math.sin(a)*r)+0.5;if(x<1||y<1||x>=N-1||y>=N-1)continue;const c=(y|0)*N+(x|0);if(map[c]||!reach[c]||blockedCells.has(c))continue;if(popups.some(p=>Math.hypot(p.x-x,p.y-y)<0.9))continue;
     const z0=0.4+Math.random()*1.2;const p={kind:'popup',wave:true,type:{name:'Overlay widget'},img:IMG.overlay,x,y,h:0.8,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:1.5};popups.push(p);sprites.push(p);made++}
@@ -1155,7 +1214,7 @@ function endWave(){if(!wave)return;const s=wave.s;wave=null;s.shield=false;quip(
 function hurt(v,src){P.hp-=v;streak=0;dmgT=1;lastDmg=playTime;const rel=src?angDiff(Math.atan2(src.y-P.y,src.x-P.x),P.a):0;dmgDir=rel;SFX.dmg(clamp(rel/(PI/2),-1,1));if(P.hp<=0){P.hp=100;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;ap=null;setAP();for(const p of popups)sprites=sprites.filter(s=>s!==p);popups=[];if(wave){wave.s.shield=false;wave=null}quip('Deep breath. Back to Inclusion Plaza.');lowSaid=false;return}
   if(P.hp<30&&!lowSaid){lowSaid=true;quip(Q.low)}else if(Math.random()<0.4)quip(pick(Q.dmg))}
 function spawnPopup(){for(let i=0;i<40;i++){const x=1+Math.floor(Math.random()*(N-2))+0.5,y=1+Math.floor(Math.random()*(N-2))+0.5;const d=Math.hypot(x-P.x,y-P.y);if(d<7||d>13||cell(x,y)||blockedCells.has((y|0)*N+(x|0)))continue;
-  if(!reach[(y|0)*N+(x|0)])continue;const z0=0.3+Math.random()*1.6;const p={kind:'popup',type:{name:'Pop-up overlay'},img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:0};popups.push(p);sprites.push(p);popAlert(p);return}}
+  if(!reach[(y|0)*N+(x|0)])continue;if(perk.blocker>0){perk.blocker--;closed++;if(AC)SFX.pop(0);info('Pop-Up Blocker zapped a pop-up before it could open.');return}const z0=0.3+Math.random()*1.6;const p={kind:'popup',type:{name:'Pop-up overlay'},img:IMG.popup,x,y,h:0.75,z:z0,z0,zb:z0,r:0,ph:Math.random()*6,bite:0};popups.push(p);sprites.push(p);popAlert(p);return}}
 function popAlert(p){if(!S.sr||state!=='play')return;SFX.alert();info(`Overlay appears! ${describe(p)}. Press B to aim at it.`)}
 function nearestPop(){let b=null,bs=1e9;for(const p of popups){const d=Math.hypot(p.x-P.x,p.y-P.y),sc=d+(seen(p)?0:20)+(wave&&!p.wave?5:0);if(sc<bs){bs=sc;b=p}}return b}
 function lockSay(p){p.said=true;if(AC)SFX.ping(0,1200,0.2,true);info(`Locked on the ${p.wave?'overlay widget':'pop-up overlay'}, ${Math.round(Math.hypot(p.x-P.x,p.y-P.y))} steps away. Blast it!`)}
@@ -1210,10 +1269,10 @@ function update(dt){
   const slow=S.speed==='slow';const manualTurn=!!(turn||snapReq||snapT!=null||Math.abs(mouseTurn)>1e-4);
   if(S.snap&&(turn||snapReq||snapT!=null)){const st=PI/4,dir=turn||snapReq;if(snapT!=null&&snapReq){const rem=angDiff(snapT,P.a);if(Math.sign(rem)===snapReq)snapT+=snapReq*st;else{snapT=null;snapTo=null}}snapReq=0;if(snapT==null&&dir){const u=(P.a+PI/2)/st;snapT=(dir>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2;const lim=Math.abs(angDiff(snapT,P.a));let bt=null,br=1e9;for(const o of sprites){if(!((o.kind==='target'&&!o.fixed&&!o.shield)||o.kind==='popup'))continue;const dd=Math.hypot(o.x-P.x,o.y-P.y);if(dd>14||!seen(o))continue;const rel=angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.a);if(Math.sign(rel)!==dir||Math.abs(rel)<0.05||Math.abs(rel)>lim-0.05)continue;if(Math.abs(rel)<br){br=Math.abs(rel);bt=o}}if(bt){snapT=P.a+dir*br;snapTo=bt}}
     if(snapT!=null){const r=rotTo(snapT,(slow?1.9:2.8)*dt);if(Math.abs(r)<1e-3){P.a=snapT;if(snapTo){const o=snapTo;snapTo=null;if(!turn){snapT=null;cmpMoved=0;info(`Lined up on the ${o.kind==='popup'?(o.wave?'overlay widget':'pop-up overlay'):o.type.name}. Blast it!`)}else{const u=(P.a+PI/2)/st;snapT=(turn>0?Math.floor(u+1e-3)+1:Math.ceil(u-1e-3)-1)*st-PI/2}}else snapT=turn?snapT+turn*st:null}}P.a+=mouseTurn}
-  else{snapReq=0;snapT=null;snapTo=null;P.a+=turn*(slow?1.7:2.5)*dt+mouseTurn}mouseTurn=0;
+  else{snapReq=0;snapT=null;snapTo=null;P.a+=turn*(slow?1.7:2.5)*dt*(+S.turnSens||1)+mouseTurn}mouseTurn=0;
   const look=(K.lookup?1:0)-(K.lookdn?1:0)+padLook;
   if(S.aimMode==='flat'){if(look&&playTime-flatSaid>4){flatSaid=playTime;info('Up and down aim is off. Press Y to change the aim mode.')}mousePitch=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*6)}
-  else if(look||mousePitch){if(look)turnTo=null;P.pitch=clamp(P.pitch+look*(slow?0.75:1.1)*dt+mousePitch,PMIN,PMAX);mousePitch=0;manualT=playTime}
+  else if(look||mousePitch){if(look)turnTo=null;P.pitch=clamp(P.pitch+look*(slow?0.75:1.1)*dt*(+S.turnSens||1)+mousePitch,PMIN,PMAX);mousePitch=0;manualT=playTime}
   if(S.aimMode==='auto'&&!turnTo&&!ap&&playTime-manualT>1.2)autoPitch(dt);
   if(turnTo){if(turnTo.fixed||!sprites.includes(turnTo))turnTo=null;else{const rr=dt*(S.reduced?20:6),d=rotTo(Math.atan2(turnTo.y-P.y,turnTo.x-P.x),rr),pd=seen(turnTo)?pitchTo(needPitch(turnTo,Math.hypot(turnTo.x-P.x,turnTo.y-P.y)),rr*0.5):0;if(Math.abs(d)<0.02&&Math.abs(pd)<0.02){if(turnTo===lockOn){if(seen(turnTo))lockSay(turnTo);else info(`Tracking the ${turnTo.wave?'overlay widget':'pop-up overlay'} behind the building. I'll tell you when it's in sight.`)}else info(`Facing the ${describe(turnTo)}.`);turnTo=null}}}
   compassTick(dt,manualTurn||!!turnTo);
@@ -1238,11 +1297,13 @@ function update(dt){
     const lock=inCone(t),behind=Math.abs(rel)>PI/2,pan=clamp(rel/(PI/2),-1,1),vol=clamp(0.28-d*0.008,0.06,0.28);const vn=!lock&&hCone(t,d,Math.abs(rel))&&seen(t)?vNeed(t,d):0;
     if(vn)tone({f:660,f2:vn>0?990:440,type:'sine',t:0.2,v:vol,pan});else SFX.ping(pan,lock?1047:behind?330:660,vol,lock)}}
   if(S.mono&&state==='play')monoTick(dt);
+  if(DOOR&&state==='play'){const dd=Math.hypot(P.x-DOOR.x,P.y-DOOR.y);if(!doorArm&&dd>1.1)doorArm=true;if(doorArm&&(dd<0.62||((P.x|0)===(DOOR.x|0)&&(P.y|0)===(DOOR.y|0)))){if(wave||quiz){if(playTime-(DOOR.said||-9)>4){DOOR.said=playTime;info('Finish the overlay fight before you go through the door.')}}else swapWorld()}}
+  if((trail||waypoint)&&playTime>trailRef){trailRef=playTime+0.8;refreshTrail()}
   hudT-=dt;if(hudT<=0){hudT=0.15;hud()}
 }
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmtSay=t=>{const m=Math.floor(t/60),s=Math.round((t-m*60)*10)/10;return(m?m+(m===1?' minute ':' minutes '):'')+s+' seconds'};
-function hud(){const n=left();$('fixed').textContent=`Fixed ${targets.length-n} / ${targets.length}`;if(S.timer)$('timer').textContent=fmt(playTime);$('sprintflag').style.display=sprintLock?'block':'none';const sf=$('streakflag');if(sf){sf.style.display=streak>=3?'block':'none';if(streak>=3)sf.textContent=`Compliance streak: ${streak}`}const wf=$('waveflag');if(wave){const k=popups.filter(p=>p.wave).length;wf.style.display='block';wf.textContent=`Overlay widgets: ${k}`}else wf.style.display='none';const hp=Math.round(P.hp);$('patfill').style.width=hp+'%';$('patfill').style.background=hp<30?PAL.badL:hp<60?PAL.mid:PAL.goodL;
+function hud(){const n=left(),TA=totalAll();$('fixed').textContent=`Fixed ${TA-n} / ${TA}`;const pf=$('perkflag');if(pf){const t=perkFlag();pf.style.display=t?'block':'none';if(pf.textContent!==t)pf.textContent=t}duckUpd();if(S.timer)$('timer').textContent=fmt(playTime);$('sprintflag').style.display=sprintLock?'block':'none';const sf=$('streakflag');if(sf){sf.style.display=streak>=3?'block':'none';if(streak>=3)sf.textContent=`Compliance streak: ${streak}`}const wf=$('waveflag');if(wave){const k=popups.filter(p=>p.wave).length;wf.style.display='block';wf.textContent=`Overlay widgets: ${k}`}else wf.style.display='none';const hp=Math.round(P.hp);$('patfill').style.width=hp+'%';$('patfill').style.background=hp<30?PAL.badL:hp<60?PAL.mid:PAL.goodL;
   const pb=$('patbar');const r5=Math.round(hp/5)*5;if(pb.getAttribute('aria-valuenow')!=r5)pb.setAttribute('aria-valuenow',r5);
   const w=`Heading ${heading()} · ${placeName(P.x,P.y)}`;if($('where').textContent!==w)$('where').textContent=w}
 
@@ -1383,7 +1444,7 @@ function render(){
       const sw=1200*66.8/360,off=((P.a/TAU)%1+1)%1*1200-sw/2;const sh=H*0.32;
       for(const o of[off,off-1200,off+1200]){if(o+sw<0||o>1200)continue;const a0=Math.max(0,o),a1=Math.min(1200,o+sw);g.drawImage(sky,a0,0,a1-a0,120,(a0-o)/sw*W,half-sh,(a1-a0)/sw*W,sh)}
     }
-    gr=g.createLinearGradient(0,half,0,H);gr.addColorStop(0,LOOK.gnd[0]);gr.addColorStop(0.25,LOOK.gnd[1]);gr.addColorStop(1,'#181528');g.fillStyle=gr;g.fillRect(0,half,W,H-half);
+    drawOutdoorGround(W,H,half,dirX,dirY,plX,plY);
   }
   for(let x=0;x<W;x++){
     const cam=2*x/W-1,rx=dirX+plX*cam,ry=dirY+plY*cam;let mx=P.x|0,my=P.y|0;const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);let stx,sty,sdx,sdy,side=0,t=0;
@@ -1422,13 +1483,15 @@ function render(){
   }
   ctx.imageSmoothingEnabled=true;if(S.contrast)ctx.filter='contrast(1.35) saturate(1.25)';ctx.drawImage(lo,0,0,cv.width,cv.height);ctx.filter='none';
   const inv=1/(plX*dirY-dirX*plY),proj=[];
+  drawFloorArrows(W,H,half,dirX,dirY,plX,plY,inv);
   for(const s of sprites){const sx=s.x-P.x,sy=s.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty>0.15)proj.push({s,tx,ty})}
   proj.sort((a,b)=>b.ty-a.ty);const labels=[];
   for(const{s,tx,ty}of proj){const img=s.img,scx=W/2*(1+tx/ty),unit=H/ty,hh=unit*s.h,ww=hh*img.width/img.height,bot=half+unit/2-unit*s.z,top=bot-hh,x0=scx-ww/2;
     const xs=Math.max(0,Math.ceil(x0)),xe=Math.min(W-1,Math.floor(x0+ww));let vis=false,vx0=W,vx1=-1;const cw=img.width/ww;
     for(let x=xs;x<=xe;x++){if(ty>=zbuf[x])continue;vis=true;if(x<vx0)vx0=x;if(x>vx1)vx1=x;ctx.drawImage(img,Math.min(img.width-1,(x-x0)*cw),0,Math.max(1,cw),img.height,x*kx,top*ky,kx+0.7,hh*ky)}
     if(vis&&s.flash>0&&!S.reduced){ctx.save();ctx.globalAlpha=Math.min(0.45,s.flash*1.8);ctx.fillStyle=PAL.lock;ctx.fillRect(vx0*kx,top*ky,(vx1-vx0+1)*kx,hh*ky);ctx.restore()}
-    if(vis&&s.kind==='target'&&ty<(S.contrast?14:10))labels.push({s,x:scx*kx,y:top*ky,ty})}
+    if(vis&&(s.kind==='target'||s.kind==='door')&&ty<(S.contrast?14:10))labels.push({s,x:scx*kx,y:top*ky,ty})}
+  drawPulse(W,H,half,dirX,dirY,plX,plY,inv);
   for(const q of particles){const sx=q.x-P.x,sy=q.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty<0.2)continue;const x=Math.round(W/2*(1+tx/ty));if(x<0||x>=W||ty>=zbuf[x])continue;const unit=H/ty,y=half+unit/2-unit*q.z,sz=Math.max(2,unit*0.05*kx);ctx.fillStyle=q.c;ctx.fillRect(x*kx-sz/2,y*ky-sz/2,sz,sz)}
   const fs=Math.round(13*dpr*(S.contrast?1.2:1)*(S.big?1.35:1));ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const L of labels){const t=L.s.fixed?'Fixed: '+L.s.type.fixed:L.s.hp<3?`${L.s.type.name} (${3-L.s.hp}/3)`:L.s.type.name;const w=ctx.measureText(t).width+fs;const y=Math.max(fs,L.y-fs);ctx.globalAlpha=clamp(1.4-L.ty/10,0.5,1);ctx.fillStyle=S.contrast?'#000':'rgba(20,16,42,.86)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(L.x-w/2,y-fs*0.8,w,fs*1.6,fs*0.4);else ctx.rect(L.x-w/2,y-fs*0.8,w,fs*1.6);ctx.fill();if(S.contrast){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle=L.s.fixed?PAL.goodL:PAL.label;ctx.fillText(t,L.x,y);ctx.globalAlpha=1}
@@ -1476,6 +1539,7 @@ function drawMap(){const sz=Math.round(Math.min(cv.width,cv.height)*0.3),x0=cv.w
   ctx.lineWidth=Math.max(1.4*dpr,s*0.26);
   for(const t of targets){const mono=PAL===PALS.mono;ctx.fillStyle=mono?(t.fixed?'#ffffff':'#111111'):(t.fixed?PAL.good:PAL.bad);ctx.strokeStyle=mono?(t.fixed?'#111111':'#ffffff'):'#14102a';const r=Math.max(2.6*dpr,s*0.56);ctx.beginPath();if(t.fixed){ctx.arc(x0+t.x*s,y0+t.y*s,r,0,TAU)}else{ctx.rect(x0+t.x*s-r,y0+t.y*s-r,r*2,r*2)}ctx.fill();ctx.stroke()}
   for(const p of popups){const mx=x0+p.x*s,my=y0+p.y*s,r=Math.max(2.6*dpr,s*0.52);ctx.fillStyle=PAL===PALS.mono?'#bdbdbd':PAL.badL;ctx.strokeStyle='#14102a';ctx.beginPath();ctx.moveTo(mx,my-r);ctx.lineTo(mx+r,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r,my);ctx.closePath();ctx.fill();ctx.stroke()}
+  if(DOOR){const dx=x0+DOOR.x*s,dy=y0+DOOR.y*s,r=Math.max(3*dpr,s*0.7);ctx.fillStyle='#3ff0ff';ctx.strokeStyle='#14102a';ctx.fillRect(dx-r*0.7,dy-r,r*1.4,r*2);ctx.strokeRect(dx-r*0.7,dy-r,r*1.4,r*2)}
   const px=x0+P.x*s,py=y0+P.y*s,r=Math.max(5*dpr,s*1.2);ctx.fillStyle=PAL===PALS.mono?'#ffffff':PAL.lock;ctx.strokeStyle='#000';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(px+Math.cos(P.a)*r,py+Math.sin(P.a)*r);ctx.lineTo(px+Math.cos(P.a+2.5)*r*0.7,py+Math.sin(P.a+2.5)*r*0.7);ctx.lineTo(px+Math.cos(P.a-2.5)*r*0.7,py+Math.sin(P.a-2.5)*r*0.7);ctx.closePath();ctx.fill();ctx.stroke()}
 
 /* ---------- loop ---------- */
@@ -1488,43 +1552,36 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;tNow=t/1000;
 
 /* ---------- flow ---------- */
 const settingsForm=$('settings'),setWrap=$('setWrap');
-function fillGuide(boxId){
-  const box=$(boxId);if(!box)return;box.innerHTML='';
-  const seenK=new Set(),fixedT=targets.filter(t=>t.fixed&&!seenK.has(t.type.k)&&seenK.add(t.type.k));
-  if(!fixedT.length){const d=document.createElement('div');d.textContent='No barriers fixed yet. Blast a barrier to add its accessibility note here.';box.append(d);return}
-  for(const o of fixedT){const d=document.createElement('div'),b=document.createElement('b'),why=(QUIZ[o.type.k]&&QUIZ[o.type.k][0]&&QUIZ[o.type.k][0].why)||'Remediated so everyone can use it independently.';
-    b.textContent=`${o.type.name} \u2192 ${o.type.fixed}`;d.append(b,document.createElement('br'),document.createTextNode(why));box.append(d)}
-}
 function startGame(){audio();state='play';document.body.classList.add('playing');$('title').hidden=true;playTime=playTime||0;hud();if(musicOn&&S.music>0)musicStart(false);cv.focus();
   const startLine=isIndoor()?'Time to make this indoor complex accessible — mall, offices, food court and library! Everybody in!':Q.start;
-  if(!shots&&!closed&&left()===targets.length){monoReset();quip(startLine,(S.mode==='hard'?'Hard mode: every barrier ends with a quiz question. ':'')+(S.touch?'Drag to look around, tap Blast to fix barriers, Aim to lock onto pop-ups, Scan for directions, or Auto for autopilot.':(S.mono?'I\'ll think out loud with directions. Turn left and right with the arrow keys, walk with up arrow, and blast with Space. ':'')+'Press C to scan for the nearest barrier, G for autopilot, H for help.'))}}
+  if(!shots&&!closed&&leftHere()===targets.length){monoReset();quip(startLine,(S.mode==='hard'?'Hard mode: every barrier ends with a quiz question. ':'')+(S.touch?'Drag to look around, tap Blast to fix barriers, Aim to lock onto pop-ups, Scan for directions, or Auto for autopilot.':(S.mono?'I\'ll think out loud with directions. Turn left and right with the arrow keys, walk with up arrow, and blast with Space. ':'')+'Press C to scan for the nearest barrier, G for autopilot, L for the labeled map, H for help.')+(DIST?' This run joins the city and the indoor complex. Walk into the glowing door to go between them.':''))}}
 const todaySeed=()=>{const d=new Date();return(d.getFullYear()*372+d.getMonth()*31+d.getDate())%100000};
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const MODEN={chill:'Chill',classic:'Classic',hard:'Hard'};
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('a11yblaster-best')||'{}')||{}}catch(e){}
 function saveBest(){try{localStorage.setItem('a11yblaster-best',JSON.stringify(BEST))}catch(e){}}
 function bestLine(){const vPre=isIndoor()?'in:':'';const parts=[];for(const m of['chill','classic','hard']){const b=BEST[vPre+m];if(b!=null)parts.push(`${MODEN[m]} ${fmt(b)}`)}const d=BEST[vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:'')];const place=isIndoor()?'complex':'city';return(parts.length?`Your best ${place} times: `+parts.join(', ')+'. ':'')+(d?`Today's ${place} record: ${fmt(d.t)} on ${MODEN[d.m]||d.m}.`:'')}
-function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;buildWorld(sd??(Date.now()%100000),null);P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns()}
+function newCity(sd,isDaily){monoReset();usedQ=new Set();daily=!!isDaily;quizRight=0;quizWrong=0;streak=0;bestStreak=0;dmgDir=0;apUsed=false;wave=null;quiz=null;perk={blocker:0,overUntil:-1,pulseUntil:-1};trail=null;waypoint=null;{const sd0=sd??(Date.now()%100000);if(S.district){initDistrict(sd0);if(IMG.popup)reArt()}else{DIST=null;buildWorld(sd0,null)}}doorArm=true;P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0;P.hp=100;playTime=0;shots=0;hits=0;closed=0;ap=null;setAP();syncVenueBtns()}
 function pause(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();musicStop();
-  $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));fillGuide('pauseGuide');const n=left();$('pauseStat').textContent=`Fixed ${targets.length-n} of ${targets.length}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
+  $('setSlot').append(settingsForm);$('ctlSlot').append(document.querySelector('dl.keys'));fillGuide('pauseGuide');const n=left(),TA=totalAll();$('pauseStat').textContent=`Fixed ${TA-n} of ${TA}. ${placeName(P.x,P.y)}.`;$('pauseDlg').showModal();$('resumeBtn').focus()}
 function resume(){if(state!=='paused')return;state='play';last=performance.now();if(musicOn&&S.music>0)musicStart(false);cv.focus()}
-function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<targets.length&&left()>0)?'Keep blasting':(isIndoor()?'Start indoor complex':'Start blasting');syncVenueBtns();$('startBtn').focus()}
+function toTitle(){state='title';document.body.classList.remove('playing');musicStop();setWrap.append(settingsForm);document.querySelector('#title details').append(document.querySelector('dl.keys'));$('bestLine').textContent=bestLine();$('title').hidden=false;$('startBtn').textContent=(left()<totalAll()&&left()>0)?'Keep blasting':(isIndoor()?'Start indoor complex':'Start blasting');syncVenueBtns();$('startBtn').focus()}
 function win(){if(state!=='play')return;state='paused';clearKeys();unlockMouse();
-  const acc=shots?Math.round(hits/shots*100):0,ind=isIndoor(),vPre=ind?'in:':'',place=ind?'complex':'city';
-  $('winH').textContent=ind?'Indoor complex certified accessible!':'City certified accessible!';
+  const acc=shots?Math.round(hits/shots*100):0,dist=!!DIST,ind=isIndoor()&&!dist,vPre=dist?'dist:':ind?'in:':'',place=dist?'district':ind?'complex':'city',TA=totalAll();
+  $('winH').textContent=dist?'Whole district certified accessible!':ind?'Indoor complex certified accessible!':'City certified accessible!';
   const T=playTime,mk2=vPre+S.mode+(S.cats&&S.cats!=='both'?':'+S.cats:'')+(apUsed?'+ap':'');let msg='';const prev=BEST[mk2];if(prev==null||T<prev){BEST[mk2]=T;msg=prev==null?`First ${MODEN[S.mode]} ${place} time on the board: ${fmt(T)}.`:`New best ${MODEN[S.mode]} ${place} time! You beat ${fmt(prev)}.`}else msg=`Your best ${MODEN[S.mode]} ${place} time is ${fmt(prev)}.`;
   if(apUsed)msg+=' Autopilot runs keep their own record.';
   if(daily){const k=vPre+'day:'+todayKey()+(S.cats&&S.cats!=='both'?':'+S.cats:''),d=BEST[k];if(!d||T<d.t){BEST[k]={t:T,m:S.mode};msg+=` That's your record for today's ${place}.`}else msg+=` Today's ${place} record is ${fmt(d.t)}.`}
   saveBest();$('winBest').textContent=msg;
-  const rows=[['Venue',ind?'Indoor Public Complex':'Outdoor City'],['Barriers fixed',targets.length],['Best compliance streak',bestStreak],['Pop-ups closed',closed],['Time',fmt(T)],['Accuracy',acc+'%']];if(quizRight+quizWrong)rows.push(['Quiz answers',`${quizRight} right of ${quizRight+quizWrong}`]);
+  const rows=[['Venue',dist?'Connected district: city and indoor complex':ind?'Indoor Public Complex':'Outdoor City'],['Barriers fixed',TA],['Best compliance streak',bestStreak],['Pop-ups closed',closed],['Time',fmt(T)],['Accuracy',acc+'%']];if(quizRight+quizWrong)rows.push(['Quiz answers',`${quizRight} right of ${quizRight+quizWrong}`]);
   $('winStat').innerHTML='';rows.forEach(([a,b])=>{const d=document.createElement('div');const bb=document.createElement('b');bb.textContent=b;d.append(a+': ',bb);$('winStat').append(d)});
-  lastSummary=`A11y-blaster ${ind?'Indoor Complex':'Outdoor City'}${daily?' ('+todayKey()+')':''} \u2014 ${MODEN[S.mode]} mode: ${targets.length} barriers fixed in ${fmt(T)} (${acc}% accuracy, best streak ${bestStreak}${quizRight+quizWrong?`, quiz ${quizRight}/${quizRight+quizWrong}`:''}). Everybody in!`;
+  lastSummary=`A11y-blaster ${dist?'Connected District':ind?'Indoor Complex':'Outdoor City'}${daily?' ('+todayKey()+')':''} \u2014 ${MODEN[S.mode]} mode: ${TA} barriers fixed in ${fmt(T)} (${acc}% accuracy, best streak ${bestStreak}${quizRight+quizWrong?`, quiz ${quizRight}/${quizRight+quizWrong}`:''}). Everybody in! Race the same ${place}: ${challengeURL()}`;
   fillGuide('winGuide');$('copyBtn').textContent='Copy summary';syncVenueBtns();
   const winSay=ind?'Indoor complex certified accessible. Heck yes!':Q.win;
   speak(winSay);announce(winSay);$('winDlg').showModal();$('roamBtn').focus()}
 $('startBtn').onclick=()=>{if(left()===0||left()===targets.length)newCity();startGame()};
-$('indoorBtn').onclick=()=>{S.venue=isIndoor()?'city':'indoor';saveS();syncForm();applyS();reArt();newCity();startGame()};
-$('swapVenueBtn').onclick=()=>{state='title';$('winDlg').close();S.venue=isIndoor()?'city':'indoor';saveS();syncForm();applyS();reArt();newCity();startGame()};
+$('indoorBtn').onclick=()=>{S.venue=isIndoor()?'city':'indoor';S.district=false;saveS();syncForm();applyS();reArt();newCity();startGame()};
+$('swapVenueBtn').onclick=()=>{state='title';$('winDlg').close();S.venue=isIndoor()?'city':'indoor';S.district=false;saveS();syncForm();applyS();reArt();newCity();startGame()};
 $('dailyBtn').onclick=()=>{newCity(todaySeed(),true);startGame()};
 $('dailyBtn2').onclick=()=>{state='title';$('winDlg').close();newCity(todaySeed(),true);startGame()};
 $('pauseBtn').onclick=pause;
@@ -1549,32 +1606,20 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function relockMouse(){if(!mouseAim||document.pointerLockElement)return;const fail=()=>info('Click the city to aim with the mouse again.');try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(fail)}catch(e){fail()}}
 const HELD=new Set();function clearKeys(){HELD.clear();for(const k in K)K[k]=false}
 /* input */
-const KM={ArrowUp:'fwd',KeyW:'fwd',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',ArrowRight:'right',KeyQ:'left',KeyE:'right',KeyA:'sl',KeyD:'sr',ShiftLeft:'run',ShiftRight:'run',Space:'fire',KeyF:'fire',KeyR:'lookup',PageUp:'lookup',KeyV:'lookdn',PageDown:'lookdn'};
+/* key layouts live in KEYSETS; buildKM() fills KM and ACT */
 addEventListener('keydown',e=>{
   if(state!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return;
   const m=KM[e.code];if(m){if(!e.repeat&&S.snap&&(m==='left'||m==='right'))snapReq=m==='right'?1:-1;HELD.add(e.code);K[m]=true;e.preventDefault();return}
-  const c=e.code;
-  if(c==='KeyC'){scan();e.preventDefault()}
-  else if(c==='KeyT'){const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan();e.preventDefault()}
-  else if(c==='KeyB'){aimPop();e.preventDefault()}
-  else if(c==='KeyG'){toggleAP();e.preventDefault()}
-  else if(c==='KeyZ'){toggleSprint();e.preventDefault()}
-  else if(c==='KeyY'){cycleAim();e.preventDefault()}
-  else if(c==='KeyO'){toggleMono();e.preventDefault()}
-  else if(c==='KeyX'){P.pitch=0;manualT=playTime;info('Looking straight ahead.');e.preventDefault()}
-  else if(c==='KeyI'){status();e.preventDefault()}
-  else if(c==='KeyM'){S.map=!S.map;saveS();syncForm();info(S.map?'Map on.':'Map off.');e.preventDefault()}
-  else if(c==='KeyN'){musicOn=!musicOn;if(musicOn&&S.music>0)musicStart(false);else musicStop();info(musicOn?'Music on.':'Music off.');e.preventDefault()}
-  else if(c==='KeyP'||c==='Escape'||c==='KeyH'||e.key==='?'){pause();e.preventDefault()}
+  const a=ACT[e.code]||(e.key==='?'?'pause':null);if(a){doAct(a);e.preventDefault()}
 });
 addEventListener('keyup',e=>{const m=KM[e.code];if(!m)return;HELD.delete(e.code);K[m]=[...HELD].some(c=>KM[c]===m)});
 addEventListener('blur',clearKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;if(e.pointerType==='mouse'){if(document.pointerLockElement===cv){fire()}else{try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(err){}}}else{drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});
 let drag=null;
-cv.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.pointerLockElement===cv){mouseTurn+=e.movementX*0.0028;mousePitch-=e.movementY*0.0022}else if(drag&&drag.id===e.pointerId){mouseTurn+=(e.clientX-drag.x)*0.008;mousePitch-=(e.clientY-drag.y)*0.005;drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.pointerLockElement===cv){const ms=+S.mouseSens||1;mouseTurn+=e.movementX*0.0028*ms;mousePitch-=e.movementY*0.0022*ms}else if(drag&&drag.id===e.pointerId){const ms=+S.mouseSens||1;mouseTurn+=(e.clientX-drag.x)*0.008*ms;mousePitch-=(e.clientY-drag.y)*0.005*ms;drag.x=e.clientX;drag.y=e.clientY}});
 const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();K[k]=true;if(k==='fire')audio()},off=()=>{K[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();K[k]=true}});b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')K[k]=false})}
@@ -1583,19 +1628,259 @@ $('tScan').onclick=scan;$('tSprint').onclick=toggleSprint;
 $('tLock').onclick=()=>{if(popups.length)aimPop();else{const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}};
 function toggleSprint(){sprintLock=!sprintLock;$('tSprint').setAttribute('aria-pressed',sprintLock?'true':'false');info(sprintLock?'Sprint on.':'Sprint off.');hud()}$('tAuto').onclick=toggleAP;
 
+/* ---------- outdoor ground: 3D streets, crosswalks, plaza pavers, park grass ---------- */
+const GMAT=new Uint8Array(N*N),NGM=21;let OUT_LUT=null,OUT_FAR=0,outKey='',outImg=null,outBuf32=null;
+const hn=(x,y,s)=>{let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+function roadSpan(arr,i,p){let a=p,b=p;while(a>0&&arr[a-1]===i)a--;while(b<N-1&&arr[b+1]===i)b++;return[a,b]}
+function buildGround(){GMAT.fill(14);const zb={};
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(!zoneGrid[y*N+x]||vRoad[x]>=0||hRoad[y]>=0)continue;const k=bxOf[x]+','+byOf[y],b=zb[k]||(zb[k]={x0:x,y0:y,x1:x,y1:y});if(x<b.x0)b.x0=x;if(y<b.y0)b.y0=y;if(x>b.x1)b.x1=x;if(y>b.y1)b.y1=y}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*N+x,v=vRoad[x],h=hRoad[y];let m=14;
+    if(v>=0&&h>=0)m=7;
+    else if(v>=0){const[a,b]=roadSpan(vRoad,v,x),w=b-a+1,cw=(y>0&&hRoad[y-1]>=0)||(y<N-1&&hRoad[y+1]>=0);
+      if(cw)m=x===a?9:x===b?10:8;else m=w===2?(x===a?2:1):w===3&&x===a+1?3:0}
+    else if(h>=0){const[a,b]=roadSpan(hRoad,h,y),w=b-a+1,cw=(x>0&&vRoad[x-1]>=0)||(x<N-1&&vRoad[x+1]>=0);
+      if(cw)m=y===a?12:y===b?13:11;else m=w===2?(y===a?5:4):w===3&&y===a+1?6:0}
+    else if(zoneGrid[c]){const k=bxOf[x]+','+byOf[y],b=zb[k],nm=ZONES[k]||'';
+      if(b&&(x===b.x0||x===b.x1||y===b.y0||y===b.y1))m=14;
+      else if(/Park/.test(nm)){const cx=(b.x0+b.x1)>>1,cy=(b.y0+b.y1)>>1;m=x===cx&&y===cy?20:x===cx?18:y===cy?19:17}
+      else if(/Plaza/.test(nm))m=15;else m=16}
+    GMAT[c]=m}}
+function gTex(m,x,y){
+  const n=hn(x,y,m+3);let r,g,b;
+  const asph=()=>{let v=50+n*13;if(hn(x,y,77)>0.93)v+=20;r=v;g=v-1;b=v+9};
+  const yel=(d)=>{r=236*d;g=188*d;b=52*d};
+  const tact=()=>{const dome=(x%3===1&&y%3===1);r=dome?255:226;g=dome?222:178;b=dome?96:34};
+  if(m<=13){asph();if(m===7){r-=5;g-=5;b-=4}
+    const dash=(y&31)>=5&&(y&31)<22,dashH=(x&31)>=5&&(x&31)<22;
+    if(m===1&&x<2&&dash)yel(1);if(m===2&&x>29&&dash)yel(1);if(m===3&&x>=15&&x<=16&&dash)yel(1);
+    if(m===4&&y<2&&dashH)yel(1);if(m===5&&y>29&&dashH)yel(1);if(m===6&&y>=15&&y<=16&&dashH)yel(1);
+    if(m>=8&&m<=10&&(x&7)>=1&&(x&7)<5&&y>1&&y<30){const w=hn(x>>1,y>>1,9)>0.88?0.84:1;r=226*w;g=226*w;b=232*w}
+    if(m>=11&&m<=13&&(y&7)>=1&&(y&7)<5&&x>1&&x<30){const w=hn(x>>1,y>>1,9)>0.88?0.84:1;r=226*w;g=226*w;b=232*w}
+    if((m===9&&x<6)||(m===10&&x>25)||(m===12&&y<6)||(m===13&&y>25))tact();
+    return[r,g,b]}
+  if(m===14){const v=146+n*12;r=v;g=v-3;b=v+7;if(x===0||y===0){r=104;g=100;b=112}else if(x===16||y===16){r-=16;g-=16;b-=14}return[r,g,b]}
+  if(m===15){const row=y>>2,off=(row&1)*4,bx=(x+off)>>3;if((y&3)===0||((x+off)&7)===0)return[96,72,74];const t=hn(bx,row,5),l=hn(bx,row,6)>0.8;r=(l?198:170)+t*22;g=(l?150:116)+t*18;b=(l?118:94)+t*14;return[r+n*6,g+n*6,b+n*6]}
+  if(m===16){if((x&15)===0||(y&15)===0)return[72,74,88];const t=hn(x>>4,y>>4,8);const v=122+t*26+(hn(x,y,4)>0.9?24:0);return[v,v+2,v+12]}
+  const grass=()=>{r=58+n*34;g=112+n*48;b=54+n*18;if(hn(x,y,31)>0.86){r+=14;g+=26;b+=6}};
+  const grav=()=>{const v=hn(x,y,12);r=184+v*26;g=166+v*22;b=134+v*18};
+  grass();
+  const pv=x>=10&&x<22,ph=y>=10&&y<22;
+  if((m===18||m===20)&&pv)grav();if((m===19||m===20)&&ph)grav();
+  if(m===18&&(x===10||x===21)){r=128;g=118;b=96}if(m===19&&(y===10||y===21)){r=128;g=118;b=96}
+  return[r,g,b]}
+const LOOKLIGHT={sunset:[1.02,0.9,0.92],dawn:[0.98,0.93,0.96],midday:[1.06,1.06,1.06],night:[0.55,0.58,0.78],stormy:[0.78,0.8,0.86]};
+const hexRGB=h=>{const v=parseInt(h.slice(1),16);return[(v>>16)&255,(v>>8)&255,v&255]};
+function buildOutLUT(){const key=LOOK.name+'|'+LOOK.gnd[0];if(OUT_LUT&&outKey===key)return;outKey=key;
+  OUT_LUT=OUT_LUT||new Uint32Array(NFOG*NGM*1024);const L=LOOKLIGHT[LOOK.name]||[1,1,1],fc=hexRGB(LOOK.gnd[0]);OUT_FAR=packRGB(fc[0],fc[1],fc[2]);
+  const raw=new Float32Array(NGM*1024*3),avg=new Float32Array(NGM*3);
+  for(let m=0;m<NGM;m++)for(let p=0;p<1024;p++){const t=gTex(m,p&31,p>>5),i=(m*1024+p)*3;for(let k=0;k<3;k++){const v=clamp(t[k]*L[k],0,255);raw[i+k]=v;avg[m*3+k]+=v/1024}}
+  for(let f=0;f<NFOG;f++){const t=f/(NFOG-1),fog=Math.min(0.86,t*0.9),det=Math.pow(1-t,1.25);
+    for(let m=0;m<NGM;m++){const base=(f*NGM+m)*1024;for(let p=0;p<1024;p++){const i=(m*1024+p)*3,c=[0,0,0];for(let k=0;k<3;k++){const v0=avg[m*3+k]+(raw[i+k]-avg[m*3+k])*det;c[k]=v0+(fc[k]-v0)*fog}OUT_LUT[base+p]=packRGB(c[0],c[1],c[2])}}}}
+function drawOutdoorGround(W,H,half,dirX,dirY,plX,plY){buildOutLUT();
+  if(!outImg||outImg.width!==W||outImg.height!==H){outImg=lg.createImageData(W,H);outBuf32=new Uint32Array(outImg.data.buffer)}
+  const y0=Math.max(0,Math.floor(half));if(y0>=H)return;
+  const rx0=dirX-plX,ry0=dirY-plY,drx=(2*plX)/W,dry=(2*plY)/W,FP=2097152,DMAX=26,buf=outBuf32,lut=OUT_LUT,far=OUT_FAR;
+  for(let y=y0;y<H;y++){const row=y*W,dy=y-half;if(dy<1){buf.fill(far,row,row+W);continue}
+    const dist=(0.5*H)/dy;if(dist>DMAX){buf.fill(far,row,row+W);continue}
+    const fBase=Math.min(NFOG-1,(dist/DMAX*(NFOG-1))|0)*NGM*1024;
+    let ux=((P.x+dist*rx0)*FP)|0,uy=((P.y+dist*ry0)*FP)|0;const dux=(dist*drx*FP)|0,duy=(dist*dry*FP)|0;
+    for(let x=0;x<W;x++){const cx=ux>>>21,cy=uy>>>21,m=(cx<N&&cy<N)?GMAT[cy*N+cx]:14;buf[row+x]=lut[fBase+(m<<10)+(((uy>>>11)&0x3E0)|((ux>>>16)&31))];ux=(ux+dux)|0;uy=(uy+duy)|0}}
+  const hh=H-y0;let id=null;try{id=new ImageData(new Uint8ClampedArray(outImg.data.buffer,y0*W*4,hh*W*4),W,hh)}catch(e){}
+  if(id)lg.putImageData(id,0,y0);else lg.putImageData(outImg,0,0,0,y0,W,hh)}
+
+/* ---------- wayfinding floor arrows ---------- */
+function routeSrc(){if(ap&&ap.path)return{path:ap.path,t:ap.t};if(trail&&!trail.t.fixed&&playTime<trail.until)return trail;return null}
+function refreshTrail(){if(ap){trail=null;return}const want=waypoint&&!waypoint.fixed?waypoint:trail&&!trail.t.fixed&&playTime<trail.until?trail.t:null;if(!want){trail=null;return}
+  const r=findRoute(undefined,want);if(!r){trail=null;return}trail={path:r.path,t:want,until:waypoint===want?1e9:trail?trail.until:playTime+45}}
+function drawFloorArrows(W,H,half,dirX,dirY,plX,plY,inv){
+  if(!S.arrows||state==='title')return;const src=routeSrc();if(!src||!src.path.length)return;
+  const pts=[{x:P.x,y:P.y},...src.path];const u=cv.height/600;let acc=0.9,cnt=0;const pr=(x,y)=>{const sx=x-P.x,sy=y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);return ty<0.25?null:[W/2*(1+tx/ty)*kx,(half+H/(2*ty))*ky,ty]};
+  ctx.save();ctx.lineJoin='round';
+  for(let i=0;i+1<pts.length&&cnt<34;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1e-3)continue;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+    while(acc<=L&&cnt<34){const px=a.x+ux*acc,py=a.y+uy*acc;acc+=0.75;cnt++;
+      const c=pr(px,py);if(!c||c[2]>20)continue;const zx=Math.round(c[0]/kx);if(zx<0||zx>=W||c[2]>=zbuf[zx])continue;
+      const Q=[[0.22,0],[-0.08,-0.25],[-0.21,-0.25],[0.09,0],[-0.21,0.25],[-0.08,0.25]].map(([f,s])=>pr(px+ux*f+nx*s,py+uy*f+ny*s));if(Q.some(q=>!q))continue;
+      const al=clamp(1.15-c[2]/18,0.25,1),pulse=S.reduced?1:0.75+0.25*Math.sin(tNow*6-cnt*0.7);
+      ctx.beginPath();Q.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+      ctx.globalAlpha=al*0.45*pulse;ctx.strokeStyle=PAL===PALS.mono?'#fff':'#3ff0ff';ctx.lineWidth=Math.max(2,7*u/Math.max(1,c[2]*0.35));ctx.stroke();
+      ctx.globalAlpha=al*pulse;ctx.fillStyle=PAL===PALS.mono?'#fff':'#8ffbff';ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle='#0a0620';ctx.lineWidth=Math.max(1,1.6*u);ctx.stroke()}
+    acc-=L}
+  ctx.restore()}
+
+/* ---------- compliance streak perks ---------- */
+function perkFlag(){const a=[];if(perk.blocker>0)a.push(`Pop-Up Blocker ready${perk.blocker>1?' x'+perk.blocker:''}`);if(playTime<perk.overUntil)a.push(`Overclocked ${Math.ceil(perk.overUntil-playTime)}s`);if(playTime<perk.pulseUntil)a.push('Audit pulse');return a.join(' · ')}
+function grantPerks(){
+  if(streak>=5&&streak%5===0){if(streak%10===0){perk.overUntil=playTime+40;perkSay(`Perk: Overclocked Remediator! For 40 seconds every barrier takes 2 blasts instead of 3. Streak ${streak}.`)}
+    else{const p=nearestAd();if(p){hit(p);perkSay(`Perk: Pop-Up Blocker zapped the nearest pop-up for you. Streak ${streak}.`)}else{perk.blocker++;perkSay(`Perk: Pop-Up Blocker ready. It zaps the next pop-up the moment it opens. Streak ${streak}.`)}}}
+  if(streak>=15&&streak%15===0)setTimeout(auditPulse,3400)}
+function perkSay(t){setTimeout(()=>{if(state==='play'){info(t);SFX.streak()}},1700)}
+function nearestAd(){let b=null,bd=1e9;for(const p of popups){if(p.wave)continue;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return b}
+function auditPulse(){if(state!=='play')return;perk.pulseUntil=playTime+8;SFX.alert&&SFX.alert();
+  const near=targets.filter(t=>!t.fixed).map(t=>({t,d:Math.hypot(t.x-P.x,t.y-P.y)})).filter(o=>o.d<18).sort((a,b)=>a.d-b.d).slice(0,3);
+  info(near.length?`Audit pulse! Nearby barriers: ${near.map(o=>`${o.t.type.name}, ${Math.round(o.d)} steps at ${clockOf(angDiff(Math.atan2(o.t.y-P.y,o.t.x-P.x),P.a))} o'clock`).join('; ')}.`:'Audit pulse! No barriers within 18 steps. Press C to scan farther.')}
+function drawPulse(W,H,half,dirX,dirY,plX,plY,inv){if(playTime>=perk.pulseUntil)return;const u=cv.height/600,fs=Math.round(12*dpr*(S.big?1.3:1));ctx.save();ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const t of targets){if(t.fixed)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d>18)continue;const sx=t.x-P.x,sy=t.y-P.y,tx=inv*(dirY*sx-dirX*sy),ty=inv*(-plY*sx+plX*sy);if(ty<0.3)continue;
+    const unit=H/ty,cx=W/2*(1+tx/ty)*kx,cy=(half+unit/2-unit*zc(t))*ky,r=Math.max(10*u,unit*0.35*ky),k=S.reduced?1:0.7+0.3*Math.sin(tNow*5);
+    ctx.globalAlpha=0.9*k;ctx.strokeStyle='#000';ctx.lineWidth=6*u;ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.stroke();ctx.strokeStyle=PAL.lock;ctx.lineWidth=3*u;ctx.stroke();
+    if(d<14){const s=t.type.name,w=ctx.measureText(s).width+fs;ctx.globalAlpha=0.9;ctx.fillStyle='rgba(20,16,42,.85)';ctx.fillRect(cx-w/2,cy-r-fs*1.6,w,fs*1.4);ctx.fillStyle=PAL.lock;ctx.fillText(s,cx,cy-r-fs*0.9)}}
+  ctx.restore()}
+
+/* ---------- connected district: glowing doors ---------- */
+function otherV(){return S.venue==='indoor'?'city':'indoor'}
+function otherLeft(){if(!DIST)return 0;const o=DIST[otherV()];return o?Math.max(0,o.total-o.fixed.length):0}
+function totalAll(){if(!DIST)return targets.length;const o=DIST[otherV()];return targets.length+(o?o.total:0)}
+function initDistrict(sd){DIST={};S.venue='indoor';buildWorld(sd,null);DIST.indoor={fixed:[],total:targets.length};S.venue='city';buildWorld(sd,null);DIST.city={fixed:[],total:targets.length};saveS();syncForm()}
+function doorArt(toIn){const c=mk(200,260),g=c.getContext('2d');if(!g)return c;
+  const hg=g.createRadialGradient(100,150,20,100,150,130);hg.addColorStop(0,'rgba(63,240,255,.55)');hg.addColorStop(1,'rgba(63,240,255,0)');g.fillStyle=hg;g.fillRect(0,0,200,260);
+  g.fillStyle='#14102a';g.fillRect(24,54,152,206);g.strokeStyle='#3ff0ff';g.lineWidth=7;g.strokeRect(27,57,146,200);
+  for(const x0 of[36,102]){const gr=g.createLinearGradient(x0,70,x0+62,250);gr.addColorStop(0,'#bff7ff');gr.addColorStop(1,'#3a8fd0');g.fillStyle=gr;g.fillRect(x0,70,62,182);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x0+6,78,10,160)}
+  g.fillStyle='#14102a';g.fillRect(97,70,6,182);g.fillStyle='#ffd400';g.fillRect(8,6,184,46);g.strokeStyle='#14102a';g.lineWidth=4;g.strokeRect(8,6,184,46);
+  try{txt(g,toIn?'INDOOR COMPLEX':'OUT TO THE CITY',112,29,toIn?17:16,'#14102a',800)}catch(e){}
+  try{isa(g,30,32,30,'#14102a')}catch(e){}
+  g.fillStyle='#ffd400';g.beginPath();g.arc(100,160,20,0,TAU);g.fill();g.fillStyle='#14102a';g.beginPath();g.moveTo(92,150);g.lineTo(112,160);g.lineTo(92,170);g.closePath();g.fill();return c}
+function placeDoor(){DOOR=null;if(!S.district)return;const ind=isIndoor();let best=null,bs=1e9;
+  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const c=y*N+x;if(map[c]||!reach[c]||blockedCells.has(c))continue;let bd=null;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=map[c+dy*N+dx];if(v&&v<9&&!map[c-dy*N-dx]){bd=[dx,dy];break}}if(!bd)continue;
+    const ds=Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y),df=Math.hypot(x+0.5-FOUNT.x,y+0.5-FOUNT.y);if(ds<3.5||df<3)continue;if(targets.some(t=>Math.hypot(t.x-x-0.5,t.y-y-0.5)<2))continue;
+    const sc=ind?Math.abs(ds-5):df+Math.abs(ds-7)*0.3;if(sc<bs){bs=sc;best={x,y,bd}}}
+  if(!best)return;const{x,y,bd}=best,toIn=!ind;
+  DOOR={kind:'door',name:toIn?'the glowing door to the indoor complex':'the glowing door out to the city',type:{k:'door',cat:'phys',name:toIn?'glowing door to the indoor complex':'glowing door out to the city',fixed:''},
+    x:x+0.5+bd[0]*0.3,y:y+0.5+bd[1]*0.3,h:1.6,z:0,r:0,img:doorArt(toIn),fixed:false,px:x+0.5-bd[0]*0.38,py:y+0.5-bd[1]*0.38,pa:Math.atan2(-bd[1],-bd[0])};
+  sprites.push(DOOR);blockedCells.add(y*N+x)}
+function swapWorld(){const from=S.venue,to=otherV();if(!DIST)DIST={};
+  DIST[from]={fixed:targets.filter(t=>t.fixed).map(t=>t.id),total:targets.length};
+  S.venue=to;saveS();ap=null;setAP();turnTo=null;lockOn=null;snapT=null;snapTo=null;trail=null;waypoint=null;wave=null;monoReset();
+  buildWorld(seed,DIST[to]?DIST[to].fixed:null);if(!DIST[to])DIST[to]={fixed:[],total:targets.length};reArt();indImg=null;
+  if(DOOR){P.x=DOOR.px;P.y=DOOR.py;P.a=DOOR.pa}else{P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a}P.pitch=0;doorArm=false;syncForm();
+  if(AC){const t=AC.currentTime;tone({f:330,f2:990,type:'triangle',t:0.35,v:0.22,at:t,rev:0.5});tone({f:660,f2:1320,type:'sine',t:0.3,v:0.14,at:t+0.08,rev:0.5})}
+  const nl=targets.filter(t=>!t.fixed).length,ol=otherLeft();
+  quip(to==='indoor'?pick(["Doors open, barriers beware!","Indoor shopping trip. Shopping for barriers.","Automatic doors! See? It's not hard."]):pick(["Fresh air and fresh targets.","Back on the streets. The curbs missed me.","Out we go. The city's next."]),
+    `${to==='indoor'?'Inside the indoor complex':'Back out in the city'}. ${nl} ${nl===1?'barrier':'barriers'} here${ol?`, ${ol} still ${to==='indoor'?'out in the city':'in the indoor complex'}`:''}.`);hud()}
+
+/* ---------- shareable challenge links ---------- */
+function readChallenge(){try{const q=new URLSearchParams(location.search);if(!q.has('seed'))return null;const sd=parseInt(q.get('seed'),10);if(!(sd>=0&&sd<1e9))return null;const set={};
+  const v=q.get('venue');if(v==='indoor'||v==='city'){set.venue=v;set.district=false}else if(v==='district'){set.venue='city';set.district=true}
+  const m=q.get('mode');if(['chill','classic','hard'].includes(m))set.mode=m;const c=q.get('cats');if(['both','phys','web'].includes(c))set.cats=c;return{seed:sd,set}}catch(e){return null}}
+function challengeBase(){try{const l=location;if(/^https?:$/.test(l.protocol)&&window.top===window.self&&!/claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(l.hostname))return l.origin+l.pathname}catch(e){}return'https://danielwestfall.github.io/a11yblaster/'}
+function challengeURL(){const v=DIST||S.district?'district':S.venue;return`${challengeBase()}?seed=${seed}&venue=${v}&mode=${S.mode}&cats=${S.cats||'both'}`}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();return true}catch(err){return false}}}
+
+/* ---------- music ducking while speech plays ---------- */
+let speaking=false,cueUntil=0,duckTO=null;
+function duckUpd(){if(speaking&&'speechSynthesis'in window&&!speechSynthesis.speaking&&!speechSynthesis.pending)speaking=false;
+  const now=performance.now(),on=S.duck!==false&&(speaking||now<cueUntil),f=on?0.55:1;if(f!==duckFactor){duckFactor=f;setVols(0.12)}
+  clearTimeout(duckTO);if(on)duckTO=setTimeout(duckUpd,speaking?400:Math.max(30,cueUntil-now+20))}
+function duckCue(t){if(!(S.sr||S.mono))return;cueUntil=Math.max(cueUntil,performance.now()+clamp(String(t).length*55,900,7000));duckUpd()}
+
+/* ---------- key presets ---------- */
+const KEYSETS={
+  standard:{held:{ArrowUp:'fwd',KeyW:'fwd',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',ArrowRight:'right',KeyQ:'left',KeyE:'right',KeyA:'sl',KeyD:'sr',ShiftLeft:'run',ShiftRight:'run',Space:'fire',KeyF:'fire',KeyR:'lookup',PageUp:'lookup',KeyV:'lookdn',PageDown:'lookdn'},
+    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyY:'aim',KeyO:'mono',KeyX:'level',KeyI:'status',KeyM:'minimap',KeyL:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause',KeyH:'pause'},
+    say:'Standard keys: arrows or W A S D move and turn, Space blasts, C scans, G autopilot, L opens the labeled map.'},
+  left:{held:{KeyW:'fwd',KeyS:'back',KeyA:'left',KeyD:'right',KeyQ:'sl',KeyE:'sr',ShiftLeft:'run',Space:'fire',KeyR:'lookup',KeyF:'lookdn'},
+    act:{KeyC:'scan',KeyT:'face',KeyB:'lock',KeyG:'auto',KeyZ:'sprint',KeyX:'level',KeyV:'status',Digit1:'mono',Digit2:'aim',Digit3:'minimap',Digit4:'bigmap',Digit5:'music',Escape:'pause',Backquote:'pause',KeyH:'pause'},
+    say:'Left hand keys: W and S walk, A and D turn, Q and E step sideways, Space blasts, R and F look up and down, C scans, G autopilot, B locks on, V status, 1 monologue, 2 aim mode, 3 minimap, 4 labeled map, 5 music, Esc or the backquote key pauses.'},
+  right:{held:{ArrowUp:'fwd',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',Comma:'sl',Period:'sr',ShiftRight:'run',Enter:'fire',NumpadEnter:'fire',Numpad0:'fire',PageUp:'lookup',PageDown:'lookdn'},
+    act:{KeyL:'scan',KeyU:'face',KeyJ:'lock',KeyK:'auto',Slash:'sprint',Home:'level',Semicolon:'status',KeyO:'mono',KeyY:'aim',KeyM:'minimap',Quote:'bigmap',KeyN:'music',KeyP:'pause',Escape:'pause'},
+    say:'Right hand keys: arrows walk and turn, comma and period step sideways, Enter blasts, Page Up and Page Down look, L scans, K autopilot, J locks on, U faces the nearest barrier, Home looks straight, semicolon status, quote opens the labeled map, P pauses.'},
+  switch:{held:{Space:'fire'},act:{Enter:'smart',NumpadEnter:'smart',Escape:'pause'},
+    say:'Two switches: Enter walks you to the next barrier, or aims at a pop-up when one is out. Space blasts. Autopilot starts again by itself after each fix. The standard keys still work too.'}};
+let KM={},ACT={};
+function buildKM(){const k=KEYSETS[S.keys]||KEYSETS.standard;if(S.keys==='switch'){KM={...KEYSETS.standard.held,...k.held};ACT={...KEYSETS.standard.act,...k.act}}else{KM={...k.held};ACT={...k.act}}const h=$('keysHint');if(h)h.textContent=k.say}
+function doAct(a){
+  if(a==='scan')scan();else if(a==='face'){const t=focusT();if(t){turnTo=t;ap=null;setAP()}else scan()}else if(a==='lock')aimPop();else if(a==='auto')toggleAP();else if(a==='sprint')toggleSprint();
+  else if(a==='aim')cycleAim();else if(a==='mono')toggleMono();else if(a==='level'){P.pitch=0;manualT=playTime;info('Looking straight ahead.')}else if(a==='status')status();
+  else if(a==='minimap'){S.map=!S.map;saveS();syncForm();info(S.map?'Map on.':'Map off.')}else if(a==='bigmap')openMap();
+  else if(a==='music'){musicOn=!musicOn;if(musicOn&&S.music>0)musicStart(false);else musicStop();info(musicOn?'Music on.':'Music off.')}
+  else if(a==='pause')pause();else if(a==='smart'){if(popups.length)aimPop();else if(ap){ap=null;setAP();info('Autopilot off.')}else{apUsed=true;planAP();if(ap)info(`Autopilot on. Heading to the ${ap.t.type.name}.`)}}}
+
+/* ---------- zoomable labeled map with waypoints ---------- */
+let mapZoom=1,mapFrom='play';
+function openMap(){if(state!=='play'&&state!=='paused')return;mapFrom=state==='play'?'play':'pause';if(state==='play'){state='paused';clearKeys();unlockMouse();musicStop()}
+  $('mapH').textContent=isIndoor()?'Indoor complex directory':'City map';drawBigMap();fillMapList();$('mapDlg').showModal();const f=$('mapList').querySelector('button');(f||$('mapClose')).focus()}
+function mapCellColor(x,y){const c=y*N+x,v=map[c],ind=isIndoor();if(v===9)return'#06040f';if(v)return ind?'#4a3f86':['#4a3f86','#7a4a3a','#24507a','#1f6b6b','#6a5a3a','#5a3a6a','#3a5a4a','#555'][v%8];
+  const z=zoneGrid[c];if(ind)return z===1?'#e6cdf2':z===2?'#f2dfbc':'#d6d0f0';const m=GMAT[c];if(m<=13)return m>=8&&m<=13?'#6e6c7a':'#3d3b4a';if(m===15)return'#c48f76';if(m===16)return'#9aa0b6';if(m>=17)return m===17?'#4f9a5a':'#c9b68f';return'#b9b3c6'}
+function zoneBoxes(){const B={};for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(!zoneGrid[y*N+x]||vRoad[x]>=0||hRoad[y]>=0)continue;const k=bxOf[x]+','+byOf[y];if(!ZONES[k])continue;const b=B[k]||(B[k]={x0:x,y0:y,x1:x,y1:y,name:ZONES[k]});if(x<b.x0)b.x0=x;if(y<b.y0)b.y0=y;if(x>b.x1)b.x1=x;if(y>b.y1)b.y1=y}return Object.values(B)}
+function drawBigMap(){const cvm=$('bigMap'),cs=12*mapZoom,d=Math.min(2,window.devicePixelRatio||1),px=N*cs;cvm.width=Math.round(px*d);cvm.height=Math.round(px*d);cvm.style.width=px+'px';cvm.style.height=px+'px';
+  const g=cvm.getContext('2d');if(!g)return;g.setTransform(d,0,0,d,0,0);for(let y=0;y<N;y++)for(let x=0;x<N;x++){g.fillStyle=mapCellColor(x,y);g.fillRect(x*cs,y*cs,cs+0.5,cs+0.5)}
+  const lab=(t,x,y,sz,rot,col)=>{g.save();g.translate(x,y);if(rot)g.rotate(rot);g.font=`700 ${sz}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=Math.max(3,sz*0.32);g.strokeStyle='rgba(10,6,24,.9)';g.strokeText(t,0,0);g.fillStyle=col||'#fff';g.fillText(t,0,0);g.restore()};
+  const vn=vNames(),hnm=hNames(),done=new Set();
+  for(let x=1;x<N-1;x++){const i=vRoad[x];if(i<0||done.has('v'+i))continue;const[a,b]=roadSpan(vRoad,i,x);done.add('v'+i);let by=-1,bd=1e9;for(let y=2;y<N-2;y++){if(map[y*N+a]||hRoad[y]>=0)continue;const dd=Math.abs(y-N*0.3);if(dd<bd){bd=dd;by=y}}if(by>=0)lab(vn[i%vn.length],(a+b+1)/2*cs,(by+0.5)*cs,Math.round(9*mapZoom+2),-PI/2)}
+  for(let y=1;y<N-1;y++){const i=hRoad[y];if(i<0||done.has('h'+i))continue;const[a,b]=roadSpan(hRoad,i,y);done.add('h'+i);let bx=-1,bd=1e9;for(let x=2;x<N-2;x++){if(map[a*N+x]||vRoad[x]>=0)continue;const dd=Math.abs(x-N*0.68);if(dd<bd){bd=dd;bx=x}}if(bx>=0)lab(hnm[i%hnm.length],(bx+0.5)*cs,(a+b+1)/2*cs,Math.round(9*mapZoom+2),0)}
+  for(const b of zoneBoxes())lab(b.name,(b.x0+b.x1+1)/2*cs,(b.y0+b.y1+1)/2*cs-cs*1.4,Math.round(10*mapZoom+3),0,'#ffd400');
+  g.fillStyle='#3a9bdc';g.beginPath();g.arc(FOUNT.x*cs,FOUNT.y*cs,cs*0.45,0,TAU);g.fill();
+  const src=routeSrc();if(src&&src.path.length){g.strokeStyle='#3ff0ff';g.lineWidth=Math.max(2,cs*0.22);g.setLineDash([cs*0.4,cs*0.3]);g.beginPath();g.moveTo(P.x*cs,P.y*cs);for(const p of src.path)g.lineTo(p.x*cs,p.y*cs);g.stroke();g.setLineDash([])}
+  if(DOOR){g.fillStyle='#3ff0ff';g.strokeStyle='#000';g.lineWidth=2;g.fillRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);g.strokeRect(DOOR.x*cs-cs*0.4,DOOR.y*cs-cs*0.55,cs*0.8,cs*1.1);lab('Door',DOOR.x*cs,DOOR.y*cs+cs*1.1,Math.round(9*mapZoom+2),0,'#3ff0ff')}
+  const left0=mapTargets();targets.forEach(t=>{if(!t.fixed)return;g.fillStyle=PAL.good;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*0.3,0,TAU);g.fill()});
+  left0.forEach((t,i)=>{const r=cs*0.5;g.fillStyle=t===waypoint?'#ffd400':PAL.bad;g.strokeStyle='#000';g.lineWidth=2;g.fillRect(t.x*cs-r,t.y*cs-r,r*2,r*2);g.strokeRect(t.x*cs-r,t.y*cs-r,r*2,r*2);lab(String(i+1),t.x*cs,t.y*cs,Math.round(8*mapZoom+3),0,'#fff');if(t===waypoint){g.strokeStyle='#ffd400';g.lineWidth=3;g.beginPath();g.arc(t.x*cs,t.y*cs,cs*1.1,0,TAU);g.stroke()}});
+  const r=cs*0.9;g.fillStyle=PAL===PALS.mono?'#fff':PAL.lock;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(P.x*cs+Math.cos(P.a)*r,P.y*cs+Math.sin(P.a)*r);g.lineTo(P.x*cs+Math.cos(P.a+2.5)*r*0.7,P.y*cs+Math.sin(P.a+2.5)*r*0.7);g.lineTo(P.x*cs+Math.cos(P.a-2.5)*r*0.7,P.y*cs+Math.sin(P.a-2.5)*r*0.7);g.closePath();g.fill();g.stroke();
+  cvm.setAttribute('aria-label',`Map of the ${isIndoor()?'indoor complex':'city'}. You are on ${placeName(P.x,P.y)}, facing ${heading()}. ${left0.length} ${left0.length===1?'barrier':'barriers'} left here, numbered on the map and listed below.`)}
+function mapTargets(){return targets.filter(t=>!t.fixed).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))}
+function fillMapList(){const ul=$('mapList');ul.innerHTML='';const ts=mapTargets();
+  const add=(label,fn,cur)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label;if(cur)b.setAttribute('aria-current','true');b.onclick=fn;li.append(b);ul.append(li)};
+  ts.forEach((t,i)=>{const d=Math.round(Math.hypot(t.x-P.x,t.y-P.y)),rel=angDiff(Math.atan2(t.y-P.y,t.x-P.x),P.a);add(`${i+1}. ${t.type.name}: ${d} steps at ${clockOf(rel)} o'clock, ${placeName(t.x,t.y)}${t===waypoint?' (your waypoint)':''}`,()=>setWaypoint(t),t===waypoint)});
+  if(DOOR){const d=Math.round(Math.hypot(DOOR.x-P.x,DOOR.y-P.y)),ol=otherLeft();add(`Door: the ${DOOR.type.name}, ${d} steps${ol?`, with ${ol} more ${ol===1?'barrier':'barriers'} beyond it`:''}`,()=>setWaypoint(DOOR),waypoint===DOOR)}
+  if(!ul.children.length){const li=document.createElement('li');li.textContent='No barriers left here.';ul.append(li)}
+  $('mapListH').textContent=`Barriers left here: ${ts.length}`}
+function setWaypoint(t){waypoint=t;trail=null;refreshTrail();$('mapDlg').close();if(mapFrom==='pause'&&$('pauseDlg').open)$('pauseDlg').close();
+  const d=Math.round(Math.hypot(t.x-P.x,t.y-P.y)),rel=angDiff(Math.atan2(t.y-P.y,t.x-P.x),P.a);mono.route=null;mono.t=null;mono.key='';
+  setTimeout(()=>info(`Waypoint set: the ${t.type.name}, ${d} steps at ${clockOf(rel)} o'clock.${S.arrows?' Follow the glowing arrows.':''} Press C for the route or G for autopilot.`),120)}
+
+/* ---------- field guide with WCAG and ADA citations ---------- */
+const CITE={stairs:'ADA 2010 Standards §206.4 entrances, §405 ramps',curb:'ADA §406 curb ramps, §705 detectable warnings',revolve:'ADA §404.1 (revolving doors and turnstiles can\'t be the accessible route)',tinysign:'ADA §703.5 visual characters: size, contrast, non-glare',
+  pole:'ADA §403.5.1 clear width (36 inches)',button:'ADA §308 reach ranges; accessible pedestrian signals',elevator:'ADA §407 elevators; 28 CFR §35.133 and §36.211 maintaining accessible features',scooters:'ADA §403.5.1 clear width; 28 CFR §35.133 keeping routes clear',
+  knob:'ADA §404.2.7 door hardware (no tight grasping or twisting), §309.4 operable parts',cracks:'ADA §303 changes in level, §302 floor surfaces',parking:'ADA §208 number of spaces, §502 parking spaces and access aisles',drink:'ADA §211 and §602 drinking fountains',
+  counter:'ADA §227 and §904.4 sales and service counters',detour:'28 CFR §35.133 temporary interruptions; ADA §402 accessible routes',protrude:'ADA §307.2 protrusion limits (4 inches between 27 and 80 inches high)',bollards:'ADA §206.8 security barriers, §403.5.1 clear width',
+  escalator:'ADA §206.2.3 accessible route between stories, §407 elevators',restroom:'ADA §213 and §604 toilet rooms and compartments, §703 tactile and braille signs',kiosk:'ADA §707 ATMs and fare machines (speech output, tactile keys), §308 reach ranges',
+  aisle:'ADA §403.5.1 clear width; 28 CFR §36.211 maintaining accessible features',firealarm:'ADA §215 and §702 fire alarms with visible notification',foodtable:'ADA §226 dining surfaces, §902 knee clearance',
+  turnstile:'ADA §404.1 and §206.8 security barriers and gates',seating:'ADA §221 and §802 wheelchair spaces, §219 assistive listening systems',
+  contrast:'WCAG 2.2 SC 1.4.3 Contrast (Minimum), AA; SC 1.4.11 Non-text Contrast',alt:'WCAG 2.2 SC 1.1.1 Non-text Content, A',clickhere:'WCAG 2.2 SC 2.4.4 Link Purpose (In Context), A',carousel:'WCAG 2.2 SC 2.2.2 Pause, Stop, Hide, A',
+  captcha:'WCAG 2.2 SC 1.1.1 Non-text Content; SC 3.3.8 Accessible Authentication (Minimum), AA',trap:'WCAG 2.2 SC 2.1.2 No Keyboard Trap, A; SC 2.4.3 Focus Order',captions:'WCAG 2.2 SC 1.2.2 Captions (Prerecorded), A',
+  div:'WCAG 2.2 SC 4.1.2 Name, Role, Value, A; SC 2.1.1 Keyboard',placeholder:'WCAG 2.2 SC 3.3.2 Labels or Instructions, A; SC 1.3.1 Info and Relationships'};
+const GKEY='a11yblaster-guide';let GTH=null,GTHK='';
+function guideSeen(){try{return new Set(JSON.parse(localStorage.getItem(GKEY)||'[]'))}catch(e){return new Set()}}
+function guideAdd(k){const s=guideSeen();if(s.has(k))return false;s.add(k);try{localStorage.setItem(GKEY,JSON.stringify([...s]))}catch(e){}return true}
+function guideThumb(k){if(GTHK!==S.colors){GTH={};GTHK=S.colors}if(GTH[k])return GTH[k];const im=IMG[k];if(!im)return null;try{const out=im.map(c=>{const t=mk(96,120),g=t.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(c,0,0,96,120);return t.toDataURL('image/png')});GTH[k]=out;return out}catch(e){return null}}
+function fillGuide(boxId){const box=$(boxId);if(!box)return;box.innerHTML='';const seenK=guideSeen(),here=new Set(targets.filter(t=>t.fixed).map(t=>t.type.k));for(const k of here)seenK.add(k);
+  const top=document.createElement('div');top.className='gtop';const pr=document.createElement('progress');pr.max=TYPES.length;pr.value=seenK.size;pr.setAttribute('aria-label','Barriers discovered');
+  const b0=document.createElement('b');b0.textContent=`${seenK.size} / ${TYPES.length} barriers discovered`;top.append(b0,document.createElement('br'),pr);box.append(top);
+  for(const[cat,hd]of[['phys','Built environment'],['web','Web and digital']]){const h=document.createElement('h3');h.textContent=hd;box.append(h);
+    for(const t of TYPES.filter(t=>t.cat===cat)){const d=document.createElement('div');d.className='gcard';
+      if(!seenK.has(t.k)){d.classList.add('locked');d.textContent=`Undiscovered barrier. Fix one ${t.env==='in'?'in the indoor complex':t.env==='out'?'in the outdoor city':'anywhere'} to add it here.`;box.append(d);continue}
+      const th=guideThumb(t.k);if(th){const w=document.createElement('div');w.className='gimgs';for(const[i,lbl]of[[0,'Before: '+t.name],[1,'After: '+t.fixed]]){const im=document.createElement('img');im.src=th[i];im.alt=lbl;im.width=72;im.height=90;w.append(im)}d.append(w)}
+      const tx=document.createElement('div'),b=document.createElement('b');b.textContent=`${t.name} \u2192 ${t.fixed}`;const why=(QUIZ[t.k]&&QUIZ[t.k][0]&&QUIZ[t.k][0].why)||'Remediated so everyone can use it independently.';
+      const ci=document.createElement('span');ci.className='cite';ci.textContent=CITE[t.k]||'';tx.append(b,document.createElement('br'),document.createTextNode(why),document.createElement('br'),ci);if(here.has(t.k)){const f=document.createElement('em');f.textContent=' Fixed this run.';tx.append(f)}
+      d.append(tx);box.append(d)}}}
+function openGuide(){fillGuide('guideAll');$('guideDlg').showModal();$('guideClose').focus()}
+
+/* ---------- installable offline app ---------- */
+let deferredInstall=null;
+function regSW(){try{if(!('serviceWorker'in navigator)||window.top!==window.self)return;const ok=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(!ok||/claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(location.hostname))return;navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=$('installBtn');if(b)b.hidden=false});
+$('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('installBtn').hidden=true};
+$('guideBtn').onclick=openGuide;$('guideClose').onclick=()=>$('guideDlg').close();$('guideDlg').addEventListener('close',()=>{if(state==='title')$('guideBtn').focus()});
+$('districtBtn').onclick=()=>{S.district=true;saveS();syncForm();applyS();newCity();startGame()};
+$('mapBtn').onclick=()=>openMap();$('mapBtn2').onclick=()=>openMap();
+$('mapClose').onclick=()=>$('mapDlg').close();$('mapClear').onclick=()=>{waypoint=null;trail=null;$('mapDlg').close();setTimeout(()=>info('Waypoint cleared. Scan and autopilot pick the nearest barrier again.'),120)};
+$('mapZoomIn').onclick=()=>{mapZoom=Math.min(3,mapZoom+0.5);drawBigMap()};$('mapZoomOut').onclick=()=>{mapZoom=Math.max(1,mapZoom-0.5);drawBigMap()};
+$('mapDlg').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){mapZoom=Math.min(3,mapZoom+0.5);drawBigMap();e.preventDefault()}else if(e.key==='-'){mapZoom=Math.max(1,mapZoom-0.5);drawBigMap();e.preventDefault()}});
+$('mapDlg').addEventListener('close',()=>{if(mapFrom==='play'&&state==='paused')resume();else if(mapFrom==='pause'&&$('pauseDlg').open)$('mapBtn2').focus()});
+$('linkBtn').onclick=async()=>{const ok=await copyText(challengeURL());info(ok?'Challenge link copied. Anyone who opens it races this same layout.':'Copy did not work here. The link is: '+challengeURL())};
+
 /* ---------- boot ---------- */
 async function boot(d){
+  const CHL=readChallenge();if(CHL){Object.assign(S,CHL.set);saveS()}buildKM();
   syncForm();applyS();resize();
   try{await Promise.race([Promise.all([loadHD(),document.fonts.load('700 16px "Atkinson Hyperlegible"'),document.fonts.load('16px Bungee')]),new Promise(r=>setTimeout(r,2000))])}catch(e){}
   makeTextures();makeSky();buildArt();
-  const ok=d&&d.v===2&&(d.cats||'both')===S.cats&&(d.state==='play'||(d.fixed&&d.fixed.length>0));
-  buildWorld(ok?d.seed:seed,ok?d.fixed:null);
+  const ok=!CHL&&d&&d.v===2&&(d.cats||'both')===S.cats&&(d.state==='play'||(d.fixed&&d.fixed.length>0));
+  if(!ok&&S.district)initDistrict(CHL?CHL.seed:seed);else buildWorld(ok?d.seed:(CHL?CHL.seed:seed),ok?d.fixed:null);
+  if(CHL){reArt();const cl=$('chalLine');cl.hidden=false;cl.textContent=`Challenge link loaded: layout ${CHL.seed}, ${S.district?'city + indoor district':isIndoor()?'indoor complex':'outdoor city'}, ${MODEN[S.mode]} mode${S.cats&&S.cats!=='both'?(S.cats==='web'?', web barriers only':', built environment only'):''}. Everyone who opens this link races the same layout.`}
   if(!ok){P.x=SPAWN.x;P.y=SPAWN.y;P.a=SPAWN.a;P.pitch=0}
   if(ok){P.x=d.x;P.y=d.y;P.a=d.a;P.pitch=d.pitch||0;P.hp=d.hp;playTime=d.time||0;shots=d.shots||0;hits=d.hits||0;closed=d.closed||0}
   if(ok)daily=!!d.daily;$('bestLine').textContent=bestLine();
-  hud();requestAnimationFrame(frame);
+  hud();requestAnimationFrame(frame);regSW();
   if(ok&&d.state==='play'){$('title').hidden=true;document.body.classList.add('playing');state='play';pause()}
-  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay};
+  window.__game={los,inCone,cell,get state(){return state},P,K,get targets(){return targets},get sprites(){return sprites},get popups(){return popups},fire,scan,status,planAP,toggleAP,get ap(){return ap},update,render,S,map,hmap,N,startGame,pause,win,left,vNeed,askQuiz,answerQuiz,closeQuiz,get quiz(){return quiz},get wave(){return wave},toggleSprint,get best(){return BEST},get IMG(){return IMG},applyS,needPitch,zoneOf,genCity,buildWorld,newCity,placeName,get SPAWN(){return SPAWN},get FOUNT(){return FOUNT},get ZONES(){return ZONES},get reach(){return reach},findRoute,routeSay,monoTick,get mono(){return mono},autoPitch,cycleAim,toggleMono,setSR,monoReset,spawnPopup,startWave,aimPop,get lockOn(){return lockOn},SFX,headingSay,get DIST(){return DIST},get DOOR(){return DOOR},swapWorld,initDistrict,totalAll,otherLeft,leftHere,get perk(){return perk},get trail(){return trail},get waypoint(){return waypoint},setWaypoint,openMap,fillGuide,guideSeen,readChallenge,challengeURL,GMAT,buildGround,drawOutdoorGround,get KM(){return KM},get ACT(){return ACT},buildKM,doAct,auditPulse,grantPerks,get duckFactor(){return duckFactor},duckCue,set streak(v){streak=v},get streak(){return streak},refreshTrail,routeSrc};
 }
 window.claude?.hot?.snapshot?.(()=>({v:2,cats:S.cats,pitch:P.pitch,daily,seed,fixed:targets.filter(t=>t.fixed).map(t=>t.id),x:P.x,y:P.y,a:P.a,hp:P.hp,time:playTime,shots,hits,closed,state:(state==='play'||state==='paused')?'play':state}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
