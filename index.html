@@ -1393,7 +1393,7 @@ function update(dt){
   if(lockOn&&!turnTo){if(!sprites.includes(lockOn))lockOn=null;else{const rr=dt*(S.reduced?20:6);rotTo(Math.atan2(lockOn.y-P.y,lockOn.x-P.x),rr);if(!lockOn.said&&seen(lockOn))lockSay(lockOn);if(seen(lockOn))pitchTo(needPitch(lockOn,Math.hypot(lockOn.x-P.x,lockOn.y-P.y)),rr*0.5);manualT=playTime}}
   mpTick(dt);
   if(ap)f=apStep(dt);
-  if(S.mono&&mono.hold>0){mono.hold-=dt;if(!turn&&f>0)f=0}
+  if(mono.hold>0)mono.hold-=dt;
   if(f>0)aheadCheck();else aheadKey='';
   if(f||st){const l=Math.hypot(f,st),sp=(slow?2.3:3.3)*((K.run||sprintLock)?1.7:1)*dt*Math.min(1,l)/l,c=Math.cos(P.a),s=Math.sin(P.a);const dx=(c*f-s*st)*sp,dy=(s*f+c*st)*sp;let moved=false;
     if(moved0(dx,dy))blockT=0;
