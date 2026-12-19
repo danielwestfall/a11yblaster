@@ -1,9 +1,10 @@
 /* A11y-blaster offline support: keeps the game, its art and its fonts so it plays without a connection. */
-const CACHE = 'a11yblaster-v7';
+const CACHE = 'a11yblaster-v8';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/fountain.png', 'assets/mall_fountain.png', 'assets/mall_plant.png', 'assets/overlay.png',
   'assets/popup.png', 'assets/remediator.png', 'assets/skyline.jpg', 'assets/tree.png',
+  'assets/door_city.png', 'assets/door_indoor.png', 'assets/mall_bench.png', 'assets/office_desk.png', 'assets/reading_table.png',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

@@ -821,7 +821,7 @@ placeholder:board((g,f)=>{for(let i=0;i<2;i++){const y=f?44+i*36:40+i*34;if(f)tx
 });
 const HD={};
 async function loadHD(){
-  const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png'],['partner','assets/partner.png']];
+  const assets=[['gun','assets/remediator.png'],['sky','assets/skyline.jpg'],['popup','assets/popup.png'],['overlay','assets/overlay.png'],['fountain','assets/fountain.png'],['tree','assets/tree.png'],['mallFountain','assets/mall_fountain.png'],['mallPlant','assets/mall_plant.png'],['partner','assets/partner.png'],['doorCity','assets/door_city.png'],['doorIndoor','assets/door_indoor.png'],['bench','assets/mall_bench.png'],['desk','assets/office_desk.png'],['rtable','assets/reading_table.png']];
   await Promise.all(assets.map(([k,src])=>new Promise(res=>{const im=new Image();im.onload=()=>{HD[k]=im;res()};im.onerror=()=>res();im.src=src})));
 }
 /* Furniture for the indoor areas: office desks, library reading tables and atrium benches. */
@@ -988,7 +988,7 @@ function buildArt(){const S2=2,prep=c=>{const g=c.getContext('2d');g.__sc=S2;g.s
   for(const t of TYPES){const a=mk(160*S2,200*S2),b=mk(160*S2,200*S2),ga=prep(a),gb=prep(b);ART[t.k](ga,false);ART[t.k](gb,true);
     if(t.cat==='phys'){badge(ga,20,20,14,false);badge(gb,140,20,14,true)}else{badge(gb,146,12,11,true)}
     IMG[t.k]=[a,b];if(t.cat==='web'){const c=mk(160*S2,250*S2),d=mk(160*S2,250*S2),gc=prep(c),gd=prep(d);ART[t.k](gc,false);ART[t.k](gd,true);badge(gd,146,12,11,true);IMG[t.k+'T']=[c,d]}}
-  IMG.buddy=buddyArt();IMG.cars=null;carImg(0);IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=propArt(k)}
+  IMG.buddy=buddyArt();IMG.cars=null;carImg(0);IMG.popup=decorArt('popup');IMG.overlay=decorArt('overlay');IMG.tree=decorArt('tree');IMG.fountain=decorArt('fountain');for(const k of['desk','rtable','bench'])IMG[k]=HD[k]&&HD[k].naturalWidth?HD[k]:propArt(k)}
 function reArt(){buildArt();for(const o of targets){o.imgs=o.tall?IMG[o.type.k+'T']:IMG[o.type.k];o.img=o.imgs[o.fixed?1:0]}for(const p of popups)p.img=p.wave?IMG.overlay:IMG.popup;for(const sp of sprites)if(sp.kind==='decor')sp.img=sp.art?IMG[sp.art]:sp.r>=0.6?IMG.fountain:IMG.tree;for(const m of MP.mates.values())m.img=IMG.buddy;for(const c of cars)c.img=carImg(c.ci)}
 function buildWorld(sd,fixedIds){
   const ind=isIndoor();
@@ -999,7 +999,7 @@ function buildWorld(sd,fixedIds){
   if(ind){const pr3=rng(seed+313),area=a=>{const b=zoneBoxes().find(z=>IA[(z.y0+1)*N+z.x0+1]===a);return b};
     const put=(b,n,art,name,h,gap)=>{if(!b)return;for(let i=0;i<n*10&&n>0;i++){const x=b.x0+Math.floor(pr3()*(b.x1-b.x0+1))+0.5,y=b.y0+Math.floor(pr3()*(b.y1-b.y0+1))+0.5;
       if(Math.hypot(x-FOUNT.x,y-FOUNT.y)<2.2||Math.hypot(x-SPAWN.x,y-SPAWN.y)<1.6||sprites.some(s=>Math.hypot(s.x-x,s.y-y)<gap))continue;sprites.push({kind:'decor',art,name,img:IMG[art],x,y,h,z:0,r:0.32});n--}};
-    put(area(2),6,'desk','an office desk',0.78,1.5);put(area(4),4,'rtable','a reading table',0.66,1.5);put(area(1),4,'bench','a bench',0.5,1.8)}
+    put(area(2),6,'desk','an office desk',HD.desk&&HD.desk.naturalWidth?1.0:0.78,1.5);put(area(4),4,'rtable','a reading table',0.66,1.5);put(area(1),4,'bench','a bench',0.5,1.8)}
   const blocked=new Set(sprites.map(s=>((s.y|0)*N+(s.x|0))));
   reach=new Uint8Array(N*N);{const s0=(SPAWN.y|0)*N+(SPAWN.x|0),q=[s0];reach[s0]=1;for(let i=0;i<q.length;i++){const c=q[i];for(const d of[1,-1,N,-N]){const n=c+d;if(!reach[n]&&!map[n]&&!blocked.has(n)){reach[n]=1;q.push(n)}}}}
   const cand=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const c=y*N+x;if(map[c]||blocked.has(c)||!reach[c])continue;if(Math.hypot(x+0.5-SPAWN.x,y+0.5-SPAWN.y)<6)continue;
@@ -1817,7 +1817,7 @@ function otherV(){return S.venue==='indoor'?'city':'indoor'}
 function otherLeft(){if(!DIST)return 0;const o=DIST[otherV()];return o?Math.max(0,o.total-o.fixed.length):0}
 function totalAll(){if(!DIST)return targets.length;const o=DIST[otherV()];return targets.length+(o?o.total:0)}
 function initDistrict(sd){DIST={};S.venue='indoor';buildWorld(sd,null);DIST.indoor={fixed:[],total:targets.length};S.venue='city';buildWorld(sd,null);DIST.city={fixed:[],total:targets.length};saveS();syncForm()}
-function doorArt(toIn){const c=mk(200,260),g=c.getContext('2d');if(!g)return c;
+function doorArt(toIn){const hd=toIn?HD.doorIndoor:HD.doorCity;if(hd&&hd.naturalWidth)return hd;const c=mk(200,260),g=c.getContext('2d');if(!g)return c;
   const hg=g.createRadialGradient(100,150,20,100,150,130);hg.addColorStop(0,'rgba(63,240,255,.55)');hg.addColorStop(1,'rgba(63,240,255,0)');g.fillStyle=hg;g.fillRect(0,0,200,260);
   g.fillStyle='#14102a';g.fillRect(24,54,152,206);g.strokeStyle='#3ff0ff';g.lineWidth=7;g.strokeRect(27,57,146,200);
   for(const x0 of[36,102]){const gr=g.createLinearGradient(x0,70,x0+62,250);gr.addColorStop(0,'#bff7ff');gr.addColorStop(1,'#3a8fd0');g.fillStyle=gr;g.fillRect(x0,70,62,182);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x0+6,78,10,160)}
@@ -1831,7 +1831,7 @@ function placeDoor(){DOOR=null;if(!S.district)return;const ind=isIndoor();let be
     const sc=ind?Math.abs(ds-5):df+Math.abs(ds-7)*0.3;if(sc<bs){bs=sc;best={x,y,bd}}}
   if(!best)return;const{x,y,bd}=best,toIn=!ind;
   DOOR={kind:'door',name:toIn?'the glowing door to the indoor complex':'the glowing door out to the city',type:{k:'door',cat:'phys',name:toIn?'glowing door to the indoor complex':'glowing door out to the city',fixed:''},
-    x:x+0.5+bd[0]*0.3,y:y+0.5+bd[1]*0.3,h:1.6,z:0,r:0,img:doorArt(toIn),fixed:false,px:x+0.5-bd[0]*0.38,py:y+0.5-bd[1]*0.38,pa:Math.atan2(-bd[1],-bd[0])};
+    x:x+0.5+bd[0]*0.3,y:y+0.5+bd[1]*0.3,h:((toIn?HD.doorIndoor:HD.doorCity)||{}).naturalWidth?1.3:1.6,z:0,r:0,img:doorArt(toIn),fixed:false,px:x+0.5-bd[0]*0.38,py:y+0.5-bd[1]*0.38,pa:Math.atan2(-bd[1],-bd[0])};
   sprites.push(DOOR);blockedCells.add(y*N+x)}
 function swapWorld(){const from=S.venue,to=otherV();if(!DIST)DIST={};
   DIST[from]={fixed:targets.filter(t=>t.fixed).map(t=>t.id),total:targets.length};
