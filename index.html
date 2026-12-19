@@ -2137,7 +2137,7 @@ function carRecv(m){if(isIndoor()||!Array.isArray(m.c)||m.c.length>90||!mpFin(m.
   m.c.forEach((v,i)=>{if(!Array.isArray(v)||!mpFin(v[0],0,N)||!mpFin(v[1],0,N))return;const c=cars[i];if(Math.hypot(v[0]-c.x,v[1]-c.y)>2.5){c.x=v[0];c.y=v[1]}c.tx=v[0];c.ty=v[1];c.moving=!!v[2];if(v[3]===0||v[3]===1||v[3]===2||v[3]===3)c.hd=v[3]})}
 
 /* Captions never get cut in half: when they don't fit below the crosshair, Ally's thought line steps aside first, then the caption shortens to two lines. */
-function fitMsgs(){const m=$('msgs');if(!m)return;m.classList.remove('tight','tight2');if(m.scrollHeight>m.clientHeight+1){m.classList.add('tight');if(m.scrollHeight>m.clientHeight+1)m.classList.add('tight2')}}
+function fitMsgs(){const m=$('msgs');if(!m)return;m.classList.remove('tight','tight2');const over=()=>{const top=m.getBoundingClientRect().top;return[...m.children].some(c=>c.offsetHeight&&c.getBoundingClientRect().top<top-1)};if(over()){m.classList.add('tight');if(over())m.classList.add('tight2')}}
 try{const mo=new MutationObserver(ms=>{if(ms.some(x=>x.target!==$('msgs')))requestAnimationFrame(fitMsgs)});mo.observe($('msgs'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});addEventListener('resize',()=>requestAnimationFrame(fitMsgs))}catch(e){}
 /* ---------- custom keys: rebind any action, two keys each, saved with the settings ---------- */
 const KEYACT=[['fwd','Walk forward',1],['back','Walk back',1],['left','Turn left',1],['right','Turn right',1],['sl','Step left',1],['sr','Step right',1],['run','Sprint while held',1],['fire','Blast',1],['lookup','Look up',1],['lookdn','Look down',1],
